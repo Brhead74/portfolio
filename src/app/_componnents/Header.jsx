@@ -24,7 +24,6 @@ const HeaderMenu = () => {
 
         <nav className="desktop-nav" aria-label="Primary">
           <a href="/">{t("header.nav.accueil")}</a>
-          <a href="/#work">{t("header.nav.work")}</a>
           <a href="/projects">{t("header.nav.projets")}</a>
           <a href="/#contact" className="nav-cta">{t("header.nav.contact")}</a>
           <LanguageToggle />
@@ -63,7 +62,6 @@ const HeaderMenu = () => {
               <h3>{t("header.menu.pages")}</h3>
               <ul>
                 <li><a href="/" onClick={toggleMenu}>{t("header.nav.accueil")}</a></li>
-                <li><a href="/#work" onClick={toggleMenu}>{t("header.nav.work")}</a></li>
                 <li><a href="/projects" onClick={toggleMenu}>{t("header.nav.projets")}</a></li>
                 <li><a href="/#contact" onClick={toggleMenu}>{t("header.menu.contact")}</a></li>
               </ul>

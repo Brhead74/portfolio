@@ -7,7 +7,6 @@ export const dictionary = {
       kicker: "portfolio créatif",
       nav: {
         accueil: "Accueil",
-        work: "Travaux",
         projets: "Projets",
         contact: "Me contacter",
       },
@@ -65,6 +64,8 @@ export const dictionary = {
       stack: "Stack",
       tidbits: "Anecdotes",
       visitProject: "Visiter le projet",
+      inspiredBy: "Inspiré de",
+      behindTheScenes: "Coulisses",
     },
     common: {
       jeuTag: "Jeu",
@@ -75,7 +76,6 @@ export const dictionary = {
       kicker: "creative portfolio",
       nav: {
         accueil: "Home",
-        work: "Work",
         projets: "Projects",
         contact: "Contact me",
       },
@@ -133,6 +133,8 @@ export const dictionary = {
       stack: "Stack",
       tidbits: "Tidbits",
       visitProject: "Visit project",
+      inspiredBy: "Inspired by",
+      behindTheScenes: "Behind the scenes",
     },
     common: {
       jeuTag: "Game",

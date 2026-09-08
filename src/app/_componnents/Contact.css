@@ -26,7 +26,7 @@
   /* shape morph (border-radius) and gentle drift (transform) are separate
      animations on separate properties, so they run together without
      fighting each other */
-  animation: blobMorph 16s ease-in-out infinite, blobDrift 22s ease-in-out infinite;
+  animation: blobMorph 11s ease-in-out infinite, blobDrift 14s ease-in-out infinite;
 }
 
 .contact-blob-ring {

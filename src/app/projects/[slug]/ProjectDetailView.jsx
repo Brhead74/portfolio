@@ -9,9 +9,10 @@ const ProjectDetailView = ({ project }) => {
     const gather = (v) => (Array.isArray(v) ? v : v ? [v] : []);
     const media = [...gather(project.src), ...gather(project.src2)].map(normalizeSrc).filter(Boolean);
     const [heroMedia, ...restMedia] = media;
+    const bts = gather(project.behindTheScenes).map(normalizeSrc).filter(Boolean);
 
     const details = localize(project.details, locale);
-    const longDescription = localize(project.longDescription, locale);
+    const { lead: aboutLead, body: aboutBody } = localize(project.longDescription, locale) || {};
     const tidbits = localize(project.tidbits, locale) || [];
 
     const items = [
@@ -49,37 +50,65 @@ const ProjectDetailView = ({ project }) => {
                             ))}
                         </div>
                     )}
+
+                    {bts.length > 0 && (
+                        <div className="project-bts">
+                            <p className="project-meta-label">{t('projectDetail.behindTheScenes')}</p>
+                            <div className="project-bts-grid">
+                                {bts.map((src, i) => (
+                                    videoPattern.test(src) ? (
+                                        <video key={i} src={src} controls className="project-bts-image" />
+                                    ) : (
+                                        <img key={i} src={src} alt={`${project.titre} — ${t('projectDetail.behindTheScenes')} ${i + 1}`} className="project-bts-image" />
+                                    )
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 <aside className="project-info">
-                    <h2>{t('projectDetail.about')}</h2>
-                    <p>{longDescription}</p>
-
-                    <h3>{t('projectDetail.stack')}</h3>
-                    <div className="project-stack">
-                        {(project.stack || []).map((s, idx) => {
-                            const tag = String(s).trim();
-                            const label = tag === 'Jeu' ? t('common.jeuTag') : tag;
-                            return <span className="stack-item" key={idx}>{label}</span>;
-                        })}
+                    <div className="project-about">
+                        <p className="kicker">{t('projectDetail.about')}</p>
+                        <p className="project-about-lead">{aboutLead}</p>
+                        {aboutBody && <p className="project-about-text">{aboutBody}</p>}
                     </div>
 
-                    {project.link && (
-                        <p>
-                            <a href={project.link} target="_blank" rel="noopener noreferrer">{t('projectDetail.visitProject')}</a>
-                        </p>
-                    )}
+                    <div className="project-meta">
+                        <div className="project-meta-block">
+                            <p className="project-meta-label">{t('projectDetail.stack')}</p>
+                            <div className="project-stack">
+                                {(project.stack || []).map((s, idx) => {
+                                    const tag = String(s).trim();
+                                    const label = tag === 'Jeu' ? t('common.jeuTag') : tag;
+                                    return <span className="stack-item" key={idx}>{label}</span>;
+                                })}
+                            </div>
+                        </div>
 
-                    {tidbits.length > 0 && (
-                        <>
-                            <h3>{t('projectDetail.tidbits')}</h3>
-                            <ul>
-                                {tidbits.map((tidbit, idx) => (
-                                    <li key={idx}>{tidbit}</li>
-                                ))}
-                            </ul>
-                        </>
-                    )}
+                        {project.link && (
+                            <a href={project.link} target="_blank" rel="noopener noreferrer" className="project-visit-link">
+                                {t('projectDetail.visitProject')} <span aria-hidden="true">→</span>
+                            </a>
+                        )}
+
+                        {project.inspiredBy && (
+                            <a href={project.inspiredBy.url} target="_blank" rel="noopener noreferrer" className="project-visit-link project-visit-link-muted">
+                                {t('projectDetail.inspiredBy')} {project.inspiredBy.label} <span aria-hidden="true">→</span>
+                            </a>
+                        )}
+
+                        {tidbits.length > 0 && (
+                            <div className="project-meta-block">
+                                <p className="project-meta-label">{t('projectDetail.tidbits')}</p>
+                                <ul className="project-tidbits-list">
+                                    {tidbits.map((tidbit, idx) => (
+                                        <li key={idx}>{tidbit}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
                 </aside>
             </section>
         </main>

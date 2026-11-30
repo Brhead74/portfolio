@@ -1,0 +1,229 @@
+.slash-label {
+  margin: 0 0 0.9rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.timeline-section {
+  padding: 4.5rem 0 3rem;
+}
+
+.timeline-head {
+  margin-bottom: 2.5rem;
+}
+
+.timeline-title {
+  margin: 0;
+  max-width: 38rem;
+  font-family: var(--font-display), Arial, Helvetica, sans-serif;
+  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.timeline-order {
+  margin: 0.9rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ---------- filters ---------- */
+
+.timeline-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.4rem;
+}
+
+.timeline-filter {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--foreground);
+  padding: 0.45rem 1rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.timeline-filter:hover {
+  border-color: var(--foreground);
+}
+
+.timeline-filter[aria-pressed="true"] {
+  background: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--background);
+}
+
+.timeline-filter:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+/* ---------- groups (one per year) ---------- */
+
+.timeline-groups,
+.timeline-entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-group {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  padding-bottom: 2.4rem;
+}
+
+.timeline-year {
+  margin: 0;
+  font-family: var(--font-display), Arial, Helvetica, sans-serif;
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+}
+
+/* the rail: a dashed line down the entries, one node per entry */
+.timeline-entries {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  padding-left: 1.8rem;
+  border-left: 2px dashed var(--border);
+}
+
+.timeline-entry {
+  position: relative;
+}
+
+.timeline-node {
+  position: absolute;
+  top: 0.15rem;
+  left: -2.55rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  background: var(--accent-strong);
+  border: 3px solid var(--background);
+  border-radius: 61% 39% 65% 35% / 44% 54% 46% 56%;
+}
+
+.timeline-entry.is-school .timeline-node {
+  background: var(--accent);
+}
+
+.timeline-entry.is-contract .timeline-node {
+  background: var(--foreground);
+}
+
+/* ---------- entry ---------- */
+
+.timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.4rem;
+}
+
+.timeline-type {
+  border-radius: var(--radius-pill);
+  background: var(--accent-pale);
+  color: var(--foreground);
+  padding: 0.16rem 0.6rem;
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.timeline-entry.is-contract .timeline-type {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.timeline-org {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.timeline-entry-title {
+  margin: 0;
+  font-family: var(--font-display), Arial, Helvetica, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.timeline-entry-title a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.timeline-entry-title a:hover,
+.timeline-entry-title a:focus-visible {
+  text-decoration-color: var(--foreground);
+  outline: none;
+}
+
+.timeline-desc {
+  max-width: 38rem;
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.timeline-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-stack li {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 0.15rem 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* ---------- desktop: year pinned in a left column ---------- */
+
+@media (min-width: 760px) {
+  .timeline-group {
+    grid-template-columns: 9rem 1fr;
+    gap: 0 2.5rem;
+    padding-bottom: 3rem;
+  }
+
+  .timeline-year {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+    text-align: right;
+  }
+}

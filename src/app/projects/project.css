@@ -49,17 +49,14 @@
   background: var(--accent-pale);
 }
 
-/* First media item reads as the hero shot — full width, a fixed
-   cinematic ratio so it always anchors the column the same way. */
+/* First media item: full-width hero shot. */
 .project-media-hero {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
 }
 
-/* Everything after the hero wraps into an adaptive row instead of
-   stacking one-per-line — flex-grow lets a lone trailing item fill
-   the full row rather than leaving dead space beside it. */
+/* Remaining media wraps in rows; a lone last item grows to fill its row. */
 .project-media-grid {
   display: flex;
   flex-wrap: wrap;
@@ -73,9 +70,7 @@
   object-fit: cover;
 }
 
-/* Behind-the-scenes strip reads as supporting detail, not more gameplay
-   screenshots — a labeled section of its own, set off from the main media
-   by a hairline, with smaller thumbnails than the primary grid above. */
+/* Behind-the-scenes strip: smaller thumbnails, separated by a hairline. */
 .project-bts {
   padding-top: 0.9rem;
   border-top: 1px solid var(--border);
@@ -105,11 +100,7 @@
   opacity: 1;
 }
 
-/* Sidebar is flat, not a card — the grid gap already separates it from
-   the media column, so it doesn't need its own border-on-a-border. Two
-   tiers only: the About block (primary, reads like an actual paragraph)
-   and everything else (stack/link/tidbits), grouped under one hairline
-   as quieter reference info rather than competing for attention. */
+/* Flat sidebar: About block first, then stack/link/tidbits under a hairline. */
 .project-info {
   display: flex;
   flex-direction: column;
@@ -120,9 +111,7 @@
   margin: 0 0 0.85rem;
 }
 
-/* The one sentence meant to land in a single glance — bigger, bolder,
-   full-strength color. Everything else in the sidebar reads quieter
-   than this on purpose. */
+/* One-line summary, bigger than the rest of the sidebar. */
 .project-about-lead {
   margin: 0 0 0.6rem;
   color: var(--foreground);
@@ -195,8 +184,7 @@
   border-color: var(--foreground);
 }
 
-/* A credit link (e.g. the original game this one riffs on) reads as a
-   footnote, not another call to action — quieter color, no accent. */
+/* Credit link (e.g. the original game), muted. */
 .project-visit-link-muted {
   color: var(--muted);
   font-weight: 600;

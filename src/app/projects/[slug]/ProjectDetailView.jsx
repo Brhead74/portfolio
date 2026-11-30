@@ -59,7 +59,7 @@ const ProjectDetailView = ({ project }) => {
                                     videoPattern.test(src) ? (
                                         <video key={i} src={src} controls className="project-bts-image" />
                                     ) : (
-                                        <img key={i} src={src} alt={`${project.titre} — ${t('projectDetail.behindTheScenes')} ${i + 1}`} className="project-bts-image" />
+                                        <img key={i} src={src} alt={`${project.titre}: ${t('projectDetail.behindTheScenes')} ${i + 1}`} className="project-bts-image" />
                                     )
                                 ))}
                             </div>

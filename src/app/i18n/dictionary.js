@@ -1,6 +1,4 @@
-// Single source of truth for every bit of static UI copy on the site,
-// keyed by locale. Project content (data.js) carries its own fr/en pairs
-// per field instead of living here, since it's data, not chrome.
+// Static UI copy, keyed by locale. Project content lives in data.js.
 export const dictionary = {
   fr: {
     header: {
@@ -8,6 +6,7 @@ export const dictionary = {
       nav: {
         accueil: "Accueil",
         projets: "Projets",
+        parcours: "Parcours",
         contact: "Me contacter",
       },
       menu: {
@@ -16,15 +15,16 @@ export const dictionary = {
         reseaux: "Réseaux",
         contact: "Contact",
         footer1: "Portfolio créatif et multimédia.",
-        footer2: "Navigation simple, contenu direct.",
       },
     },
     home: {
       hero: {
         eyebrow: "Jeu vidéo · VR · 3D · VFX",
-        title: "Des projets visuels simples, utiles et bien présentés.",
+        title: "Je teste des projets pour trouver ma vraie passion.",
+        status: "Bac en multimédia · Rouyn-Noranda",
+        scroll: "Défiler",
         description:
-          "Je crée des expériences multimédia, de l'identité visuelle au jeu, avec une approche claire, lisible et orientée résultat — du prototype de gamejam au projet d'équipe complet.",
+          "Après le cégep à Saint-Jérôme. Présentement caméraman pour l'équipe junior majeur de la ville.",
         voirProjets: "Voir les projets",
         meContacter: "Me contacter",
         tags: ["VR · 3D", "Game jams", "VFX", "Design de jeu", "Interfaces", "Expérimentation"],
@@ -32,16 +32,24 @@ export const dictionary = {
       gallery: {
         kicker: "Travaux sélectionnés",
         title: "Mes projets",
-        description:
-          "Une sélection courte et lisible de travaux 2D, 3D, jeu et interface. Chaque carte reste simple, mais met en avant le contenu.",
+        description: "Quelques projets de jeu, de VR, de 3D et de web.",
         viewAll: "Voir tous les projets",
       },
+      marquee: ["Jeu vidéo", "VR", "3D", "VFX", "Game design", "Interfaces", "Game jams", "Web"],
+    },
+    timeline: {
+      label: "Parcours",
+      title: "Mes études, projets et mandats, dans l'ordre.",
+      order: "Du plus récent au plus ancien.",
+      filterLabel: "Filtrer par type",
+      filters: { all: "Tout", school: "Études", project: "Projets", contract: "Mandats" },
+      types: { project: "Projet", contract: "Mandat", school: "Études" },
     },
     contact: {
       kicker: "Contact",
-      title: "Travaillons sur quelque chose de clair et utile.",
+      title: "Écris-moi.",
       description:
-        "Créateur multimédia, je peux aider sur du design, du jeu vidéo, du visuel 3D ou des interfaces simples à comprendre.",
+        "Étudiant au bac en multimédia à Rouyn-Noranda, ouvert aux projets et aux contrats.",
       contactMe: "Contactez-moi",
       viewCv: "Voir mon CV",
       viewCvTitle: "Ouvrir le CV dans un nouvel onglet",
@@ -54,7 +62,7 @@ export const dictionary = {
       breadcrumbAll: "Tous les projets",
       kicker: "Portfolio",
       title: "Tous les projets",
-      sub: "La liste complète des projets présentés sur ce portfolio — filtres et détails à venir.",
+      sub: "Tous les projets du portfolio.",
     },
     projectDetail: {
       breadcrumbHome: "Accueil",
@@ -77,6 +85,7 @@ export const dictionary = {
       nav: {
         accueil: "Home",
         projets: "Projects",
+        parcours: "Journey",
         contact: "Contact me",
       },
       menu: {
@@ -85,15 +94,16 @@ export const dictionary = {
         reseaux: "Networks",
         contact: "Contact",
         footer1: "Creative multimedia portfolio.",
-        footer2: "Simple navigation, direct content.",
       },
     },
     home: {
       hero: {
         eyebrow: "Video game · VR · 3D · VFX",
-        title: "Simple, useful, well-presented visual projects.",
+        title: "I try projects to find my real passion.",
+        status: "Multimedia bachelor's · Rouyn-Noranda",
+        scroll: "Scroll",
         description:
-          "I build multimedia experiences, from visual identity to games, with a clear, readable, results-oriented approach — from gamejam prototype to full team project.",
+          "After cégep in Saint-Jérôme. Currently filming for the city's junior major team.",
         voirProjets: "View projects",
         meContacter: "Contact me",
         tags: ["VR · 3D", "Game jams", "VFX", "Game design", "Interfaces", "Experimentation"],
@@ -101,16 +111,24 @@ export const dictionary = {
       gallery: {
         kicker: "Selected work",
         title: "My projects",
-        description:
-          "A short, readable selection of 2D, 3D, game, and interface work. Each card stays simple, but puts the content first.",
+        description: "A few projects in games, VR, 3D and web.",
         viewAll: "View all projects",
       },
+      marquee: ["Video games", "VR", "3D", "VFX", "Game design", "Interfaces", "Game jams", "Web"],
+    },
+    timeline: {
+      label: "Journey",
+      title: "My studies, projects and contracts, in order.",
+      order: "Newest first.",
+      filterLabel: "Filter by type",
+      filters: { all: "All", school: "School", project: "Projects", contract: "Contracts" },
+      types: { project: "Project", contract: "Contract", school: "School" },
     },
     contact: {
       kicker: "Contact",
-      title: "Let's work on something clear and useful.",
+      title: "Write to me.",
       description:
-        "As a multimedia creator, I can help with design, video games, 3D visuals, or interfaces that are simple to understand.",
+        "Multimedia bachelor's student in Rouyn-Noranda, open to projects and contracts.",
       contactMe: "Contact me",
       viewCv: "View my resume",
       viewCvTitle: "Open the resume in a new tab",
@@ -123,7 +141,7 @@ export const dictionary = {
       breadcrumbAll: "All projects",
       kicker: "Portfolio",
       title: "All projects",
-      sub: "The complete list of projects featured in this portfolio — filters and details coming soon.",
+      sub: "All the projects in the portfolio.",
     },
     projectDetail: {
       breadcrumbHome: "Home",

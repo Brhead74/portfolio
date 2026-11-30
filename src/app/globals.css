@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  /* palette sampled directly from maxconst_cv.pdf, not a generic SaaS blue */
+  /* palette from maxconst_cv.pdf */
   --background: #fdfbee;
   --foreground: #15181d;
   --muted: #565c66;
@@ -60,7 +60,7 @@ img {
   max-width: 100%;
 }
 
-/* ---------- shared buttons (single source of truth — do not redeclare per-page) ---------- */
+/* ---------- shared buttons ---------- */
 
 .button {
   display: inline-flex;
@@ -106,7 +106,7 @@ img {
   }
 }
 
-/* ---------- shared kicker/eyebrow label (accent-bar + label, matches site-kicker in the header) ---------- */
+/* ---------- kicker label ---------- */
 
 .kicker {
   display: inline-flex;

@@ -4,8 +4,7 @@ import Header from "./_componnents/Header";
 import Footer from "./_componnents/Footer";
 import { LocaleProvider } from "./i18n/LocaleContext";
 
-// Archivo (headings/display) + Manrope (body) — matches the type system
-// used on maxconst_cv.pdf rather than the generic default Geist pairing.
+// Archivo for headings, Manrope for body (same as the CV).
 const archivo = Archivo({
   subsets: ["latin"],
   weight: ["500", "700", "800", "900"],

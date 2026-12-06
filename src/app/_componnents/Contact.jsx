@@ -3,9 +3,7 @@ import "./Contact.css";
 import { useLocale } from "../i18n/LocaleContext";
 
 const CV_DRIVE_URL = "https://drive.google.com/file/d/1LHhnnAPkLyHLLT4CPVDdiTSbexwvX4OU/view?usp=drive_link";
-// Gmail compose link rather than mailto: — mailto only fires when the
-// visitor's browser has a default mail client registered, and silently
-// does nothing otherwise. This opens a real compose window every time.
+// Gmail compose link: mailto does nothing without a default mail client.
 const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/?view=cm&fs=1&to=constantineau.max@gmail.com";
 
 const Contact = () => {

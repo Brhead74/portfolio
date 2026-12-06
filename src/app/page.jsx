@@ -2,24 +2,20 @@
 import { useEffect, useState } from "react";
 import AsymmetricalGallery from "./_componnents/AsymmetricalGallery";
 import Contact from "./_componnents/Contact";
+import Marquee from "./_componnents/Marquee";
+import Timeline from "./_componnents/Timeline";
+import SportsPitch from "./_componnents/SportsPitch";
 import "./page.css";
 import { useLocale } from "./i18n/LocaleContext";
 
-// Gmail compose link rather than mailto: — mailto only works when the
-// visitor's browser has a default mail client registered, which silently
-// does nothing otherwise. This opens a real compose window every time.
+// Gmail compose link: mailto does nothing without a default mail client.
 const CONTACT_EMAIL = "constantineau.max@gmail.com";
 const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${CONTACT_EMAIL}`;
 
 export default function Home() {
   const { t } = useLocale();
 
-  // Cycle the two floating tag pills through the fuller skill list so the
-  // hero keeps showing something new, instead of two fixed labels forever.
-  // The swap itself is a two-phase cross-fade — fade the current label out,
-  // swap the text while it's invisible, then fade the new one in — driven
-  // by a CSS transition rather than a keyframe, so it reads as one smooth
-  // motion instead of an instant text change.
+  // Rotate the two floating tags through the skill list (fade out, swap, fade in).
   const tagPool = t("home.hero.tags");
   const [tagStep, setTagStep] = useState(0);
   const [tagFading, setTagFading] = useState(false);
@@ -53,6 +49,7 @@ export default function Home() {
           <h1 className="hero-title">
             {t("home.hero.title")}
           </h1>
+          <p className="hero-status">{t("home.hero.status")}</p>
           <p className="hero-description">
             {t("home.hero.description")}
           </p>
@@ -77,6 +74,8 @@ export default function Home() {
           <img
             src="/portrait-max.png"
             alt="Autoportrait dessiné de Maxime"
+            width={900}
+            height={816}
             className="hero-portrait"
           />
           <span className="hero-tag-float t1">
@@ -86,16 +85,22 @@ export default function Home() {
             <span className={`hero-tag-text${tagFading ? " is-fading" : ""}`}>{tagB}</span>
           </span>
         </div>
+
+        <a href="#work" className="hero-scroll">
+          {t("home.hero.scroll")} <span aria-hidden="true">↓</span>
+        </a>
       </section>
 
+      <Marquee />
+
       <div className="gallery-intro">
-        <p className="gallery-kicker">{t("home.gallery.kicker")}</p>
+        <p className="gallery-kicker">/ {t("home.gallery.kicker")}</p>
         <h2 className="gallery-title">{t("home.gallery.title")}</h2>
         <p className="gallery-description">
           {t("home.gallery.description")}
         </p>
       </div>
-      <AsymmetricalGallery limit={5} />
+      <AsymmetricalGallery limit={3} />
 
       <div style={{ padding: '0 1rem', marginTop: '0.75rem', display: 'flex', justifyContent: 'center' }}>
         <a href="/projects" className="button button-primary">
@@ -103,6 +108,9 @@ export default function Home() {
         </a>
       </div>
 
+      <Timeline />
+
+      <SportsPitch />
       <Contact />
     </main>
   );

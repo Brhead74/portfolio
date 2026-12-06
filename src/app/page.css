@@ -44,6 +44,7 @@
 /* ---------- hero ---------- */
 
 .hero-section {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr;
   align-items: center;
@@ -52,6 +53,8 @@
 }
 
 .hero-text {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 1.4rem;
@@ -64,7 +67,7 @@
 
 .hero-eyebrow {
   margin: 0;
-  color: var(--accent-strong);
+  color: var(--muted);
   font-size: 0.78rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -74,15 +77,42 @@
 
 .hero-title {
   margin: 0;
-  max-width: 34rem;
+  max-width: 40rem;
   color: var(--foreground);
   font-family: var(--font-display), Arial, Helvetica, sans-serif;
-  font-size: clamp(2.25rem, 6.4vw, 4rem);
+  font-size: clamp(2.1rem, 5.2vw, 3.8rem);
   font-weight: 900;
   line-height: 0.98;
   letter-spacing: -0.03em;
   text-wrap: balance;
   animation-delay: 260ms;
+}
+
+.hero-status {
+  margin: 0;
+  font-family: var(--font-display), Arial, Helvetica, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  animation-delay: 340ms;
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 1rem;
+  left: 0;
+  display: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  text-decoration: none;
+  animation: floatY 2.8s ease-in-out infinite;
+}
+
+.hero-scroll:hover {
+  color: var(--accent-strong);
 }
 
 .hero-description {
@@ -200,10 +230,7 @@
     floatY 5.4s ease-in-out 920ms infinite;
 }
 
-/* Text swap cross-fades via a plain CSS transition (toggled by the
-   .is-fading class) rather than a keyframe — kept on this inner element,
-   separate from the pill's own entrance/float animations above, so the
-   two never fight. */
+/* Tag text cross-fade, toggled by .is-fading. Separate from the pill's own animations. */
 .hero-tag-text {
   display: inline-block;
   opacity: 1;
@@ -214,6 +241,51 @@
 .hero-tag-text.is-fading {
   opacity: 0;
   transform: translateY(3px) scale(0.97);
+}
+
+/* phones: tighter hero, smaller portrait, text first */
+@media (max-width: 639px) {
+  .hero-section {
+    gap: 1.5rem;
+    padding: 1.25rem 0 2.5rem;
+  }
+
+  .hero-text {
+    gap: 1.1rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 9.5vw, 2.6rem);
+    line-height: 1.02;
+  }
+
+  .hero-status {
+    font-size: 1rem;
+  }
+
+  .hero-description {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .hero-meta {
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-figure {
+    min-height: 14rem;
+    padding: 1rem;
+  }
+
+  .hero-portrait {
+    width: min(62%, 15rem);
+  }
+
+  .hero-tag-float {
+    font-size: 0.7rem;
+    padding: 0.35rem 0.7rem;
+  }
 }
 
 @media (min-width: 640px) {
@@ -232,6 +304,12 @@
     grid-template-columns: 1.08fr 0.92fr;
     gap: 2.5rem;
     padding: 3rem 0 5.5rem;
+    /* fills the first screen: viewport minus header and the pill strip */
+    min-height: calc(100svh - 11rem);
+  }
+
+  .hero-scroll {
+    display: inline-block;
   }
 }
 
@@ -241,6 +319,7 @@
   .hero-blob-ring,
   .hero-portrait,
   .hero-tag-float,
+  .hero-scroll,
   .hero-tag-text {
     opacity: 1;
     animation: none !important;

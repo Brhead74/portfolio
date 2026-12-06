@@ -11,11 +11,7 @@ const LocaleContext = createContext({
 const STORAGE_KEY = "locale";
 
 export function LocaleProvider({ children }) {
-  // Always start on "fr" so the very first client render matches the
-  // server-rendered HTML exactly — the stored preference (if any) is
-  // applied a moment later, after mount, instead of at initial render.
-  // Reading localStorage synchronously here would make the client's first
-  // render diverge from the server's and trigger a hydration mismatch.
+  // Start on "fr" to match the server render; the stored choice is applied after mount.
   const [locale, setLocaleState] = useState("fr");
 
   useEffect(() => {
@@ -23,13 +19,11 @@ export function LocaleProvider({ children }) {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored === "fr" || stored === "en") setLocaleState(stored);
     } catch (e) {
-      // localStorage unavailable (privacy mode, etc.) — just stay on fr.
+      // localStorage unavailable: stay on fr.
     }
   }, []);
 
-  // Keep <html lang="..."> honest for screen readers/browsers once we know
-  // the real locale — this runs after mount, so it never disagrees with
-  // the server-rendered "fr" during hydration.
+  // Keep <html lang> in sync for screen readers.
   useEffect(() => {
     if (typeof document !== "undefined") {
       document.documentElement.lang = locale;
@@ -41,7 +35,7 @@ export function LocaleProvider({ children }) {
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch (e) {
-      // ignore — preference just won't persist across visits
+      // ignore: the choice just won't persist
     }
   }, []);
 
@@ -53,8 +47,7 @@ export function LocaleProvider({ children }) {
       const value = lookup(dictionary[locale]);
       if (value !== undefined) return value;
 
-      // Fall back to French for any key not yet translated, rather than
-      // showing a raw dictionary key on screen.
+      // Fall back to French for untranslated keys.
       const fallback = lookup(dictionary.fr);
       return fallback !== undefined ? fallback : path;
     },
@@ -72,9 +65,7 @@ export function useLocale() {
   return useContext(LocaleContext);
 }
 
-// Pull the right string out of a { fr, en } field on a data.js entry.
-// Falls through to plain strings/arrays unchanged, so fields that don't
-// need translation (titles, links, image paths) can be used the same way.
+// Pick the right string from a { fr, en } field; plain values pass through.
 export function localize(field, locale) {
   if (field && typeof field === "object" && !Array.isArray(field)) {
     return field[locale] ?? field.fr;

@@ -1,13 +1,10 @@
-// Fields that read the same regardless of language (titles, image/video
-// paths, external links) stay plain strings/arrays. Fields with real prose
-// carry a { fr, en } pair — read them through localize() from i18n/LocaleContext.
+// Plain strings for language-neutral fields (titles, paths, links).
+// Prose fields are { fr, en } pairs, read through localize().
 export const data = [
     {
         src: "/public1.png",
         src2: ["/Magma.png", "/public.jpg"],
-        // Behind-the-scenes shots (physical pieces, in-game map, print slicer)
-        // are kept separate from the main gameplay media — they read as
-        // supporting "making of" detail, not more screenshots of the game.
+        // Making-of shots, shown apart from the gameplay media.
         behindTheScenes: ["/magma-pieces.jpg", "/magma-carte.png", "/magma-impression.png"],
         titre: "Alerte Magma",
         details: {
@@ -17,11 +14,11 @@ export const data = [
         longDescription: {
             fr: {
                 lead: "Réalisé avec Delphine Grenier, Audrey Barette et Andy Zubka.",
-                body: "Le jeu garde la formule de l'original — éliminer les tours adverses avant la sienne — et y ajoute une couche numérique : une TV affiche l'état de la partie en direct, pendant qu'Unity et une capture de données en Python pilotent la logique derrière des pièces physiques modélisées et imprimées en 3D.",
+                body: "Le jeu garde la formule de l'original (éliminer les tours adverses avant la sienne) et y ajoute une couche numérique : une TV affiche l'état de la partie en direct, pendant qu'Unity et une capture de données en Python pilotent la logique derrière des pièces physiques modélisées et imprimées en 3D.",
             },
             en: {
                 lead: "Made with Delphine Grenier, Audrey Barette, and Andy Zubka.",
-                body: "It keeps the original's core — burn down the other towers before yours goes — and adds a digital layer on top: a TV displays the live game state while Unity and a Python data-capture pipeline drive the logic behind physical pieces that were 3D-modeled and printed.",
+                body: "It keeps the original's core (burn down the other towers before yours goes) and adds a digital layer on top: a TV displays the live game state while Unity and a Python data-capture pipeline drive the logic behind physical pieces that were 3D-modeled and printed.",
             },
         },
         stack: ["Jeu", "Game design", "Unity", "Python", "Impression 3D"],
@@ -32,17 +29,17 @@ export const data = [
         tidbits: {
             fr: [
                 "Équipe de quatre : Delphine Grenier, Audrey Barette, Andy Zubka et Maxime Constantineau.",
-                "Reprise phy-gitale de Fire Tower — même formule compétitive, éliminer les tours adverses avant la sienne.",
+                "Reprise phy-gitale de Fire Tower, avec la même formule compétitive : éliminer les tours adverses avant la sienne.",
                 "Une TV affiche l'état de la partie en direct, pilotée par Unity et une capture de données en Python.",
                 "Pièces physiques modélisées et imprimées en 3D.",
-                "Le prototype visait le tout-physique avec des cartes imprimées, mais les tests ont mené à l'abandon de cette piste — remplacée par un site web qui envoie les données au jeu, auquel les joueurs se connectent par QR code en début de partie.",
+                "Le prototype visait le tout-physique avec des cartes imprimées, mais les tests ont mené à l'abandon de cette piste, remplacée par un site web qui envoie les données au jeu, auquel les joueurs se connectent par QR code en début de partie.",
             ],
             en: [
                 "Four-person team: Delphine Grenier, Audrey Barette, Andy Zubka, and Maxime Constantineau.",
-                "A phy-gital take on Fire Tower — same competitive core, burn down the other towers before yours goes.",
+                "A phy-gital take on Fire Tower, with the same competitive core: burn down the other towers before yours goes.",
                 "A TV shows the live game state, driven by Unity and a Python data-capture pipeline.",
                 "Physical pieces were 3D-modeled and printed.",
-                "The prototype first went fully physical with printed cards, but testing led to scrapping that approach — replaced by a website that sends data to the game, which players join via a QR code at the start.",
+                "The prototype first went fully physical with printed cards, but testing led to scrapping that approach, replaced by a website that sends data to the game, which players join via a QR code at the start.",
             ],
         },
     },
@@ -87,11 +84,11 @@ export const data = [
         longDescription: {
             fr: {
                 lead: "Réalisé avec Karim Dion, Pier-Charles Martin et Normal Canard, sous le nom d'équipe Wannabeez.",
-                body: "On y incarne Laps, une petite souris mécanique prise dans une boucle avec Loops, le gardien de l'horloge — il faut manger un maximum de fromage avant de se faire rattraper.",
+                body: "On y incarne Laps, une petite souris mécanique prise dans une boucle avec Loops, le gardien de l'horloge. Il faut manger un maximum de fromage avant de se faire rattraper.",
             },
             en: {
                 lead: "Made with Karim Dion, Pier-Charles Martin, and Normal Canard, under the team name Wannabeez.",
-                body: "You play as Laps, a small mechanical mouse stuck in a loop with Loops, the guardian of the clock — the goal is to eat as much cheese as possible before getting caught.",
+                body: "You play as Laps, a small mechanical mouse stuck in a loop with Loops, the guardian of the clock. The goal is to eat as much cheese as possible before getting caught.",
             },
         },
         stack: ["Jeu", "UI", "VFX", "Unity"],
@@ -99,7 +96,7 @@ export const data = [
         tidbits: {
             fr: [
                 "Fait pour le GMTK Game Jam 2025, sur le thème « loop ».",
-                "Jouable au clavier — WASD ou ZQSD.",
+                "Jouable au clavier (WASD ou ZQSD).",
                 "Suivi en jeu du meilleur score et du meilleur tour.",
                 "Jouable en ligne sur itch.io.",
             ],

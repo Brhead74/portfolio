@@ -69,9 +69,7 @@
   text-decoration: none;
   color: var(--foreground);
   box-shadow: var(--shadow-soft);
-  /* translate handles the scroll-reveal offset, transform handles hover lift —
-     kept on separate properties so a reveal-in-progress card and a hovered
-     card never fight each other. */
+  /* translate = scroll reveal, transform = hover lift (separate so they don't clash) */
   opacity: 0;
   translate: 0 20px;
   transition:

@@ -11,8 +11,7 @@
   50%      { transform: translate(calc(-50% + 1.1rem), calc(-50% - 0.9rem)); }
 }
 
-/* quiet callback to the hero's blob motif — fills the space without
-   putting a second, tonally-mismatched face on the page */
+/* Echoes the hero blob. */
 .contact-blob {
   position: absolute;
   top: 50%;
@@ -23,9 +22,6 @@
   border-radius: 61% 39% 65% 35% / 44% 54% 46% 56%;
   transform: translate(-50%, -50%);
   z-index: 0;
-  /* shape morph (border-radius) and gentle drift (transform) are separate
-     animations on separate properties, so they run together without
-     fighting each other */
   animation: blobMorph 11s ease-in-out infinite, blobDrift 14s ease-in-out infinite;
 }
 

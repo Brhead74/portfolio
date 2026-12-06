@@ -58,10 +58,7 @@ const MediaPreview = ({ source, alt }) => {
   return <img src={src} alt={alt} loading="lazy" />;
 };
 
-// Structured grid card — real title, one index badge, a plain body with the
-// tech-stack pills. Reveals on scroll via IntersectionObserver, using the
-// `translate` property (not `transform`) so a reveal-in-progress card and a
-// hovered card never fight over the same CSS property.
+// Project card. Reveals on scroll via IntersectionObserver.
 const GalleryCard = ({ project, index }) => {
   const cardRef = useRef(null);
   const { t } = useLocale();

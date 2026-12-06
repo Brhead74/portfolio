@@ -60,6 +60,16 @@
   to   { transform: translateX(-50%); }
 }
 
+@media (max-width: 639px) {
+  .marquee {
+    margin-bottom: 2.5rem;
+  }
+
+  .marquee-track {
+    animation-duration: 45s;
+  }
+}
+
 @media (min-width: 640px) {
   .marquee {
     margin-left: -1.5rem;

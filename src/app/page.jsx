@@ -4,6 +4,7 @@ import AsymmetricalGallery from "./_componnents/AsymmetricalGallery";
 import Contact from "./_componnents/Contact";
 import Marquee from "./_componnents/Marquee";
 import Timeline from "./_componnents/Timeline";
+import SportsPitch from "./_componnents/SportsPitch";
 import "./page.css";
 import { useLocale } from "./i18n/LocaleContext";
 
@@ -109,6 +110,7 @@ export default function Home() {
 
       <Timeline />
 
+      <SportsPitch />
       <Contact />
     </main>
   );

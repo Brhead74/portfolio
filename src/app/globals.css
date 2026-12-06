@@ -31,6 +31,14 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  /* anchored sections land below the sticky mobile header */
+  scroll-padding-top: 4.5rem;
+}
+
+a,
+button {
+  touch-action: manipulation;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -48,6 +56,8 @@ body {
   background: var(--background);
   font-family: var(--font-body), Arial, Helvetica, sans-serif;
   min-height: 100vh;
+  /* clip, unlike hidden, doesn't break position: sticky */
+  overflow-x: clip;
 }
 
 ::selection {

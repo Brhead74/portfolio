@@ -1,0 +1,124 @@
+/* Story-first feature block: tag + status, one headline, a short dek,
+   then a strip of figures. */
+.pitch-section {
+  margin: 2rem -0.75rem 0;
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.pitch-inner {
+  padding: 3rem 1.1rem 2.5rem;
+}
+
+.pitch-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.1rem;
+}
+
+.pitch-tag {
+  border: 1px solid rgba(253, 251, 238, 0.3);
+  border-radius: var(--radius-pill);
+  padding: 0.2rem 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.pitch-tag.is-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+.pitch-tag.is-live::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--foreground);
+  animation: pitchPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pitchPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.25; }
+}
+
+.pitch-title {
+  margin: 0;
+  max-width: 40rem;
+  font-family: var(--font-display), Arial, Helvetica, sans-serif;
+  font-size: clamp(1.5rem, 3.4vw, 2.2rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.pitch-dek {
+  max-width: 36rem;
+  margin: 0.9rem 0 0;
+  color: rgba(253, 251, 238, 0.72);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.pitch-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.4rem 1rem;
+  margin: 2.2rem 0 0;
+  padding-top: 1.6rem;
+  border-top: 1px solid rgba(253, 251, 238, 0.18);
+}
+
+.pitch-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.3rem;
+}
+
+.pitch-stat dd {
+  margin: 0;
+  font-family: var(--font-display), Arial, Helvetica, sans-serif;
+  font-size: clamp(1.6rem, 3.6vw, 2.2rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.pitch-stat dt {
+  color: rgba(253, 251, 238, 0.6);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+@media (min-width: 640px) {
+  .pitch-section {
+    margin-left: 0;
+    margin-right: 0;
+    border-radius: var(--radius-lg);
+  }
+
+  .pitch-inner {
+    padding: 3.5rem 2.5rem 3rem;
+  }
+
+  .pitch-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pitch-tag.is-live::before {
+    animation: none;
+  }
+}

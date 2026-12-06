@@ -211,6 +211,58 @@
   font-weight: 700;
 }
 
+/* ---------- phones ---------- */
+
+@media (max-width: 759px) {
+  .timeline-section {
+    padding: 3rem 0 2rem;
+  }
+
+  .timeline-head {
+    margin-bottom: 1.75rem;
+  }
+
+  /* filters scroll sideways on one row instead of wrapping */
+  .timeline-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-right: -0.75rem;
+    padding-right: 0.75rem;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+  }
+
+  .timeline-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .timeline-filter {
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+  }
+
+  .timeline-group {
+    padding-bottom: 1.75rem;
+  }
+
+  .timeline-year {
+    display: inline-block;
+    justify-self: start;
+    border-radius: var(--radius-pill);
+    background: var(--accent-pale);
+    padding: 0.3rem 0.85rem;
+  }
+
+  .timeline-entries {
+    gap: 1.25rem;
+  }
+
+  .timeline-entry-title a {
+    display: inline-block;
+    padding: 0.15rem 0;
+  }
+}
+
 /* ---------- desktop: year pinned in a left column ---------- */
 
 @media (min-width: 760px) {

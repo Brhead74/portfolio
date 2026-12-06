@@ -22,8 +22,16 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.lang-toggle button:hover {
-  color: var(--accent-strong);
+@media (max-width: 768px) {
+  .lang-toggle {
+    border-color: var(--border);
+  }
+
+  .lang-toggle button {
+    min-height: 2.25rem;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.78rem;
+  }
 }
 
 .lang-toggle button.active {
@@ -31,6 +39,3 @@
   color: var(--background);
 }
 
-.lang-toggle button.active:hover {
-  color: var(--background);
-}

@@ -243,6 +243,51 @@
   transform: translateY(3px) scale(0.97);
 }
 
+/* phones: tighter hero, smaller portrait, text first */
+@media (max-width: 639px) {
+  .hero-section {
+    gap: 1.5rem;
+    padding: 1.25rem 0 2.5rem;
+  }
+
+  .hero-text {
+    gap: 1.1rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 9.5vw, 2.6rem);
+    line-height: 1.02;
+  }
+
+  .hero-status {
+    font-size: 1rem;
+  }
+
+  .hero-description {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .hero-meta {
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-figure {
+    min-height: 14rem;
+    padding: 1rem;
+  }
+
+  .hero-portrait {
+    width: min(62%, 15rem);
+  }
+
+  .hero-tag-float {
+    font-size: 0.7rem;
+    padding: 0.35rem 0.7rem;
+  }
+}
+
 @media (min-width: 640px) {
   .page-shell {
     padding: 0 1.5rem 4rem;

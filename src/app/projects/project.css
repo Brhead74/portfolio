@@ -225,5 +225,16 @@
 @media (max-width: 800px) {
   .project-content {
     grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .project-hero {
+    padding-bottom: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .project-media-column video,
+  .project-media-column img {
+    max-width: 100%;
   }
 }

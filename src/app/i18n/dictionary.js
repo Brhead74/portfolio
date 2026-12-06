@@ -10,10 +10,6 @@ export const dictionary = {
         contact: "Me contacter",
       },
       menu: {
-        navigation: "Navigation",
-        pages: "Pages",
-        reseaux: "Réseaux",
-        contact: "Contact",
         footer1: "Portfolio créatif et multimédia.",
       },
     },
@@ -36,6 +32,19 @@ export const dictionary = {
         viewAll: "Voir tous les projets",
       },
       marquee: ["Jeu vidéo", "VR", "3D", "VFX", "Game design", "Interfaces", "Game jams", "Web"],
+    },
+    pitch: {
+      tag: "Caméra",
+      status: "En cours",
+      title: "Au bord de la glace : caméraman pour l'équipe de junior majeur de Rouyn-Noranda",
+      dek: "En parallèle de ma deuxième année de bac en multimédia. Même œil, d'autres terrains : la VR, la 3D, le jeu et le web.",
+      stats: {
+        projects: "Projets",
+        vr: "En VR",
+        jams: "Game jam",
+        year: "Année de bac",
+        yearValue: "2e",
+      },
     },
     timeline: {
       label: "Parcours",
@@ -89,10 +98,6 @@ export const dictionary = {
         contact: "Contact me",
       },
       menu: {
-        navigation: "Navigation",
-        pages: "Pages",
-        reseaux: "Networks",
-        contact: "Contact",
         footer1: "Creative multimedia portfolio.",
       },
     },
@@ -115,6 +120,19 @@ export const dictionary = {
         viewAll: "View all projects",
       },
       marquee: ["Video games", "VR", "3D", "VFX", "Game design", "Interfaces", "Game jams", "Web"],
+    },
+    pitch: {
+      tag: "Camera",
+      status: "Ongoing",
+      title: "Rinkside: camera operator for Rouyn-Noranda's major junior team",
+      dek: "Alongside my second year of a multimedia bachelor's. Same eye, other fields: VR, 3D, games and web.",
+      stats: {
+        projects: "Projects",
+        vr: "In VR",
+        jams: "Game jam",
+        year: "Bachelor's year",
+        yearValue: "2nd",
+      },
     },
     timeline: {
       label: "Journey",

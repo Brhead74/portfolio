@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 :root {
+  --font-display: "Archivo";
+  --font-body: "Manrope";
+
   /* palette from maxconst_cv.pdf */
   --background: #fdfbee;
   --foreground: #15181d;

@@ -1,22 +1,17 @@
-import { Archivo, Manrope } from "next/font/google";
+// Self-hosted fonts (no network call at build time).
+// Archivo for headings, Manrope for body (same as the CV).
+import "@fontsource/archivo/500.css";
+import "@fontsource/archivo/700.css";
+import "@fontsource/archivo/800.css";
+import "@fontsource/archivo/900.css";
+import "@fontsource/manrope/400.css";
+import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/600.css";
+import "@fontsource/manrope/700.css";
 import "./globals.css";
 import Header from "./_componnents/Header";
 import Footer from "./_componnents/Footer";
 import { LocaleProvider } from "./i18n/LocaleContext";
-
-// Archivo for headings, Manrope for body (same as the CV).
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["500", "700", "800", "900"],
-  variable: "--font-display",
-  display: "swap",
-});
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-body",
-  display: "swap",
-});
 
 export const metadata = {
   title: "Max.C // Portfolio",
@@ -26,9 +21,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fr">
-      <body
-        className={`${archivo.variable} ${manrope.variable} antialiased`}
-      >
+      <body className="antialiased">
         <noscript>
           <style>{`.card { opacity: 1 !important; translate: 0 0 !important; }`}</style>
         </noscript>

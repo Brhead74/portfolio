@@ -1,0 +1,24 @@
+# Commander Match
+
+A Tinder-style app for Magic: The Gathering commanders. Swipe, it learns your taste, then it pitches deck builds.
+
+- Page: `/commander-match` (`src/app/commander-match`), which frames the static app
+- App: `public/commander-match`
+  - `index.html`: interface
+  - `engine.js`: recommender and build ideas, no DOM
+  - `cards.json`: generated commander and support card data
+- `build_data.py`: rebuilds `cards.json`
+- `simulate.js`: compares the recommender with random order, using made-up tastes. Run `node tools/commander-match/simulate.js`
+
+## Refresh the cards
+
+Download `cards.jsonl`, `sets.json`, `scryfall_ids.txt`, `banlist_history.json` and `deck_index.json` from the `index` folder of https://github.com/taw/magic-search-engine into one folder, then:
+
+    cd public/commander-match
+    python ../../tools/commander-match/build_data.py path/to/folder 2026-12-24
+
+Cards first printed after that date are left out.
+
+## Credits
+
+Card images load from Scryfall. Card data comes from magic-search-engine. Unofficial fan content, not approved or endorsed by Wizards of the Coast.

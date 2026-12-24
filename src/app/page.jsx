@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import AsymmetricalGallery from "./_componnents/AsymmetricalGallery";
 import Contact from "./_componnents/Contact";
+import HeroVideo from "./_componnents/HeroVideo";
 import Marquee from "./_componnents/Marquee";
 import Timeline from "./_componnents/Timeline";
 import SportsPitch from "./_componnents/SportsPitch";
@@ -14,6 +15,8 @@ const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${CONTA
 
 export default function Home() {
   const { t } = useLocale();
+  // Falls back to the drawn portrait when the hero video can't load.
+  const [videoFailed, setVideoFailed] = useState(false);
 
   // Rotate the two floating tags through the skill list (fade out, swap, fade in).
   const tagPool = t("home.hero.tags");
@@ -68,16 +71,20 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hero-figure">
+        <div className={`hero-figure${videoFailed ? "" : " has-video"}`}>
           <div className="hero-blob-ring" aria-hidden="true" />
           <div className="hero-blob" aria-hidden="true" />
-          <img
-            src="/portrait-max.png"
-            alt="Autoportrait dessiné de Maxime"
-            width={900}
-            height={816}
-            className="hero-portrait"
-          />
+          {videoFailed ? (
+            <img
+              src="/portrait-max.png"
+              alt="Autoportrait dessiné de Maxime"
+              width={900}
+              height={816}
+              className="hero-portrait"
+            />
+          ) : (
+            <HeroVideo onFail={() => setVideoFailed(true)} />
+          )}
           <span className="hero-tag-float t1">
             <span className={`hero-tag-text${tagFading ? " is-fading" : ""}`}>{tagA}</span>
           </span>

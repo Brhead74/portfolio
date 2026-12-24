@@ -1,0 +1,68 @@
+.hero-video {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  opacity: 0;
+  animation: popUp 800ms cubic-bezier(.22,.9,.3,1) 420ms forwards;
+}
+
+/* source clips are 1920x1080, so the frame matches 16:9 and nothing is cropped */
+.hero-video-frame {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--foreground);
+  box-shadow: var(--shadow-medium);
+}
+
+.hero-video-el {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-video-tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.hero-video-tab {
+  min-height: 2.5rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--foreground);
+  padding: 0.3rem 1rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.hero-video-tab:hover {
+  border-color: var(--foreground);
+}
+
+.hero-video-tab[aria-pressed="true"] {
+  background: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--background);
+}
+
+.hero-video-tab:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-video {
+    opacity: 1;
+    animation: none;
+  }
+}

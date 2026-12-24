@@ -165,6 +165,16 @@
   min-height: 18rem;
 }
 
+/* with a video the blob only peeks out behind the frame */
+.hero-figure.has-video {
+  min-height: 0;
+  padding: 1.25rem 0.5rem;
+}
+
+.hero-figure.has-video .hero-blob {
+  inset: 0% 0%;
+}
+
 .hero-blob {
   position: absolute;
   inset: 6% 8%;

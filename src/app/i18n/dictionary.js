@@ -19,6 +19,8 @@ export const dictionary = {
         title: "Je teste des projets pour trouver ma vraie passion.",
         status: "Bac en multimédia · Rouyn-Noranda",
         scroll: "Défiler",
+        videoLabel: "Vidéo de présentation",
+        videoSwitch: "Choisir une vidéo",
         description:
           "Après le cégep à Saint-Jérôme. Présentement caméraman pour l'équipe junior majeur de la ville.",
         voirProjets: "Voir les projets",
@@ -107,6 +109,8 @@ export const dictionary = {
         title: "I try projects to find my real passion.",
         status: "Multimedia bachelor's · Rouyn-Noranda",
         scroll: "Scroll",
+        videoLabel: "Introduction video",
+        videoSwitch: "Choose a video",
         description:
           "After cégep in Saint-Jérôme. Currently filming for the city's junior major team.",
         voirProjets: "View projects",

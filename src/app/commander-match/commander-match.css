@@ -1,0 +1,27 @@
+.cmatch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1.5rem;
+  width: min(100%, 80rem);
+  margin: 0 auto;
+  padding: 0.85rem 0.75rem;
+}
+
+.cmatch-bar p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.cmatch-bar a {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.cmatch-frame {
+  display: block;
+  width: 100%;
+  height: max(46rem, calc(100dvh - 9rem));
+  border: 0;
+}

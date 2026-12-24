@@ -32,6 +32,10 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# raw hero video exports (too big for GitHub, compress before adding)
+/public/TaverneEquipe.*
+/public/TaverneProjets.*
+
 # vercel
 .vercel
 

@@ -1,0 +1,120 @@
+/* Commander Match recommender. No DOM in here, so it also runs in Node (see simulate.js).
+   Tinder's published ideas, adapted to one brewer and 3,700 cards:
+   1. Vectors (TinVec): every commander is a vector of themes, tribes, colours and curve.
+   2. Taste model: online logistic regression, updated after every swipe, newest swipes loudest.
+   3. Neighbours: closeness to individual likes, so liking Goblins AND Enchantress is not averaged into mush.
+   4. Exploration: Thompson-style noise plus one wildcard in five, so the deck never collapses to one taste.
+   5. Diversity: a candidate too close to the last few shown loses points. */
+const Engine=(()=>{
+const LR=.55,DECAY=.9985;
+let D,df,N,F;                                   // data, document frequency, commander count, feature count
+const colorName={w:'White',u:'Blue',b:'Black',r:'Red',g:'Green'};
+const sig=x=>1/(1+Math.exp(-x));
+const dot=(a,b)=>{let s=0;for(const k in a)if(b[k])s+=a[k]*b[k];return s};
+function rng(seed){let a=seed|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());
+
+function load(rows){
+  const fid={};F=0;
+  const h=rows[0],cmd=[],sup=[];
+  for(const x of rows.slice(1))Array.isArray(x)?sup.push({n:x[0],i:x[1],ty:x[2],v:x[3],d:x[4],t:x[5],r:x[6],s:x[7]}):cmd.push(x);
+  D={themes:h.themes.map(t=>({k:t[0],l:t[1]})),aff:h.aff,cmd,sup,by:new Map(cmd.map(c=>[c.k,c]))};
+  N=cmd.length;df={};
+  const raw=c=>{const o={};for(const t of c.t)o['t'+t]=1;for(const t of c.r)o['r'+t]=.9;
+    for(const x of c.i)o['c'+x]=.5;if(!c.i)o.c0=.8;
+    o['n'+Math.min(4,c.i.length)]=.3;o['v'+(c.v<=2?0:c.v<=4?1:c.v<=6?2:3)]=.3;return o};
+  const R=cmd.map(raw);for(const o of R)for(const k in o)df[k]=(df[k]||0)+1;
+  cmd.forEach((c,i)=>{const o=R[i];let s=0;for(const k in o){if(k[0]=='t'||k[0]=='r')o[k]*=Math.min(1.6,.55+.25*Math.log(N/df[k]));s+=o[k]**2}
+    s=Math.sqrt(s)||1;for(const k in o)o[k]/=s;c.x=o;c.ix=i;
+    const ks=Object.keys(o);c.xi=Uint16Array.from(ks,k=>fid[k]??=F++);c.xv=Float32Array.from(ks,k=>o[k]);
+    c.pr=Math.min(1,Math.log2(1+c.q+c.d)/4)-(c.t.length+c.r.length?0:.6)});   // prior: reprints and precon seats
+  const m=Math.max(...sup.map(s=>s.d));sup.forEach(s=>s.pp=Math.log1p(s.d)/Math.log1p(m));
+  D.auto=sup.map(s=>s.d).sort((a,b)=>b-a)[12];      // Sol Ring, Command Tower and co: not worth suggesting
+  return D}
+
+const fresh=()=>({w:{},n:{},b:0,likes:[],nopes:[],seen:new Set(),count:0});
+/* a: 1 like, 2 super like, 0 pass */
+function learn(m,k,a){
+  const c=D.by.get(k);if(!c)return;
+  for(const f in m.w)m.w[f]*=DECAY;
+  const p=sig(m.b+3*dot(c.x,m.w)),y=a?1:0,g=(y-p)*LR*(a==2?2:1);
+  for(const f in c.x){m.w[f]=(m.w[f]||0)+g*c.x[f]*3*.5;m.n[f]=(m.n[f]||0)+1}
+  m.b+=g*.15;m.seen.add(k);m.count++;(a?m.likes:m.nopes).push({k,a})}
+function replay(hist){const m=fresh();for(const[k,a]of hist)learn(m,k,a);return m}
+
+/* Two closest likes and passes per commander, kept up to date one swipe at a time */
+function near(m,c){
+  const z=m.z||(m.z={done:[0,0],v:[0,1].map(()=>[new Float32Array(N),new Float32Array(N)])});
+  [m.likes,m.nopes].forEach((list,q)=>{const[A,B]=z.v[q];
+    for(;z.done[q]<list.length;z.done[q]++){const l=list[z.done[q]],o=D.by.get(l.k),g=l.a==2?1.15:1,d=new Float32Array(F);
+      o.xi.forEach((f,i)=>d[f]=o.xv[i]*g);
+      for(let i=0;i<N;i++){const x=D.cmd[i],I=x.xi,V=x.xv;let s=0;for(let j=0;j<I.length;j++)s+=d[I[j]]*V[j];
+        if(s>A[i]){B[i]=A[i];A[i]=s}else if(s>B[i])B[i]=s}}});
+  const p=q=>.65*z.v[q][0][c.ix]+.35*z.v[q][1][c.ix];return 2.2*p(0)-1.1*p(1)}
+const raw=(m,c)=>{const r=Math.min(1,m.count/12);
+  return 3*dot(c.x,m.w)*.8+r*near(m,c)+.8*c.pr};
+/* Fit: where this commander ranks among all of them for you, 0..99 */
+let cache={};
+function fit(m,c){
+  if(cache.m!==m||cache.n!==m.count){const s=[];for(let i=0;i<N;i+=7)s.push(raw(m,D.cmd[i]));s.sort((a,b)=>a-b);cache={m,n:m.count,s}}
+  const v=raw(m,c),s=cache.s;let lo=0,hi=s.length;while(lo<hi){const q=lo+hi>>1;s[q]<v?lo=q+1:hi=q}
+  return Math.min(99,Math.round(100*lo/s.length))}
+
+function allowed(c,f){
+  if(f.colors){for(const x of c.i)if(!f.colors.includes(x))return false}
+  if(f.pool=='gems'&&(c.d>0||c.q>3))return false;
+  if(f.pool=='new'&&c.y<f.year-1)return false;
+  if(f.pool=='classic'&&c.y>2015)return false;
+  return true}
+function next(m,f={},recent=[],rand=Math.random){
+  const pool=D.cmd.filter(c=>!m.seen.has(c.k)&&!recent.includes(c.k)&&allowed(c,f));
+  if(!pool.length)return null;
+  const last=[...recent,...[...m.seen].slice(-5)].map(k=>D.by.get(k)).filter(Boolean);
+  const div=c=>last.reduce((s,l)=>Math.max(s,dot(c.x,l.x)),0);
+  const pick=(fn)=>{let b=null,v=-1e9;for(const c of pool){const s=fn(c);if(s>v){v=s;b=c}}return b};
+  if(m.count+recent.length<10)                    // cold start: well-known, unlike anything shown
+    return{c:pick(c=>1.6*c.pr-2.2*div(c)-(c.t.length?0:2)+.5*rand()),why:'warm'};
+  if((m.count+recent.length)%5==4){               // wildcard: the theme you have shown it least
+    let t=-1,v=1e9;D.themes.forEach((_,i)=>{const s=(m.n['t'+i]||0)-(m.w['t'+i]||0)*.6+rand()*1.5;if(s<v&&pool.some(c=>c.t.includes(i))){v=s;t=i}});
+    if(t>=0){const c=pick(c=>c.t.includes(t)?raw(m,c)*.5+c.pr+.6*rand():-1e8);return{c,why:'wild',t}}}
+  const noise={};const nz=k=>noise[k]??=gauss(rand)*.32/Math.sqrt(1+(m.n[k]||0));
+  const c=pick(c=>{let e=0;for(const k in c.x)e+=c.x[k]*nz(k);return raw(m,c)+3*e-1.1*div(c)});
+  return{c,why:'fit'}}
+function reasons(m,c){return Object.keys(c.x).filter(k=>k[0]!='n'&&k[0]!='v'&&(m.w[k]||0)>.08).sort((a,b)=>c.x[b]*m.w[b]-c.x[a]*m.w[a]).slice(0,2).map(label)}
+const label=k=>k[0]=='t'?D.themes[k.slice(1)].l:k[0]=='r'?k.slice(1)+' kindred':k=='c0'?'Colourless':k[0]=='c'?colorName[k[1]]:k;
+const similar=(m,c,n=3)=>D.cmd.filter(x=>x!==c&&!m.seen.has(x.k)).map(x=>[dot(c.x,x.x)+.12*x.pr+.04*raw(m,x),x]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>x[1]);
+
+const rank=s=>s.pp*(s.i?1:.7)-(s.t.length>5?.2:0);   // colourless goes in every deck, so it is a weaker idea
+/* Builds: cross the commander's own plan (A) with a second theme (B).
+   "Bridge" cards carry both tags, so they say how much two plans really overlap. */
+function builds(m,c,roll=0){
+  const inC=D.sup.filter(s=>s.n!==c.n&&s.d<=D.auto&&[...s.i].every(x=>c.i.includes(x)));
+  const has=(s,k)=>k[0]=='t'?s.t.includes(+k.slice(1)):s.r.includes(k.slice(1));
+  const own=[...c.t.map(t=>'t'+t),...c.r.map(r=>'r'+r)].filter(k=>inC.filter(s=>has(s,k)).length>=10)
+    .sort((a,b)=>c.x[b]*(1+(m.w[b]||0))-c.x[a]*(1+(m.w[a]||0)));
+  const all=D.themes.map((_,i)=>'t'+i);
+  const cnt={};for(const k of all)cnt[k]=inC.filter(s=>has(s,k)).length;
+  const A=own[roll%Math.max(1,own.length)]||all.slice().sort((a,b)=>(m.w[b]||0)-(m.w[a]||0)).find(k=>cnt[k]>=8);
+  const aff=k=>A[0]=='t'?D.aff[+A.slice(1)][+k.slice(1)]:0;
+  const bridge=k=>inC.filter(s=>has(s,A)&&has(s,k));
+  const top=(l,n,skip)=>l.filter(s=>!skip.has(s.n)).sort((a,b)=>rank(b)-rank(a)).slice(0,n);
+  const used=new Set([A]),out=[];
+  const add=(kind,score,cand)=>{
+    const L=cand.filter(k=>!used.has(k)&&(k[0]=='r'||cnt[k]>=10)).map(k=>({k,br:bridge(k)})).filter((o,i,l)=>o.br.length>=(l.some(q=>q.br.length>=5)?5:2))
+      .map(o=>({...o,s:score(o.k,o.br.length)})).sort((a,b)=>b.s-a.s);
+    const o=L[kind=='home'?0:Math.min(roll%4,L.length-1)];if(!o)return;
+    used.add(o.k);const sk=new Set(),take=(l,n)=>{const r=top(l,n,sk);r.forEach(s=>sk.add(s.n));return r};
+    const mix=take(o.br,5),b=take(inC.filter(s=>has(s,o.k)),4),a=take(inC.filter(s=>has(s,A)),4);
+    out.push({kind,A,B:o.k,bridge:o.br.length,mix,a,b,nA:inC.filter(s=>has(s,A)).length,nB:inC.filter(s=>has(s,o.k)).length})};
+  const pmi=k=>Math.max(-1,Math.min(2,aff(k))),w=k=>m.w[k]||0;
+  if(own.length>1)add('home',(k,n)=>w(k)*2+pmi(k)*.4+c.x[k]*2,own.slice());
+  const off=all.filter(k=>!own.includes(k)&&!c.t.includes(+k.slice(1)));
+  add('twist',(k,n)=>w(k)*2.4+pmi(k)*.5+Math.log(n)*.3,off);
+  add('wild',(k,n)=>-(m.n[k]||0)*.12+Math.min(0,w(k))*2+pmi(k)*.6+Math.log(n)*.25,off);
+  if(out.length<3)add('twist',(k,n)=>w(k)*2+pmi(k)*.5+Math.log(n)*.3,off);
+  return out}
+function taste(m){const e=Object.entries(m.w).filter(([k])=>k[0]=='t'||k[0]=='r').map(([k,w])=>({k,l:label(k),w,n:m.n[k]||0}));
+  e.sort((a,b)=>b.w-a.w);return{up:e.filter(x=>x.w>.05).slice(0,8),down:e.filter(x=>x.w<-.05).slice(-5).reverse(),
+    col:[...'wubrg'].map(c=>({c,l:colorName[c],w:m.w['c'+c]||0,n:m.likes.filter(l=>D.by.get(l.k).i.includes(c)).length}))}}
+return{load,fresh,learn,replay,next,fit,raw,reasons,label,similar,builds,taste,allowed,rng,get data(){return D}}})();
+if(typeof module!='undefined')module.exports=Engine;

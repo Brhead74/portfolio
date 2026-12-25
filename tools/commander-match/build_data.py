@@ -94,8 +94,20 @@ KWT={'counters':r'bolster|renown|adapt \d|monstrosity|evolve|training|\bsupport 
  'poison':r'\btoxic|\bblight \d|\bwither\b','lands':r'\blandfall|\bdomain\b|\bawaken','artifacts':r'\bimprovise|affinity for artifacts|\bmetalcraft|\bcraft with|teamwork','theft':r'\bingest|\bprocess','treasure':r'\bmutagen'}
 del KWT['treasure']
 KWT={k:re.compile(v) for k,v in KWT.items()}
+# What opponents cast or control, and what gets destroyed or punished, is not your own deck's plan.
+THEIRS=re.compile(r"(an|each|your|one or more|another) opponents? casts? [^,.\n]*"
+  r"|((noncreature|creature|instant|sorcery|artifact|enchantment|planeswalker|and|or),? )*\bspells? (your|an) opponents? cast[^.\n]*"
+  r"|(opponents?|that player|target player|players?)\b[^.\n]{0,70} can't (cast|activate|play)[^.\n]*"
+  r"|whenever (a|another) player casts [^,.\n]*, (they|that player) loses?[^.\n]*|whenever (a|another) player casts [^,.\n]*, ~ deals [^.\n]* to that player"
+  r"|\b(players?|you|opponents?|battle)( and/or| or|,) (a |an |one or more )?planeswalkers?( (they|that player|you|an opponent|defending player) controls?)?"
+  r"|target (creature|player|opponent|permanent|attacking|artifact|tapped)[^.,\n]*? (or|and/or) planeswalkers?|creatures? (and/or|or|and) planeswalkers? (dealt|an opponent|your opponents|you don't)[^.,\n]*"
+  r"|\b(artifacts?|enchantments?|planeswalkers?|lands?)\b[^.,\n]{0,40} (an opponent|your opponents|opponents|you don't|that player|defending player|they) controls?|(an opponent|defending player|that player) controls [^.,\n]*"
+  r"|\bdestroy (up to |target|all |each |that)(?![^.,\n]*you control)[^.,\n]*")
+OWN={'spells','artifacts','ench','walkers','legends','big','xspell','manyspells','artifact','enchant','walker','legend','sevenmana'}
+def mine(k,x): return THEIRS.sub('',x) if k in OWN else x
 def tags(n,d,o):
-    x=clean(n,o); return [k for k,r in RX if (r.search(x) or k in KWT and KWT[k].search(x) or k=='dorks' and 'Creature' in d['t'] and re.search(r'\{t\}[^.:]*: add',x)) and not(k=='ramp' and d['t']==['Land'])]
+    x0=clean(n,o); X={0:x0,1:THEIRS.sub('',x0)}; own=lambda k:X[k in OWN]
+    return [k for k,r in RX for x in [own(k)] if (r.search(x) or k in KWT and KWT[k].search(x) or k=='dorks' and 'Creature' in d['t'] and re.search(r'\{t\}[^.:]*: add',x)) and not(k=='ramp' and d['t']==['Land'])]
 def tribes(n,d,o,care=False):
     x=clean(n,o)
     if not care: return [t for t,r in TR.items() if r.search(x)]
@@ -181,7 +193,9 @@ WR=[(k,re.compile(a),re.compile(b) if b else None,f) for k,a,b,f in W]
 def wants(n,d,o):
     # a word in "whenever", "if" or "for each" is a request; the same word elsewhere may only be an effect
     x=clean(n,o); r=[]
+    whole=x
     for i,(k,a,_,_) in enumerate(WR):
+        x=mine(k,whole)
         h=[m for m in a.finditer(x)]
         if not h: continue
         s=1
@@ -199,7 +213,7 @@ def order(n,d,o,tg):
     x=clean(n,o); RD=dict(RX); sc={}
     for t in tg:
         v=0; hit=lambda q:RD[t].search(q) or t in KWT and KWT[t].search(q)
-        for l in re.split(r'\n|(?<=\.) ',x):
+        for l in re.split(r'\n|(?<=\.) ',mine(t,x)):
             if not hit(l): continue
             if len(l)<45 and not re.search(r'[.:]',l): v+=.3 if t not in KWT or not KWT[t].search(l) else 1; continue
             # what sets the card off, or what it counts, says more than what it hands out

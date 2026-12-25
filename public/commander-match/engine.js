@@ -17,20 +17,23 @@ const gauss=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());
 function load(rows){
   const fid={};F=0;
   const h=rows[0],cmd=[],sup=[],extra=[];
-  for(const x of rows.slice(1))Array.isArray(x)?sup.push({n:x[0],i:x[1],ty:x[2],v:x[3],d:x[4],t:x[5],r:x[6],s:x[7],sd:x[8]||'',bn:x[9]}):(x.bg?extra:cmd).push(x);
+  for(const x of rows.slice(1))Array.isArray(x)?sup.push({n:x[0],i:x[1],ty:x[2],v:x[3],d:x[4],t:x[5],r:x[6],s:x[7],sd:x[8]||'',bn:x[9]||'',g:x[10]||[]}):(x.bg?extra:cmd).push(x);
   D={themes:h.themes.map(t=>({k:t[0],l:t[1]})),aff:h.aff,cmd,sup,by:new Map(cmd.map(c=>[c.k,c])),any:new Map([...cmd,...extra].map(c=>[c.k,c])),name:new Map([...cmd,...extra].map(c=>[c.n,c]))};
   N=cmd.length;df={};
-  const raw=c=>{const o={};for(const t of c.t)o['t'+t]=1;for(const t of c.r)o['r'+t]=.9;
+  const raw=c=>{const o={};c.t.forEach((t,i)=>o['t'+t]=Math.min(1.1,.6+.14*(c.ts?.[i]??2)));for(const[i,k]of c.w||[])o['w'+i]=.22*k;for(const t of c.r)o['r'+t]=.9;
     for(const x of c.i)o['c'+x]=.5;if(!c.i)o.c0=.8;
     o['n'+Math.min(4,c.i.length)]=.3;o['v'+(c.v<=2?0:c.v<=4?1:c.v<=6?2:3)]=.3;return o};
   const R=cmd.map(raw);for(const o of R)for(const k in o)df[k]=(df[k]||0)+1;
-  const vec=o=>{let s=0;for(const k in o){if(k[0]=='t'||k[0]=='r')o[k]*=Math.min(1.6,.55+.25*Math.log(N/(df[k]||1)));s+=o[k]**2}
+  const vec=o=>{let s=0;for(const k in o){if('trw'.includes(k[0]))o[k]*=Math.min(1.6,.55+.25*Math.log(N/(df[k]||1)));s+=o[k]**2}
     s=Math.sqrt(s)||1;for(const k in o)o[k]/=s;return o};D.vec=c=>vec(raw(c));
   cmd.forEach((c,i)=>{const o=vec(R[i]);c.x=o;c.ix=i;
     const ks=Object.keys(o);c.xi=Uint16Array.from(ks,k=>fid[k]??=F++);c.xv=Float32Array.from(ks,k=>o[k]);
     c.pr=Math.min(1,Math.log2(1+c.q+c.d)/4)-(c.t.length+c.r.length?0:.15)});   // prior: reprints and precon seats
   extra.forEach(c=>{c.x=D.vec(c);c.pr=Math.min(1,Math.log2(1+c.q+c.d)/4)});link([...cmd,...extra]);
   const m=Math.max(...sup.map(s=>s.d));sup.forEach(s=>s.pp=Math.log1p(s.d)/Math.log1p(m));
+  D.lift=h.lift||{};D.wn=(h.wants||[]).length;
+  const gd=[];sup.forEach(s=>s.g.forEach(i=>gd[i]=(gd[i]||0)+1));      // wants no official deck has tested: the rarer the answer, the more it counts
+  for(let i=0;i<D.wn;i++)D.lift['w'+i]??=.3+.25*Math.log(sup.length/(20+(gd[i]||0)));
   D.auto=sup.map(s=>s.d).sort((a,b)=>b-a)[12];      // Sol Ring, Command Tower and co: not worth suggesting
   return D}
 
@@ -54,7 +57,7 @@ function link(all){
     delete c.pw}}
 /* Two commanders as one: joint colours, joint themes */
 function pair(a,b){
-  const u=(x,y)=>[...new Set([...x,...y])],c={...a,n:a.n,i:u(a.i,b.i).sort().join(''),t:u(a.t,b.t),r:u(a.r,b.r),v:Math.max(a.v,b.v),two:[a,b]};
+  const u=(x,y)=>[...new Set([...x,...y])],c={...a,n:a.n,i:u(a.i,b.i).sort().join(''),t:u(a.t,b.t),ts:u(a.t,b.t).map(t=>Math.max(a.ts?.[a.t.indexOf(t)]||0,b.ts?.[b.t.indexOf(t)]||0)),r:u(a.r,b.r),w:[...(a.w||[]),...(b.w||[])],v:Math.max(a.v,b.v),two:[a,b]};
   c.x=D.vec(c);return c}
 /* Best partners first: themes that feed each other, your taste, and new colours to play with */
 function partners(m,c){
@@ -122,20 +125,25 @@ function next(m,f={},recent=[],rand=Math.random){
   const noise={};const nz=k=>noise[k]??=gauss(rand)*.32/Math.sqrt(1+(m.n[k]||0));
   const c=pick(c=>{let e=0;for(const k in c.x)e+=c.x[k]*nz(k);return raw(m,c)+3*e-1.1*div(c)});
   return{c,why:'fit'}}
-function reasons(m,c){return Object.keys(c.x).filter(k=>k[0]!='n'&&k[0]!='v'&&(m.w[k]||0)>.08).sort((a,b)=>c.x[b]*m.w[b]-c.x[a]*m.w[a]).slice(0,2).map(label)}
+function reasons(m,c){return Object.keys(c.x).filter(k=>!'nvw'.includes(k[0])&&(m.w[k]||0)>.08).sort((a,b)=>c.x[b]*m.w[b]-c.x[a]*m.w[a]).slice(0,2).map(label)}
 const label=k=>k[0]=='t'?D.themes[k.slice(1)].l:k[0]=='r'?k.slice(1)+' kindred':k=='c0'?'Colourless':k[0]=='c'?colorName[k[1]]:k;
 const similar=(m,c,n=3)=>D.cmd.filter(x=>x!==c&&!m.seen.has(x.k)).map(x=>[dot(c.x,x.x)+.12*x.pr+.04*raw(m,x),x]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>x[1]);
 
-const rank=s=>s.pp*(s.i?1:.7)-(s.t.length>5?.2:0);   // colourless goes in every deck, so it is a weaker idea
+/* How well a card answers what this commander asks for. The weights were learned from official Commander decks (build_data.py). */
+function suits(c,s){let v=0;for(const [i,k] of c.w||[])if(s.g.includes(i))v+=Math.max(.1,D.lift['w'+i])*(k>1?1:.6);
+  return v+(c.r.some(t=>s.r.includes(t))?Math.max(1,D.lift.r||0):0)}
+const rank=(c,s)=>{const v=suits(c,s);return v+3.5*s.pp-(s.i||v>.5?0:.8)-(s.t.length>5?.3:0)};   // colourless with no link to the plan goes in every deck: a weak idea
 /* Builds: cross the commander's own plan (A) with a second theme (B).
    "Bridge" cards carry both tags, so they say how much two plans really overlap. */
-// Things nearly any creature does. They colour a deck, but seldom are what it is about.
-const SOFT=new Set(['attack','protect','evasive','anthem','weaken','abilities','flash']),soft=k=>k[0]=='t'&&SOFT.has(D.themes[k.slice(1)].k)?.55:1;
 function builds(m,c,roll=0){
   const inC=D.sup.filter(s=>s.n!==c.n&&s.n!==c.two?.[1].n&&s.d<=D.auto&&[...s.i].every(x=>c.i.includes(x)));
   const has=(s,k)=>k[0]=='t'?s.t.includes(+k.slice(1)):s.r.includes(k.slice(1));
+  const sc=new Map(inC.map(s=>[s,rank(c,s)])),mean=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:0;
+  // a theme leads when the text leans on it, official decks bear it out, and its cards answer this very commander
+  const best=(l,n)=>mean(l.map(s=>suits(c,s)).sort((a,b)=>b-a).slice(0,n||Math.max(8,l.length*.2))),
+    lead1=k=>{const q=k[0]=='t'?(c.ts?.[c.t.indexOf(+k.slice(1))]??1)**.8*Math.max(.2,.4+(D.lift[k]??.4)):1.6+(D.lift.r||0)*.5;return(q+1.3*best(inC.filter(s=>has(s,k))))*(1+(m.w[k]||0))};
   const own=[...c.t.map(t=>'t'+t),...c.r.map(r=>'r'+r)].filter(k=>inC.filter(s=>has(s,k)).length>=10)
-    .sort((a,b)=>c.x[b]*(1+(m.w[b]||0))*soft(b)-c.x[a]*(1+(m.w[a]||0))*soft(a));
+    .map(k=>[k,lead1(k)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   // with two commanders, "lean in" crosses a theme of the first with a theme of the second
   const of=c=>k=>k[0]=='t'?c.t.includes(+k.slice(1)):c.r.includes(k.slice(1));
   const lead=c.two&&own.some(of(c.two[0]))?own.filter(of(c.two[0])):own,mate=c.two?own.filter(of(c.two[1])):own;
@@ -144,11 +152,11 @@ function builds(m,c,roll=0){
   const A=lead[roll%Math.max(1,lead.length)]||all.slice().sort((a,b)=>(m.w[b]||0)-(m.w[a]||0)).find(k=>cnt[k]>=8);
   const aff=k=>A[0]=='t'?D.aff[+A.slice(1)][+k.slice(1)]:0;
   const bridge=k=>inC.filter(s=>has(s,A)&&has(s,k));
-  const top=(l,n,skip)=>l.filter(s=>!skip.has(s.n)).sort((a,b)=>rank(b)-rank(a)).slice(0,n);
+  const top=(l,n,skip)=>l.filter(s=>!skip.has(s.n)).sort((a,b)=>sc.get(b)-sc.get(a)).slice(0,n);
   const used=new Set([A]),out=[];
   const add=(kind,score,cand)=>{
     const L=cand.filter(k=>!used.has(k)&&(k[0]=='r'||cnt[k]>=10)).map(k=>({k,br:bridge(k)})).filter((o,i,l)=>o.br.length>=(l.some(q=>q.br.length>=5)?5:2))
-      .map(o=>({...o,s:score(o.k,o.br.length)})).sort((a,b)=>b.s-a.s);
+      .map(o=>({...o,s:score(o.k,o.br.length)+.6*best(o.br,6)})).sort((a,b)=>b.s-a.s);
     const o=L[kind=='home'?0:Math.min(roll%4,L.length-1)];if(!o)return;
     used.add(o.k);const sk=new Set(),take=(l,n)=>{const r=top(l,n,sk);r.forEach(s=>sk.add(s.n));return r};
     const mix=take(o.br,5),b=take(inC.filter(s=>has(s,o.k)),4),a=take(inC.filter(s=>has(s,A)),4);
@@ -163,5 +171,5 @@ function builds(m,c,roll=0){
 function taste(m){const e=Object.entries(m.w).filter(([k])=>k[0]=='t'||k[0]=='r').map(([k,w])=>({k,l:label(k),w,n:m.n[k]||0}));
   e.sort((a,b)=>b.w-a.w);return{up:e.filter(x=>x.w>.05).slice(0,8),down:e.filter(x=>x.w<-.05).slice(-5).reverse(),
     col:[...'wubrg'].map(c=>({c,l:colorName[c],w:m.w['c'+c]||0,n:m.likes.filter(l=>D.by.get(l.k).i.includes(c)).length}))}}
-return{load,pair,partners,fresh,learn,replay,next,fit,raw,reasons,label,similar,builds,taste,allowed,rng,get data(){return D}}})();
+return{load,suits,rank,pair,partners,fresh,learn,replay,next,fit,raw,reasons,label,similar,builds,taste,allowed,rng,get data(){return D}}})();
 if(typeof module!='undefined')module.exports=Engine;

@@ -46,7 +46,7 @@ From the portfolio folder (Node 20 or newer):
 
 It reads public Commander decks from Archidekt, one request every 2.5 to 3 seconds, and writes `public/commander-match/decks.json`. Commit that file. Stop it any time with Ctrl+C: the next run carries on. By default it reads up to 24 decks for 300 commanders, starting with `popular.txt`; name commanders to do them first, or use `--commanders 500 --decks 40`. `--build` only rebuilds the file.
 
-The decks themselves stay in `tools/commander-match/.decks`, which git ignores. The app shows no builder names and links to Archidekt as the source. Commanders with fewer than 5 decks borrow from similar ones. Without `decks.json` the app works the same, with no "What players run" part.
+The decks themselves stay in `tools/commander-match/.decks`, which git ignores. The people who built them are credited in small print at the end of each commander's page. Commanders with fewer than 5 decks borrow from similar ones. Without `decks.json` the app works the same, with no "What players run" part.
 
 ## Credits
 

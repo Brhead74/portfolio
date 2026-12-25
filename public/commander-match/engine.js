@@ -147,7 +147,7 @@ function crowd(c){
   if(!own.length)all.forEach(q=>q.v/=from.reduce((a,x)=>a+x[0],0));else if(own.length>1)all.forEach(q=>q.v=q.v/2+q.best/200);
   all.sort((a,b)=>b.v-a.v);const run=all.filter(q=>q.k/q.of>=.2).slice(0,30),top=new Set(run.slice(0,24)),
     gems=all.filter(q=>!top.has(q)&&q.k/q.of<=.4&&q.base<=30).map(q=>[(q.k-.5)/q.of/(q.base/1000+.012),q]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]);
-  const r={own:!!own.length,from:from.map(([,o])=>({c:o,n:CR.c[o.n].n})),run:run.slice(0,24),gems,syn:new Map(all.map(q=>[q.n,Math.max(0,q.v)]))};crowds.set(key,r);return r}
+  const r={own:!!own.length,from:from.map(([,o])=>({c:o,n:CR.c[o.n].n,by:CR.c[o.n].by||[]})),run:run.slice(0,24),gems,syn:new Map(all.map(q=>[q.n,Math.max(0,q.v)]))};crowds.set(key,r);return r}
 const rank=(c,s)=>{const v=suits(c,s)+4*(crowd(c)?.syn.get(s.n)||0);return v+3.5*s.pp-(s.i||v>.5?0:.8)-(s.t.length>5?.3:0)};   // colourless with no link to the plan goes in every deck: a weak idea
 /* Builds: cross the commander's own plan (A) with a second theme (B).
    "Bridge" cards carry both tags, so they say how much two plans really overlap. */

@@ -104,7 +104,7 @@ function build() {
       if (syn < .04) continue; l.push([name, v, Math.round(100 * syn), Math.round(1000 * base)]);
     }
     l.sort((a, b) => b[2] - a[2]); const top = l.slice(0, 50), gems = l.slice(50).sort((a, b) => a[3] - b[3] || b[1] - a[1]).slice(0, 20);
-    out[c.n] = { n, l: [...top, ...gems].map(([name, ...r]) => { if (!id.has(name)) { const f = facts.get(name); id.set(name, cards.length); cards.push([name, f.s, f.f?.k || '', f.i]); if (!known.has(name)) { const { n, q, s, L, ...t } = f; x[name] = t; } } return [id.get(name), ...r]; }) };
+    out[c.n] = { n, by: d.map(y => [y.id, y.u]), l: [...top, ...gems].map(([name, ...r]) => { if (!id.has(name)) { const f = facts.get(name); id.set(name, cards.length); cards.push([name, f.s, f.f?.k || '', f.i]); if (!known.has(name)) { const { n, q, s, L, ...t } = f; x[name] = t; } } return [id.get(name), ...r]; }) };
   }
   if (!sets.length) { console.log('Not enough decks yet for the app: it needs at least 5 for a commander.'); return; }
   put(APP + 'decks.json', { date: new Date().toISOString().slice(0, 10), decks: all.length, cards, x, c: out });

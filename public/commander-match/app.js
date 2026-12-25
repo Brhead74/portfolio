@@ -74,6 +74,10 @@ function crowdPart(c,nm){const r=E.crowd(c);if(!r)return'';
   return`<section class="crowd"><h3>What players run</h3><p>${r.own?`From ${n} public ${esc(nm)} decks on <a href="https://archidekt.com" target="_blank" rel="noopener">Archidekt</a>. These cards show up here far more than in other decks of the same colours.`:`I have no player decks for ${esc(nm)} yet. These come from commanders that play alike: ${esc(r.from.map(f=>short(f.c.n)).join(', '))}.`}</p>
 ${li(l.map(q=>row(q)),c)}${r.run.length>10?`<div class="acts2"><button class="btn btn-soft" data-wide>${wide?'Show fewer':`Show all ${r.run.length}`}</button></div>`:''}
 ${r.gems.length>3?`<h5>Hidden gems</h5><p>A few of these brewers play them. Hardly anyone else does.</p>${li(r.gems.map(q=>row(q,1)),c)}`:''}</section>`}
+/* Who built those decks: small print at the very end of the page */
+function credits(c){const r=E.crowd(c);if(!r)return'';const l=[...new Map(r.from.flatMap(f=>f.by).filter(x=>x[1])).entries()];if(!l.length)return'';
+  const w=l.map(([id,u])=>`<a href="https://archidekt.com/decks/${+id}" target="_blank" rel="noopener">${esc(u)}</a>`).join(', ');
+  return l.length>30?`<details class="src"><summary>Player decks from Archidekt, by ${l.length} builders</summary><p>${w}</p></details>`:`<p class="src">Player decks from Archidekt, built by ${w}.</p>`}
 async function loadText(){try{const i=$('texts');TX=i?JSON.parse(i.textContent):await(await fetch('text.json')).json();if($('dlg').open){const y=$('dlg').scrollTop;draw();$('dlg').scrollTop=y}}catch{}}
 const full=n=>{const c=D.name.get(n);const t=TX?.[n]||XT[n];return c||(t?{n,...t}:null)};
 const probe=()=>new Promise(r=>{const i=new Image(),d=v=>r(v);i.onload=()=>d(true);i.onerror=()=>d(false);setTimeout(d,4000,false);i.src=url(D.cmd[0].s,'small')});
@@ -216,7 +220,7 @@ ${bs.length?`<h3 id="ways">Ways to build it</h3><div class="accordion" id="acc">
 <h5>Do both</h5>${li(b.mix,c,mt)}${b.b.length?`<h5>For ${esc(E.label(b.B))}</h5>${li(b.b,c,mt)}`:''}${b.a.length?`<h5>For ${esc(E.label(b.A))}</h5>${li(b.a,c,mt)}`:''}
 <div class="acts2"><button class="btn btn-light" data-copy="${i}">Copy starter list</button><button class="btn btn-soft" data-roll>Deal new angles</button></div></div></div></section>`}).join('')}</div>`:'<p>Too few on-theme cards in these colours to suggest a build.</p>'}
 <h3 class="sub">Similar commanders</h3><div class="g">${E.similar(m,shown).map(x=>`<article class="cx">${real(x)}<button class="btn btn-soft w-100" data-k="${x.k}">Build ${esc(short(x.n))}</button></article>`).join('')}</div>
-<h3 class="sub">Look it up</h3><div class="acts2">${all.map(o=>`<a href="${sf(o.n)}" target="_blank" rel="noopener">${two?esc(short(o.n))+' on ':''}Scryfall</a>${o.bg?'':`<a href="https://edhrec.com/commanders/${slug(o.n)}" target="_blank" rel="noopener">${two?esc(short(o.n))+' on ':''}EDHREC</a>`}`).join('')}${liked?'<button class="btn btn-soft" data-un>Unmatch</button>':''}</div></div>`}
+<h3 class="sub">Look it up</h3><div class="acts2">${all.map(o=>`<a href="${sf(o.n)}" target="_blank" rel="noopener">${two?esc(short(o.n))+' on ':''}Scryfall</a>${o.bg?'':`<a href="https://edhrec.com/commanders/${slug(o.n)}" target="_blank" rel="noopener">${two?esc(short(o.n))+' on ':''}EDHREC</a>`}`).join('')}${liked?'<button class="btn btn-soft" data-un>Unmatch</button>':''}</div>${credits(c)}</div>`}
 function turnSide(sd){const a=sd.closest('.cx'),v=a.querySelector('.turnable'),on=v.dataset.face!='1',c=full(v.dataset.nm);spin(v,()=>{v.innerHTML=paper(face(c,on),c.a);v.dataset.face=on?1:0;sd.textContent=on?'Back to '+c.n:(c.f.l=='meld'?'Melds into ':'Other side: ')+c.f.n})}
 $('dlg').onclick=async e=>{const t=e.target,b=t.closest('button'),z=t.closest('[data-z]');
   if(z){zoom(z.dataset);return}

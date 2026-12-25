@@ -1,28 +1,31 @@
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark"><head><meta charset="utf-8">
 <title>Commander Match</title>
-<meta name="claude:search" content="A Tinder-style swiping app for Magic: The Gathering commanders. The player passes, likes or super-likes real commander cards, flips double-faced ones, and a recommender learns their taste, then suggests three deck builds for each match, including partner, Background and Doctor pairings, with real cards to start from. Behind each card is a stained-glass window in its colour identity. Also: MTG EDH commander finder, deck idea generator, brewing tool.">
+<meta name="claude:search" content="A Tinder-style swiping app for Magic: The Gathering commanders. The player passes, likes or super-likes real commander cards, flips double-faced ones, and a recommender learns their taste, then suggests three deck builds for each match, including partner, Background and Doctor pairings, with real cards to start from. The look is a poster: flat blocks in the commander's colours, a giant name, and a foil card that tilts with the pointer or phone. Every suggestion shows the real card or its real rules text. Also: MTG EDH commander finder, deck idea generator, brewing tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Familjen+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="vendor/bootstrap.min.css">
 <link rel="stylesheet" href="app.css">
 </head><body data-v="swipe">
-<div id="glass" aria-hidden="true"></div>
+<div id="amb" aria-hidden="true"></div>
 <div id="app">
-<header><h1>Commander Match</h1><button id="fb" class="btn btn-outline-light" data-bs-toggle="offcanvas" data-bs-target="#filters" aria-controls="filters">Filters</button></header>
-<main id="main">
-<section id="v-swipe" aria-label="Swipe">
+<header><h1>Commander Match</h1><button id="fb" class="btn btn-soft" data-bs-toggle="offcanvas" data-bs-target="#filters" aria-controls="filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="fbt">Filters</span></button>
 <div id="filters" class="offcanvas-lg offcanvas-bottom" tabindex="-1" aria-labelledby="ft"><div class="offcanvas-header d-lg-none"><h2 id="ft" class="offcanvas-title">Filters</h2><button class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filters" aria-label="Close filters"></button></div>
 <div class="in-f"><span id="cols" role="group" aria-label="Colours allowed"></span>
-<select id="pool" class="form-select" aria-label="Which commanders"><option value="all">All cards</option><option value="two">Double-faced</option><option value="pair">Can partner</option><option value="new">Last two years</option><option value="classic">2015 and older</option><option value="gems">Hidden gems</option></select></div></div>
+<select id="pool" class="form-select" aria-label="Which commanders"><option value="all">All cards</option><option value="two">Double-faced</option><option value="pair">Can partner</option><option value="new">Last two years</option><option value="classic">2015 and older</option><option value="gems">Hidden gems</option></select><button id="gyro" class="btn btn-soft" hidden>Tilt the foil with your phone</button></div></div>
+</header>
+<main id="main">
+<div id="big" aria-hidden="true"></div>
+<section id="v-swipe" aria-label="Swipe">
 <div id="deck"><p id="load"><span class="spinner-border d-block mx-auto mb-3" aria-hidden="true"></span>Shuffling up <span id="pct"></span></p></div>
+<div id="info"></div>
 <div id="acts">
 <button class="sm" id="undo" aria-label="Undo last swipe" title="Undo (Z)"><svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a5 5 0 0 1 0 10h-3"/></svg></button>
 <button id="no" aria-label="Pass" title="Pass (left arrow)"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
 <button class="sm" id="sup" aria-label="Must brew" title="Must brew (up arrow)"><svg viewBox="0 0 24 24"><path d="m12 3 2.700 6 6.300.600-4.800 4.300 1.400 6.300L12 17l-5.600 3.200 1.400-6.300L3 9.600 9.300 9z"/></svg></button>
-<button id="yes" aria-label="Like" title="Like (right arrow)"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15 12 20 12 20z"/></svg></button>
+<button id="yes" aria-label="Like" title="Like (right arrow)"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15 12 20 12 20z"/></svg><span>Brew it</span></button>
 <button class="sm" id="peek" aria-label="See builds for this commander" title="See builds (Enter)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></svg></button></div>
-<p id="keys">Arrow keys: left to pass, right to like, up for must brew. F flips, Z undoes.</p>
+<p id="keys">Arrow keys swipe, up is must brew, F flips, Z undoes</p>
 </section>
 <section class="panel" id="v-taste" hidden><h2>What it has learned</h2><div id="taste"></div></section>
 <section class="panel" id="v-matches" hidden><h2>Your matches</h2><p id="none">Like a commander and it lands here with three ways to build it.</p><div id="list"></div></section>
@@ -30,7 +33,7 @@
 <footer><p>Unofficial fan content, not approved or endorsed by Wizards of the Coast. Commander data as of 24 December 2026; card images from Scryfall. Themes are read from rules text by pattern matching, so a few will be off. “Popular” means reprinted often or included in Commander precons.</p></footer>
 <nav id="nav" aria-label="Views"><button data-v="swipe" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="11" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h8"/></svg>Swipe</button><button data-v="matches" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15 12 20 12 20z"/></svg>Matches<span id="cnt" class="badge rounded-pill"></span></button><button data-v="taste" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>My taste</button></nav>
 </div>
-<dialog id="dlg" data-bs-theme="light" aria-labelledby="dn"></dialog>
+<dialog id="dlg" aria-labelledby="dn"></dialog>
 <dialog id="zoom" aria-label="Card"></dialog>
 <script src="vendor/bootstrap.bundle.min.js"></script>
 <script src="engine.js"></script>

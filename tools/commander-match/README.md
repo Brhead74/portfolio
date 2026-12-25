@@ -8,7 +8,8 @@ A Tinder-style app for Magic: The Gathering commanders. Swipe, it learns your ta
   - `vendor/`: Bootstrap 5.3.8 (MIT)
   - `engine.js`: recommender and build ideas, no DOM
   - `cards.json`: generated commander and support card data
-- `build_data.py`: rebuilds `cards.json`
+  - `text.json`: real rules text of the suggested cards, loaded after the first card
+- `build_data.py`: rebuilds `cards.json` and `text.json`
 - `simulate.js`: compares the recommender with random order, using made-up tastes. Run `node tools/commander-match/simulate.js`
 
 ## Two-commander decks

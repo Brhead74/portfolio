@@ -22,9 +22,7 @@ const block=(c,i)=>{const a=cols(c);return a.length>1?COL[a[i%a.length]]:[COL[a[
 /* Colour blocks behind the card, one per colour, with the name set as large as it will go */
 const fade=(e,a,b,ms=320)=>calm()?null:e.animate([{opacity:a},{opacity:b}],{duration:ms,easing:'ease-out'});
 function poster(c){const a=cols(c),b=a.length>1?a.map(x=>COL[x][0]):[COL[a[0]][0],COL[a[0]][2],COL[a[0]][0]],n=b.length,S=document.body.style;
-  // the new ground goes underneath and the old one fades off it
-  const g=document.createElement('div'),old=$('amb').lastElementChild;$('amb').replaceChildren(g,...old?[old]:[]);if(old){const f=fade(old,1,0,420);if(f)f.onfinish=()=>old.remove();else old.remove()}
-  g.innerHTML=b.map(x=>`<i style="background:${x}"></i>`).join('');g.style.gridTemplateRows=n==2?'1fr 1fr':`var(--tb) repeat(${n-2},1fr) var(--bb)`;
+  $('amb').innerHTML=b.map(x=>`<i style="background:${x}"></i>`).join('');$('amb').style.gridTemplateRows=n==2?'1fr 1fr':`var(--tb) repeat(${n-2},1fr) var(--bb)`;
   S.setProperty('--ti',COL[a[0]][1]);S.setProperty('--bi',COL[a[a.length-1]][1]);$('big').dataset.t=short(c.n.split(' // ')[0]).toUpperCase();fitBig()}
 const ctx=document.createElement('canvas').getContext('2d');
 /* One line or two, whichever lets the words be bigger */
@@ -116,7 +114,7 @@ function deal(keep,soft){
   for(const i of['no','yes','sup','peek'])$(i).disabled=!cur;side();
   if(was){was.inert=true;was.classList.add('gone');d.prepend(was);
     was.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(18px) scale(.96)'}],{duration:340,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>was.remove();
-    d.lastElementChild.animate([{transform:'scale(.95)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.3,1)'});fade($('big'),0,1);fade($('info'),0,1)}}
+    d.lastElementChild.animate([{transform:'scale(.95)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.3,1)'})}}
 function swipe(a){
   if(!cur||busy)return;busy=true;clearTimeout(swapT);const o=cur,e=$('deck').lastElementChild,f=E.fit(m,o.c),n=nxt;
   e.classList.remove('back');e.querySelector('.stamp.'+'nys'[a]).style.opacity=1;void e.offsetWidth;e.classList.add('go');

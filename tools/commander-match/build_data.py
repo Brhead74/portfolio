@@ -87,7 +87,8 @@ def text(n,d):
 out=[]; seen=set()
 def best(ps): return min(ps,key=lambda p:(('promo' in S[p['_s']].get('types',[]) or p['_s'] in('prm','sld')),bool(set(p.get('fe',[]))&{'inverted','showcase','extendedart','etched'}),bool(p.get('p')),date(p)))
 for n,d in cards:
-    if not d.get('cm') or d.get('fu') or ban.get(n,'legal')!='legal': continue
+    bg='Background' in d.get('tb',[]) and not d.get('cm')   # second commanders only: kept, but never dealt
+    if not (d.get('cm') or bg) or d.get('fu') or ban.get(n,'legal')!='legal': continue
     ps=[p for p in pr[n] if paper(p)]
     if not ps or d['l']=='token': continue
     if d['t']==['Universewalker']: continue
@@ -96,7 +97,7 @@ for n,d in cards:
     first=min(map(date,ps)); tg=tags(n,d,o); tr=[t for t in tribes(n,d,o)]
     if first>TODAY: continue
     out.append(dict(k=k,n=n,m=d.get('m',''),v=d.get('v',0),i=d['ci'],ty=' '.join(['Legendary']+d['t'])+(' — '+' '.join(d['tb']) if d.get('tb') else ''),
-      o=o,p=d.get('p'),h=d.get('to'),a=p.get('a',''),s=sid.get((p['_s'],p['n']),''),y=int(first[:4]),q=len(ps),d=pop[n],t=tg,r=tr))
+      o=o,p=d.get('p'),h=d.get('to'),a=p.get('a',''),s=sid.get((p['_s'],p['n']),''),y=int(first[:4]),q=len(ps),d=pop[n],t=tg,r=tr,**({'bg':1} if bg else {})))
 sup=[]
 co=collections.Counter(); one=collections.Counter(); N=0
 CN={c['n'] for c in out}

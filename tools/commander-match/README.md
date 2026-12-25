@@ -10,6 +10,10 @@ A Tinder-style app for Magic: The Gathering commanders. Swipe, it learns your ta
 - `build_data.py`: rebuilds `cards.json`
 - `simulate.js`: compares the recommender with random order, using made-up tastes. Run `node tools/commander-match/simulate.js`
 
+## Two-commander decks
+
+`engine.js` reads each card's text and links every legal pairing: Partner, Partner with, the named variants (Friends forever, Survivors, Character select, Father & son), Choose a Background, and Doctor's companion. Backgrounds are in `cards.json` with `bg: 1`; they show up as pairings but are never dealt as swipe cards.
+
 ## Refresh the cards
 
 Download `cards.jsonl`, `sets.json`, `scryfall_ids.txt`, `banlist_history.json` and `deck_index.json` from the `index` folder of https://github.com/taw/magic-search-engine into one folder, then:

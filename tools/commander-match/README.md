@@ -4,7 +4,8 @@ A Tinder-style app for Magic: The Gathering commanders. Swipe, it learns your ta
 
 - Page: `/commander-match` (`src/app/commander-match`), which frames the static app
 - App: `public/commander-match`
-  - `index.html`: interface
+  - `index.html`, `app.css`, `app.js`: interface
+  - `vendor/`: Bootstrap 5.3.8 (MIT)
   - `engine.js`: recommender and build ideas, no DOM
   - `cards.json`: generated commander and support card data
 - `build_data.py`: rebuilds `cards.json`
@@ -13,6 +14,10 @@ A Tinder-style app for Magic: The Gathering commanders. Swipe, it learns your ta
 ## Two-commander decks
 
 `engine.js` reads each card's text and links every legal pairing: Partner, Partner with, the named variants (Friends forever, Survivors, Character select, Father & son), Choose a Background, and Doctor's companion. Backgrounds are in `cards.json` with `bg: 1`; they show up as pairings but are never dealt as swipe cards.
+
+## Multi-sided cards
+
+A commander's second face is its `f` entry in `cards.json`. `f.k` says how to show it: `b` is printed on the back (MDFCs, transform), `f` is the same image upside down, an id is the melded card, and empty means both parts are on the front (Adventures).
 
 ## Refresh the cards
 

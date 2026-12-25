@@ -85,6 +85,20 @@ def text(n,d):
         if b!=n and b in byname: o+='\n//\n'+b+'\n'+byname[b].get('o','')
     return o
 out=[]; seen=set()
+def typeline(d): return ' '.join(d.get('tp',[])+d['t'])+(' — '+' '.join(d['tb']) if d.get('tb') else '')
+def side(n,d,p):
+    # second face. k says how to show it: b = printed on the back, f = same image upside down, an id = the melded card, '' = both parts are on the front
+    o=[b for b in d.get('ns',[]) if b!=n and b in byname]
+    if not o or d['l'] not in('transform','modaldfc','flip','meld','adventure','prepare','split','aftermath'): return None
+    q=o[-1]; e=byname[q]
+    k={'transform':'b','modaldfc':'b','flip':'f'}.get(d['l'],'')
+    if d['l']=='meld': k=next((sid[p['_s'],x] for x in p.get('o',[]) if (p['_s'],x) in sid and loc.get((p['_s'],x))==q),'')
+    f=dict(k=k,l=d['l'],n=q,m=e.get('m',''),ty=typeline(e),o=e.get('o',''),i=e.get('c',''))
+    if e.get('p') is not None: f['p']=e['p']; f['h']=e.get('to')
+    w=(d.get('rl') or [None])[0]
+    if d['l']=='meld' and w in byname:
+        wp=[x for x in pr[w] if x['_s']==p['_s']] or pr[w]; f['w']=w; f['ws']=sid.get((wp[0]['_s'],wp[0]['n']),'')
+    return f
 def best(ps): return min(ps,key=lambda p:(('promo' in S[p['_s']].get('types',[]) or p['_s'] in('prm','sld')),bool(set(p.get('fe',[]))&{'inverted','showcase','extendedart','etched'}),bool(p.get('p')),date(p)))
 for n,d in cards:
     bg='Background' in d.get('tb',[]) and not d.get('cm')   # second commanders only: kept, but never dealt
@@ -97,7 +111,7 @@ for n,d in cards:
     first=min(map(date,ps)); tg=tags(n,d,o); tr=[t for t in tribes(n,d,o)]
     if first>TODAY: continue
     out.append(dict(k=k,n=n,m=d.get('m',''),v=d.get('v',0),i=d['ci'],ty=' '.join(['Legendary']+d['t'])+(' — '+' '.join(d['tb']) if d.get('tb') else ''),
-      o=o,p=d.get('p'),h=d.get('to'),a=p.get('a',''),s=sid.get((p['_s'],p['n']),''),y=int(first[:4]),q=len(ps),d=pop[n],t=tg,r=tr,**({'bg':1} if bg else {})))
+      o=o,p=d.get('p'),h=d.get('to'),a=p.get('a',''),s=sid.get((p['_s'],p['n']),''),y=int(first[:4]),q=len(ps),d=pop[n],t=tg,r=tr,**({'bg':1} if bg else {}),**({'f':side(n,d,p)} if side(n,d,p) else {})))
 sup=[]
 co=collections.Counter(); one=collections.Counter(); N=0
 CN={c['n'] for c in out}
@@ -110,7 +124,7 @@ for n,d in cards:
     tr=tribes(n,d,o)
     if (tg or tr) and pop[n]>=1 and not set(d['t'])&{'Conspiracy','Plane','Scheme','Phenomenon'}:
         t0=[x for x in ('Creature','Instant','Sorcery','Land','Artifact','Enchantment','Planeswalker','Battle') if x in d['t']]
-        sup.append([n,d['ci'],(t0 or ['Other'])[0],d.get('v',0),pop[n],tg,tr,(lambda p:sid.get((p['_s'],p['n']),''))(best([p for p in pr[n] if paper(p)]))])
+        sup.append([n,d['ci'],(t0 or ['Other'])[0],d.get('v',0),pop[n],tg,tr,*(lambda p:[sid.get((p['_s'],p['n']),'')]+(lambda f:[f['k'],f['n']] if f and f['k'] else [])(side(n,d,p)))(best([p for p in pr[n] if paper(p)]))])
 keys=[t[0] for t in T]; aff=[[0]*len(keys) for _ in keys]
 for i,a in enumerate(keys):
     for j,b in enumerate(keys):

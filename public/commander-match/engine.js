@@ -132,7 +132,23 @@ const similar=(m,c,n=3)=>D.cmd.filter(x=>x!==c&&!m.seen.has(x.k)).map(x=>[dot(c.
 /* How well a card answers what this commander asks for. The weights were learned from official Commander decks (build_data.py). */
 function suits(c,s){let v=0;for(const [i,k] of c.w||[])if(s.g.includes(i))v+=Math.max(.1,D.lift['w'+i])*(k>1?1:.6);
   return v+(c.r.some(t=>s.r.includes(t))?Math.max(1,D.lift.r||0):0)}
-const rank=(c,s)=>{const v=suits(c,s);return v+3.5*s.pp-(s.i||v>.5?0:.8)-(s.t.length>5?.3:0)};   // colourless with no link to the plan goes in every deck: a weak idea
+/* What real players run (decks.json, optional). A commander with too few decks borrows from the most similar ones that have some.
+   run: far more common here than in other decks of these colours. gems: a few of these decks play them, hardly anyone else does. */
+let CR=null,crowds=new Map();
+function setDecks(d){CR=d;crowds=new Map()}
+function crowd(c){
+  if(!CR)return null;const key=c.two?c.two[0].k+c.two[1].k:c.k;if(crowds.has(key))return crowds.get(key);
+  const ones=c.two||[c],own=ones.filter(o=>CR.c[o.n]),near=own.length?[]:D.cmd.filter(x=>CR.c[x.n]&&!ones.includes(x)).map(x=>[dot(c.x,x.x),x]).filter(x=>x[0]>.5).sort((a,b)=>b[0]-a[0]).slice(0,4);
+  const from=own.length?own.map(o=>[1,o]):near,m=new Map();
+  for(const[w,o]of from){const e=CR.c[o.n];for(const[i,k,syn,base]of e.l){const[n,s,bn,ci]=CR.cards[i];
+    if(![...ci].every(x=>c.i.includes(x))||ones.some(y=>y.n.split(' // ')[0]==n))continue;
+    const q=m.get(n)||{n,s,sd:bn,k:0,of:0,best:-1,v:0,base};q.v+=w*syn/100;if(syn>q.best){q.best=syn;q.k=k;q.of=e.n;q.by=o;q.base=base}m.set(n,q)}}
+  const all=[...m.values()];if(all.length<8){crowds.set(key,null);return null}
+  if(!own.length)all.forEach(q=>q.v/=from.reduce((a,x)=>a+x[0],0));else if(own.length>1)all.forEach(q=>q.v=q.v/2+q.best/200);
+  all.sort((a,b)=>b.v-a.v);const run=all.filter(q=>q.k/q.of>=.2).slice(0,30),top=new Set(run.slice(0,24)),
+    gems=all.filter(q=>!top.has(q)&&q.k/q.of<=.4&&q.base<=30).map(q=>[(q.k-.5)/q.of/(q.base/1000+.012),q]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]);
+  const r={own:!!own.length,from:from.map(([,o])=>({c:o,n:CR.c[o.n].n})),run:run.slice(0,24),gems,syn:new Map(all.map(q=>[q.n,Math.max(0,q.v)]))};crowds.set(key,r);return r}
+const rank=(c,s)=>{const v=suits(c,s)+4*(crowd(c)?.syn.get(s.n)||0);return v+3.5*s.pp-(s.i||v>.5?0:.8)-(s.t.length>5?.3:0)};   // colourless with no link to the plan goes in every deck: a weak idea
 /* Builds: cross the commander's own plan (A) with a second theme (B).
    "Bridge" cards carry both tags, so they say how much two plans really overlap. */
 function builds(m,c,roll=0){
@@ -171,5 +187,5 @@ function builds(m,c,roll=0){
 function taste(m){const e=Object.entries(m.w).filter(([k])=>k[0]=='t'||k[0]=='r').map(([k,w])=>({k,l:label(k),w,n:m.n[k]||0}));
   e.sort((a,b)=>b.w-a.w);return{up:e.filter(x=>x.w>.05).slice(0,8),down:e.filter(x=>x.w<-.05).slice(-5).reverse(),
     col:[...'wubrg'].map(c=>({c,l:colorName[c],w:m.w['c'+c]||0,n:m.likes.filter(l=>D.by.get(l.k).i.includes(c)).length}))}}
-return{load,suits,rank,pair,partners,fresh,learn,replay,next,fit,raw,reasons,label,similar,builds,taste,allowed,rng,get data(){return D}}})();
+return{load,setDecks,crowd,suits,rank,pair,partners,fresh,learn,replay,next,fit,raw,reasons,label,similar,builds,taste,allowed,rng,get data(){return D}}})();
 if(typeof module!='undefined')module.exports=Engine;

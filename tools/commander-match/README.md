@@ -38,6 +38,16 @@ From the portfolio folder (Node 20 or newer):
 
 It downloads the official combo file from Commander Spellbook once and writes `public/commander-match/combos.json`. Commit that file. Without it the app works the same, with no combo tags.
 
+## Learn from player decks
+
+From the portfolio folder (Node 20 or newer):
+
+    node tools/commander-match/decks.mjs
+
+It reads public Commander decks from Archidekt, one request every 2.5 to 3 seconds, and writes `public/commander-match/decks.json`. Commit that file. Stop it any time with Ctrl+C: the next run carries on. By default it reads up to 24 decks for 300 commanders, starting with `popular.txt`; name commanders to do them first, or use `--commanders 500 --decks 40`. `--build` only rebuilds the file.
+
+The decks themselves stay in `tools/commander-match/.decks`, which git ignores. The app shows no builder names and links to Archidekt as the source. Commanders with fewer than 5 decks borrow from similar ones. Without `decks.json` the app works the same, with no "What players run" part.
+
 ## Credits
 
-Card images load from Scryfall. Card data comes from magic-search-engine. Combos come from [Commander Spellbook](https://commanderspellbook.com). Unofficial fan content, not approved or endorsed by Wizards of the Coast.
+Card images load from Scryfall. Card data comes from magic-search-engine. Combos come from [Commander Spellbook](https://commanderspellbook.com). Player decks come from [Archidekt](https://archidekt.com). Unofficial fan content, not approved or endorsed by Wizards of the Coast.

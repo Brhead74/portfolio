@@ -62,8 +62,20 @@ function comboTag(n,c,mates){if(!CB)return'';const all=combos(n,c.i),cm=c.two||[
   return`<button class="ctag${b.length?' hot':''}" data-combo="${esc(n)}">${l}</button>`}
 function comboList(n,c,only){const cm=c.two||[c],s=combos(n,c.i),h=x=>only&&cm.some(o=>uses(x,o.n)&&front(o.n)!=front(n))?0:1,l=s.map((x,i)=>[h(x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,6).map(x=>x[2]);
   return`<div class="cbs"><h3 tabindex="-1">Combos with ${esc(short(front(n)))}</h3><p>${s.length} known in these colours${s.length>6?', most played first':''}.</p>${l.map(x=>`<section><h4>${esc(x[3].map(i=>CB.res[i]).join(' and ').replace(/ and Infinite/,' and infinite'))}</h4><div class="g">${x[2].map(j=>{const[a,,s]=CB.cards[j],q=CB.pos.get(front(a)),t=full(q?.n||a);return`<article class="cx">${pics||t?real({o:'',ty:'',m:'',...t,n:q?.n||a,s:q?.s||s,sd:q?.sd,bn:q?.bn}):`<div class="paper"><div class="pn"><b>${esc(a)}</b></div></div>`}${pics?'':`<a href="${sf(a)}" target="_blank" rel="noopener">See the printed card</a>`}</article>`}).join('')}</div><a class="btn btn-soft" href="https://commanderspellbook.com/combo/${esc(x[0])}/" target="_blank" rel="noopener">How it works</a></section>`).join('')}<p class="by">Combos from <a href="https://commanderspellbook.com" target="_blank" rel="noopener">Commander Spellbook</a></p><button class="btn btn-light" data-shut>Back to the build</button></div>`}
+/* Real player decks from Archidekt. Without decks.json the app simply has no "What players run" part. */
+let XT={},SUP=null;
+async function loadDecks(){try{const i=$('decks');let d;if(i)d=JSON.parse(i.textContent);else{const r=await fetch('decks.json');if(!r.ok)return;d=await r.json()}
+  XT=d.x||{};SUP=new Map(D.sup.map(s=>[s.n,s]));E.setDecks(d);$('src').hidden=false;if($('dlg').open&&shown){const y=$('dlg').scrollTop;draw();$('dlg').scrollTop=y}}catch{}}
+let wide=false;
+const poss=n=>n+(/s$/.test(n)?"'":"'s");
+function crowdPart(c,nm){const r=E.crowd(c);if(!r)return'';
+  const row=(q,gem)=>{const o=D.name.get(q.n),s=SUP.get(q.n)||o||{...q,bn:XT[q.n]?.f?.n||''};return{...s,n:q.n,tag:`In ${q.k} of ${q.of} ${r.own&&r.from.length<2?'':esc(short(q.by.n))+' '}decks`}};
+  const n=r.from.reduce((a,f)=>a+f.n,0),l=wide?r.run:r.run.slice(0,10);
+  return`<section class="crowd"><h3>What players run</h3><p>${r.own?`From ${n} public ${esc(nm)} decks on <a href="https://archidekt.com" target="_blank" rel="noopener">Archidekt</a>. These cards show up here far more than in other decks of the same colours.`:`I have no player decks for ${esc(nm)} yet. These come from commanders that play alike: ${esc(r.from.map(f=>short(f.c.n)).join(', '))}.`}</p>
+${li(l.map(q=>row(q)),c)}${r.run.length>10?`<div class="acts2"><button class="btn btn-soft" data-wide>${wide?'Show fewer':`Show all ${r.run.length}`}</button></div>`:''}
+${r.gems.length>3?`<h5>Hidden gems</h5><p>A few of these brewers play them. Hardly anyone else does.</p>${li(r.gems.map(q=>row(q,1)),c)}`:''}</section>`}
 async function loadText(){try{const i=$('texts');TX=i?JSON.parse(i.textContent):await(await fetch('text.json')).json();if($('dlg').open){const y=$('dlg').scrollTop;draw();$('dlg').scrollTop=y}}catch{}}
-const full=n=>{const c=D.name.get(n);return c||(TX?.[n]?{n,...TX[n]}:null)};
+const full=n=>{const c=D.name.get(n);const t=TX?.[n]||XT[n];return c||(t?{n,...t}:null)};
 const probe=()=>new Promise(r=>{const i=new Image(),d=v=>r(v);i.onload=()=>d(true);i.onerror=()=>d(false);setTimeout(d,4000,false);i.src=url(D.cmd[0].s,'small')});
 
 /* ---- state ---- */
@@ -184,7 +196,7 @@ function picker(){const c=shown,n=c.pairs.length;if(!n)return'';const ls=[...new
   return`<section class="pr" id="pr"><h3>${ls.length>1?'Pick a second commander':HEAD[ls[0]]||'Pick a partner'}</h3><p>${ls.length>1?`${esc(short(c.n))} has more than one way to pair up. `:HEAD[ls[0]]?'':`Only pairs with other “${esc(ls[0])}” commanders. `}${n==1?'One legal pairing.':`${n} legal pairings, best fits first.`} The symbols show the deck's colours with both. ${/choose a color before the game/.test(c.o)?`${esc(short(c.n))} also adds one colour of your choice, not counted here. `:''}${mate?'The builds below use this pair.':'Choose one and the builds below update.'}</p>
 ${n>12?`<input id="pq" class="form-control" type="search" placeholder="Name or colours, like Izzet" aria-label="Search partners" value="${esc(pq)}">`:''}<div class="g${more||pq?' all':''}" id="pg">${pickList()}</div>
 <div class="acts2">${n>6?`<button class="btn btn-soft" data-more>${more?'Show fewer':`Show all ${n}`}</button>`:''}${mate?`<button class="btn btn-soft" data-solo>Play ${esc(short(c.n))} alone</button>`:''}</div></section>`}
-function show(c,match){if(c!==shown){roll=tab=0;more=false;pq=''}shown=c;isM=!!match;draw();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+function show(c,match){if(c!==shown){roll=tab=0;more=wide=false;pq=''}shown=c;isM=!!match;draw();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 /* What the second face is, and a way to see it */
 function other(c){const f=c.f;if(!f)return'';const n=`<b>${esc(f.n)}</b>`,see=(d,l)=>pics?`<button class="btn btn-soft" ${d}>${l}</button>`:'';
   const t={meld:`Melds with <b>${esc(f.w||'its other half')}</b> into ${n}. You need both cards.`,flip:`Flips upside down into ${n}.`,adventure:`Has an Adventure, ${n}, on the same card.`,prepare:`Has a spell, ${n}, on the same card.`,modaldfc:`Two playable sides: cast it as ${n} instead.`}[f.l]||`Can transform into ${n}.`;
@@ -194,12 +206,12 @@ const two2=c=>P[shown.k]?`${esc(short(c.n))}: `:'';
 function real(c,on){const f=face(c,on),x=c.f?.k||c.sd;
   if(pics&&c.s)return`<button class="shot" ${zd(c.s,c.n,x,c.f?.n||c.bn)}><img alt="${esc(c.n+(c.o?'. '+c.ty+'. '+c.o:''))}" loading="lazy" src="${url(c.s,'normal')}">${dfc(x)}</button>`;
   return`<div class="turnable" data-face="${on?1:0}" data-nm="${esc(c.n)}">${paper(!c.f||canFlip(c)?f:{...f,o:f.o+`\n${c.f.n} ${c.f.m} ${c.f.ty}\n${c.f.o}`},c.a)}</div>${c.f&&canFlip(c)?`<button class="btn btn-soft w-100" data-side>${c.f.l=='meld'?'Melds into ':'Other side: '}${esc(c.f.n)}</button>`:''}`}
-const li=(l,c,mates)=>`<div class="g">${l.map(s=>{const t=full(s.n);return`<article class="cx">${t||pics?real({...t,...(t?{}:{o:'',ty:'',m:''}),n:s.n,s:s.s,sd:s.sd,bn:s.bn}):`<div class="paper"><div class="pn"><b>${esc(s.n)}</b></div><div class="px"><p>Loading its text</p></div></div>`}${pics?'':`<a href="${sf(s.n)}" target="_blank" rel="noopener">See the printed card</a>`}${comboTag(s.n,c,mates)}</article>`}).join('')}</div>`;
+const li=(l,c,mates)=>`<div class="g">${l.map(s=>{const t=full(s.n);return`<article class="cx">${t||pics?real({...t,...(t?{}:{o:'',ty:'',m:''}),n:s.n,s:s.s,sd:s.sd,bn:s.bn}):`<div class="paper"><div class="pn"><b>${esc(s.n)}</b></div><div class="px"><p>Loading its text</p></div></div>`}${pics?'':`<a href="${sf(s.n)}" target="_blank" rel="noopener">See the printed card</a>`}${s.tag?`<p class="mk"><small>${s.tag}</small></p>`:''}${comboTag(s.n,c,mates)}</article>`}).join('')}</div>`;
 function draw(){
   const c=duo(shown),two=c.two,all=two||[c],nm=two?short(two[0].n)+' + '+short(two[1].n):short(c.n),bs=last=E.builds(m,c,roll),liked=hist.find(x=>x[0]==c.k&&x[1]),q=cols(c);if(tab>=bs.length)tab=0;
   const W=Math.min(innerWidth,innerWidth<700?innerWidth:880)-100,b=fit2(nm.toUpperCase(),W,innerWidth<700?96:128);
   $('dlg').innerHTML=`<div class="xw"><button class="x" data-x aria-label="Close">×</button></div><div class="hero" style="background:${COL[q[0]][0]};color:${COL[q[0]][1]}"><p class="hit">${isM?"It's a match":'Build'}</p><h2 id="dn" style="font-size:${b.s.toFixed(1)}px" aria-label="${esc(nm)}">${b.l.map(x=>`<span>${esc(x)}</span>`).join('')}</h2></div><div class="under" style="background:${stripes(c)}"></div>
-<div class="in"><div class="g mine">${all.map(o=>`<article class="cx">${real(o)}${comboTag(o.n,c)}</article>`).join('')}</div>${idRow(c)}${all.map(other).join('')}${picker()}
+<div class="in"><div class="g mine">${all.map(o=>`<article class="cx">${real(o)}${comboTag(o.n,c)}</article>`).join('')}</div>${idRow(c)}${all.map(other).join('')}${picker()}${crowdPart(c,nm)}
 ${bs.length?`<h3 id="ways">Ways to build it</h3><div class="accordion" id="acc">${bs.map((b,i)=>{const k=block(c,i),mt=new Set([...b.mix,...b.b,...b.a,...all].map(s=>front(s.n)));return`<section class="bld accordion-item"><h4 class="accordion-header"><button class="accordion-button ${i==tab?'':'collapsed'}" style="background:${k[0]};color:${k[1]}" data-tab="${i}" data-bs-toggle="collapse" data-bs-target="#kp${i}" aria-expanded="${i==tab}" aria-controls="kp${i}"><span>${esc(E.label(b.A))} + ${esc(E.label(b.B))}</span><em>${b.bridge}</em></button></h4><div id="kp${i}" class="accordion-collapse collapse ${i==tab?'show':''}" data-bs-parent="#acc"><div class="accordion-body"><p>${pitch(b,c)}</p>
 <h5>Do both</h5>${li(b.mix,c,mt)}${b.b.length?`<h5>For ${esc(E.label(b.B))}</h5>${li(b.b,c,mt)}`:''}${b.a.length?`<h5>For ${esc(E.label(b.A))}</h5>${li(b.a,c,mt)}`:''}
 <div class="acts2"><button class="btn btn-light" data-copy="${i}">Copy starter list</button><button class="btn btn-soft" data-roll>Deal new angles</button></div></div></div></section>`}).join('')}</div>`:'<p>Too few on-theme cards in these colours to suggest a build.</p>'}
@@ -218,6 +230,7 @@ $('dlg').onclick=async e=>{const t=e.target,b=t.closest('button'),z=t.closest('[
   else if(s.mate){if(P[shown.k]==s.mate)delete P[shown.k];else P[shown.k]=s.mate;repick()}
   else if('solo'in s){delete P[shown.k];repick()}
   else if('more'in s){more=!more;const y=$('dlg').scrollTop;draw();$('dlg').scrollTop=y;$('dlg').querySelector('[data-more]').focus({preventScroll:true})}
+  else if('wide'in s){wide=!wide;const y=$('dlg').scrollTop;draw();$('dlg').scrollTop=y;$('dlg').querySelector('[data-wide]')?.focus({preventScroll:true})}
   else if('un'in s){hist=hist.filter(x=>x[0]!=shown.k);hist.push([shown.k,0]);m=E.replay(hist);save();$('dlg').close();side()}
   else if(s.k)show(D.by.get(s.k));
   else if(s.copy){const o=last[s.copy],txt=[...(duo(shown).two||[shown]).map(x=>'1 '+x.n),...[...o.mix,...o.b,...o.a].map(x=>'1 '+x.n)].join('\n');try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}setTimeout(()=>{if(b.isConnected)b.textContent='Copy starter list'},1800)}};
@@ -273,6 +286,6 @@ async function data(){
   return JSON.parse(await new Blob(p).text())}
 data().then(async rows=>{D=E.load(rows);pics=await probe();document.body.classList.toggle('pics',pics);
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s){hist=unpack(s.h);epoch=s.e|0;P=unpair(s.p);if(s.f&&typeof s.f.colors=='string')F={colors:s.f.mode?s.f.colors:s.f.colors=='wubrg'?'':s.f.colors,mode:MODE[s.f.mode]?s.f.mode:'mix',pool:s.f.pool||'all'}}}catch{}
-  m=E.replay(hist);filters();if(!$('pool').value){F.pool='all';filters()}deal();sync();loadText();loadCombos()
+  m=E.replay(hist);filters();if(!$('pool').value){F.pool='all';filters()}deal();sync();loadText();loadCombos();loadDecks()
 }).catch(()=>{$('load').textContent='The card list did not load. Reload the page to try again.'});
 }

@@ -20,8 +20,11 @@ const cols=c=>ids(c).length?ids(c):['c'];
 const stripes=(c,dir='90deg')=>{const a=cols(c).map(x=>COL[x][0]);if(a.length==1)a.push(COL[cols(c)[0]][2]);const n=a.length;return`linear-gradient(${dir},${a.map((x,i)=>`${x} ${100*i/n}% ${100*(i+1)/n}%`).join(',')})`};
 const block=(c,i)=>{const a=cols(c);return a.length>1?COL[a[i%a.length]]:[COL[a[0]][i%2?2:0],COL[a[0]][1]]};
 /* Colour blocks behind the card, one per colour, with the name set as large as it will go */
+const fade=(e,a,b,ms=320)=>calm()?null:e.animate([{opacity:a},{opacity:b}],{duration:ms,easing:'ease-out'});
 function poster(c){const a=cols(c),b=a.length>1?a.map(x=>COL[x][0]):[COL[a[0]][0],COL[a[0]][2],COL[a[0]][0]],n=b.length,S=document.body.style;
-  $('amb').innerHTML=b.map(x=>`<i style="background:${x}"></i>`).join('');$('amb').style.gridTemplateRows=n==2?'1fr 1fr':`var(--tb) repeat(${n-2},1fr) var(--bb)`;
+  // the new ground goes underneath and the old one fades off it
+  const g=document.createElement('div'),old=$('amb').lastElementChild;$('amb').replaceChildren(g,...old?[old]:[]);if(old){const f=fade(old,1,0,420);if(f)f.onfinish=()=>old.remove();else old.remove()}
+  g.innerHTML=b.map(x=>`<i style="background:${x}"></i>`).join('');g.style.gridTemplateRows=n==2?'1fr 1fr':`var(--tb) repeat(${n-2},1fr) var(--bb)`;
   S.setProperty('--ti',COL[a[0]][1]);S.setProperty('--bi',COL[a[a.length-1]][1]);$('big').dataset.t=short(c.n.split(' // ')[0]).toUpperCase();fitBig()}
 const ctx=document.createElement('canvas').getContext('2d');
 /* One line or two, whichever lets the words be bigger */
@@ -104,20 +107,24 @@ async function spin(e,swap){if(calm()){swap();return}
 let turned=false,turning=false;
 async function flip(){if(!cur||busy||turning||!canFlip(cur.c))return;const o=cur,t=$('deck').lastElementChild.querySelector('[data-t]');turning=true;
   try{await spin(t,()=>{if(cur===o){turned=!turned;t.innerHTML=turn(o,turned)}})}finally{turning=false}}
-function deal(keep){
+function deal(keep,soft){
+  clearTimeout(swapT);const was=soft&&!calm()&&$('deck').lastElementChild;
   cur=keep||E.next(m,filt());nxt=cur&&E.next(m,filt(),[cur.c.k]);busy=false;
   const d=$('deck');d.replaceChildren();
   if(!cur){$('info').innerHTML=$('big').innerHTML=$('big').dataset.t='';d.innerHTML='<div id="empty"><h2>No commanders left here</h2><p>You have swiped every one that fits. Loosen the colours or the pool in the filters.</p><button class="btn btn-light" data-clear>Clear filters</button></div>'}
   else{if(nxt)d.append(cardEl(nxt,true));const e=cardEl(cur);d.append(e);drag(e);turned=false;poster(cur.c);$('info').innerHTML=info(cur);sweep();if(pics&&canFlip(cur.c))new Image().src=scan(cur.c.s,cur.c.f.k,true)}
-  for(const i of['no','yes','sup','peek'])$(i).disabled=!cur;side()}
+  for(const i of['no','yes','sup','peek'])$(i).disabled=!cur;side();
+  if(was){was.inert=true;was.classList.add('gone');d.prepend(was);
+    was.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(18px) scale(.96)'}],{duration:340,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>was.remove();
+    d.lastElementChild.animate([{transform:'scale(.95)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.3,1)'});fade($('big'),0,1);fade($('info'),0,1)}}
 function swipe(a){
-  if(!cur||busy)return;busy=true;const o=cur,e=$('deck').lastElementChild,f=E.fit(m,o.c),n=nxt;
+  if(!cur||busy)return;busy=true;clearTimeout(swapT);const o=cur,e=$('deck').lastElementChild,f=E.fit(m,o.c),n=nxt;
   e.classList.remove('back');e.querySelector('.stamp.'+'nys'[a]).style.opacity=1;void e.offsetWidth;e.classList.add('go');
   e.style.transform=a==2?'translateY(-120%)':`translateX(${a?130:-130}%) rotate(${a?18:-18}deg)`;e.style.opacity=.2;
   E.learn(m,o.c.k,a);hist.push([o.c.k,a]);save();sinceMatch++;
   const match=a==2||a==1&&m.count>10&&f>=88&&sinceMatch>=5;
   // the card already peeking underneath stays next, so what you saw is what you get
-  setTimeout(()=>{deal(n);if(match){sinceMatch=0;show(o.c,true)}},calm()?0:260)}
+  setTimeout(()=>{deal(n&&E.allowed(n.c,filt())?n:null);if(match){sinceMatch=0;show(o.c,true)}},calm()?0:260)}
 function undo(){if(!hist.length||busy)return;const[k]=hist.pop();m=E.replay(hist);save();deal({c:D.by.get(k),why:m.count<10?'warm':'fit'})}
 function drag(e){
   let x0,y0,t0,dx=0,dy=0,ax='',id=null;const st=c=>e.querySelector('.stamp.'+c).style,up=e.classList.contains('pic'),lim=v=>Math.max(0,Math.min(1,v/90));
@@ -216,16 +223,22 @@ addEventListener('keydown',e=>{if($('dlg').open||$('zoom').open||$('filters').cl
   const a={ArrowLeft:()=>swipe(0),ArrowRight:()=>swipe(1),ArrowUp:()=>swipe(2),z:undo,Z:undo,f:flip,F:flip}[e.key]||(e.key=='Enter'&&e.target.tagName!='BUTTON'?()=>$('peek').click():null);if(a){e.preventDefault();a()}});
 const closeF=()=>bootstrap.Offcanvas.getInstance($('filters'))?.hide();
 const CNAME={...CN,c:'Colourless'},MODE={mix:'Any mix',exact:'Exactly these',plus:'Plus others'};
-function filters(){const k=F.colors,on=!!k||F.pool!='all',f=filt(),n=D?D.cmd.filter(c=>!m.seen.has(c.k)&&E.allowed(c,f)).length:0;
-  $('fb').className='btn '+(on?'btn-light':'btn-soft');$('fbt').textContent=on?'Filters on':'Filters';$('fclear').hidden=!on;
-  $('cols').classList.toggle('some',!!k);$('cols').innerHTML=[...'wubrgc'].map(c=>`<button data-c="${c}" aria-pressed="${k.includes(c)}" aria-label="${CNAME[c]}${c=='c'?' only':''}" title="${CNAME[c]}${c=='c'?' only':''}">${pip(c)}</button>`).join('');
-  $('modes').hidden=!k||k=='c';for(const b of $('modes').children){const v=b.dataset.m==F.mode;b.setAttribute('aria-pressed',v);b.className='btn '+(v?'btn-light':'btn-soft')}
-  const w=[...k].map(c=>CNAME[c].toLowerCase()),l=w.length>1?w.slice(0,-1).join(', ')+' and '+w.at(-1):w[0];
-  $('fsay').textContent=(!k?'Every colour':k=='c'?'Colourless only':F.mode=='exact'?`Exactly ${l}`:F.mode=='plus'?`Has ${l}, maybe more`:w.length>1?`Any mix of ${l}, nothing else`:`Only ${l}`)+(D?`. ${n.toLocaleString('en')} left to swipe.`:'');
+$('cols').innerHTML=[...'wubrgc'].map(c=>{const l=CNAME[c]+(c=='c'?' only':'');return`<button data-c="${c}" aria-label="${l}" title="${l}">${pip(c)}</button>`}).join('');
+/* Every control keeps its place: what does not apply is dimmed, never removed, so nothing shifts under a thumb */
+function filters(){const k=F.colors,on=!!k||F.pool!='all',f=filt(),n=D?D.cmd.filter(c=>!m.seen.has(c.k)&&E.allowed(c,f)).length:0,off=!k||k=='c';
+  $('fb').className='btn '+(on?'btn-light':'btn-soft');$('fbt').textContent=on?'Filters on':'Filters';$('fclear').disabled=!on;
+  $('cols').classList.toggle('some',!!k);for(const b of $('cols').children)b.setAttribute('aria-pressed',k.includes(b.dataset.c));
+  for(const b of $('modes').children){const v=b.dataset.m==F.mode;b.disabled=off;b.setAttribute('aria-pressed',v&&!off);b.className='btn '+(v&&!off?'btn-light':'btn-soft')}
+  const one=k.length==1&&CNAME[k];
+  $('fsay').innerHTML=`<span>${!k?'Every colour':k=='c'?'Colourless only':F.mode=='plus'?(one?one+', alone or with others':'All of these colours, others welcome'):one?one+' and nothing else':F.mode=='exact'?'All of these colours, nothing else':'Only these colours, in any mix'}</span><span>${D?n.toLocaleString('en')+' left to swipe':''}</span>`;
   $('pool').value=F.pool}
-const refilter=()=>{filters();if(D){save();deal()}};
+/* A card that still fits stays in your hand. One that does not is swapped once the tapping stops, so three colours is one change and not three. */
+let swapT=0;
+function refilter(){filters();if(!D)return;save();clearTimeout(swapT);if(busy)return;
+  if(cur&&E.allowed(cur.c,filt())){nxt=E.next(m,filt(),[cur.c.k]);const d=$('deck');d.querySelector('.mc.under')?.remove();if(nxt){const u=cardEl(nxt,true);d.lastElementChild.before(u);fade(u,0,1)}return}
+  swapT=setTimeout(()=>deal(null,true),cur?450:0)}
 $('cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,h=F.colors.includes(c);
-  F.colors=c=='c'?(h?'':'c'):[...'wubrg'].filter(x=>x==c?!h:F.colors.includes(x)).join('');refilter();$('cols').querySelector(`[data-c=${c}]`).focus()};
+  F.colors=c=='c'?(h?'':'c'):[...'wubrg'].filter(x=>x==c?!h:F.colors.includes(x)).join('');refilter()};
 $('fb').addEventListener('click',filters);
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b){F.mode=b.dataset.m;refilter()}};
 $('fclear').onclick=()=>{F={colors:'',mode:F.mode,pool:'all'};refilter();$('cols').firstElementChild.focus()};

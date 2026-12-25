@@ -157,7 +157,7 @@ function builds(m,c,roll=0){
   const sc=new Map(inC.map(s=>[s,rank(c,s)])),mean=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:0;
   // a theme leads when the text leans on it, official decks bear it out, and its cards answer this very commander
   const best=(l,n)=>mean(l.map(s=>suits(c,s)).sort((a,b)=>b-a).slice(0,n||Math.max(8,l.length*.2))),
-    lead1=k=>{const q=k[0]=='t'?(c.ts?.[c.t.indexOf(+k.slice(1))]??1)**.8*Math.max(.2,.4+(D.lift[k]??.4)):1.6+(D.lift.r||0)*.5;return(q+1.3*best(inC.filter(s=>has(s,k))))*(1+(m.w[k]||0))};
+    lead1=k=>{const q=k[0]=='t'?(c.ts?.[c.t.indexOf(+k.slice(1))]??1)**.8*Math.max(.2,.4+(D.lift[k]??.4)):1.6+(D.lift.r||0)*.5;return(q+1.3*best(inC.filter(s=>has(s,k))))*(k=='t'+c.t[0]&&!c.r.length?1.7:1)*(1+(m.w[k]||0))};   // the card's main theme goes first unless another is clearly stronger
   const own=[...c.t.map(t=>'t'+t),...c.r.map(r=>'r'+r)].filter(k=>inC.filter(s=>has(s,k)).length>=10)
     .map(k=>[k,lead1(k)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   // with two commanders, "lean in" crosses a theme of the first with a theme of the second

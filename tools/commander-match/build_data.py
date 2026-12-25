@@ -15,7 +15,7 @@ T=[ # key,label,regex on lower-case oracle text (reminder text removed, own name
 ('selfmill','Self-mill',r'(?<!opponent )(?<!player )\bmills? (a|x|two|three|four|five|that many) card|cards? in your graveyard|threshold|delirium|surveil|put into your graveyard from|\bdelve\b|graveyard\. you may play'),
 ('mill','Mill opponents',r'(opponent|player)s? mills?\b|(opponent|player)[^.]*puts? the top[^.]*library into (their|his or her) graveyard|would mill'),
 ('lands','Landfall & lands',r'land(s)? (you control )?enters|landfall|additional land|play lands from|search your library for [^.]*land card|sacrifice a land|lands you control|\b(swamps|forests|islands|plains|mountains) you control|(plains|forest|island|swamp|mountain)(land)?cycling|basic (forest|land) card'),
-('spells','Spellslinger',r'instant (or|and|and/or) sorcery|noncreature spell|magecraft|prowess|storm\b|casts? a spell(?! from|, if|[^.]*mana (was )?spent)|(first|second) spell|\blesson|\bmiracle|dualcast'),
+('spells','Spellslinger',r'instant (or|and|and/or) sorcery|noncreature spell|magecraft|prowess|storm\b|(?<!didn\'t )casts? a spell(?! from| this way|, if|[^.]*mana (was )?spent)|(first|second) spell|\blesson|dualcast'),
 ('artifacts','Artifacts',r'artifact(s)? (you control|spell|card|enters|creature)|(another|an|for each|nontoken) artifact|affinity for artifacts|metalcraft|improvise'),
 ('equip','Equipment',r'\bequip|equipped'),
 ('ench','Enchantress',r'enchantment (spell|card|you control|enters)|enchantments you control|(an|another|each) enchantment|\baura(s)?\b|constellation|\bshrine|\bsagas?\b'),
@@ -32,7 +32,7 @@ T=[ # key,label,regex on lower-case oracle text (reminder text removed, own name
 ('copy','Copies & clones',r'\bcop(y|ies)\b'),
 ('big','Big stompy',r'power (4|5|6|7) or greater|greatest power|total power|mana value (4|5|6|7) or greater|base power|fight|power is greater|that creature\'s power|double (the|its|target)[^.]*power|by their power'),
 ('impulse','Cast from exile',r'exile the top [^.]*card|play (it|that card|those cards|them) (this turn|until)|from exile|foretell|\bplot|suspend|adventure|time counter'),
-('topdeck','Top-deck magic',r'top (card )?of your library|\bscry|look at the top|cascade|discover|reveal the top'),
+('topdeck','Top-deck magic',r'top (card )?of your library|\bscry|look at the top|cascade|discover|reveal the top|\bmiracle'),
 ('walkers','Superfriends',r'planeswalker(s)? (you control|spell|card)|loyalty (counter|abilit)|a planeswalker'),
 ('legends','Legends matter',r'legendary (creature|permanent|spell|card)|historic|\blegend|the ring tempts|ring-bearer|\bstoried\b'),
 ('energy','Energy',r'\{e\}|energy counter'),
@@ -125,7 +125,7 @@ sub=lambda *a:lambda d:bool(set(a)&set(d.get('tb',[])))
 typ=lambda *a:lambda d:bool(set(a)&set(d['t']))
 W=[
 ('manacr',r'mana abilit|nonland permanent for mana|taps? an? [^.]*creature[^.]*(for mana|: add)|creatures?[^.]*have "\{t\}: add|mana from creatures',None,lambda d:cr(d) and re.search(r'\{t\}[^.:]*: add',d['_x'])),
-('sevenmana',r'at least (five|six|seven|eight|ten) mana|mana value (5|6|7|8) or greater',None,lambda d:d.get('v',0)>=7 or '{x}' in d.get('m','').lower()),
+('sevenmana',r'at least (five|six|seven|eight|ten) mana|miracle \{0\}|mana value (5|6|7|8) or greater',None,lambda d:d.get('v',0)>=7 or '{x}' in d.get('m','').lower()),
 ('bigpower',r'that creature\'s power|double (the|its|target)[^.]*power|power (3|4|5|6|7) or greater|greatest power|total power|power among',None,pt(lambda p,h,v:p>=5 or p==4 and v<=4)),
 ('hugehit',r'that creature\'s power|double the power|(another )?target creature you control (gains|gets)',None,lambda d:cr(d) and num(d.get('p'))>=4 and re.search(r'trample|double strike|haste|infect|toxic|whenever ~ (attacks|deals)|equal to ~\'s power',d['_x'])),
 ('tribepick',r'creature types?\b|chosen type',r'chosen type|creature type|\bchangeling',None),
@@ -284,7 +284,9 @@ CN={c['n'] for c in out}
 for n,d in cards:
     if d.get('fu') or d['t']==['Land'] and not d.get('o') or d['l']=='token' or d.get('s'): continue
     if not any(paper(p) for p in pr[n]) or ban.get(n,'legal') not in('legal',): continue
-    o=text(n,d); tg=tags(n,d,o); N+=1; one.update(tg)
+    o=text(n,d); tg=tags(n,d,o)
+    if d.get('v',0)>=8 and 'ramp' not in tg and 'Land' not in d['t']: tg.append('ramp')   # what all that mana is for
+    N+=1; one.update(tg)
     for i,a in enumerate(tg):
         for b in tg[i+1:]: co[a,b]+=1
     tr=tribes(n,d,o)

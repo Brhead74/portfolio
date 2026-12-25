@@ -52,6 +52,12 @@ T=[ # key,label,regex on lower-case oracle text (reminder text removed, own name
 ('flash','Instant-speed tricks',r'\bflash\b|opponent[\'s]* turn|not your turn|each opponent.s turn'),
 ('tough','Toughness & walls',r'toughness (rather|greater)|defender|equal to (its|their|~.s) toughness|total toughness|toughness \d or greater'),
 ('counterm','Removal & control',r'counter (target|that)|return target (nonland )?(permanent|creature|spell)|destroy (all|target)'),
+# new themes go at the end, so the numbers of the older ones never change
+('dorks','Mana creatures',r'mana abilit|creatures?[^.]*(have|has|gains?) [^.]*: add|taps? an? (untapped )?creature[^.]*(for mana|: add)|creatures? (spells? )?[^.]*mana (from|produced by) creatures'),
+('anthem','Team buffs',r'(creatures|creature tokens|\w+s) you control (get \+|have (?!base)|gain )|each (other )?[^.]*creature you control (gets|has)|other [^.]*creatures? (you control )?gets? \+'),
+('burn','Burn & damage boosts',r'(deals?|dealt)[^.]* (twice|double|that much damage plus)|noncombat damage|damage plus|deals? (x|\d+|that much) damage to (any|target|each|up to|another|one)|damage equal to'),
+('protect','Protection',r'hexproof|indestructible|\bward\b|protection from|shroud|prevent (all|the next)|phases? out'),
+('weaken','Weaken their board',r'gets? -(\d|x)|(your opponents|an opponent|opponent|they) controls? (get|have|lose|enter)|loses all abilities|sacrifices? a[^.]*(creature|permanent)|that player sacrifices|each (player|opponent) sacrifices'),
 ]
 RX=[(k,re.compile(r)) for k,_,r in T]
 types=collections.Counter(s for c in cards if 'Creature' in c[1]['t'] and not c[1].get('fu') for s in c[1].get('tb',[]))
@@ -63,7 +69,7 @@ def clean(n,o):
     for x in sorted(names,key=lambda x:(-len(x),x)): o=o.replace(x,'~')
     return re.sub(r'this creature|this vehicle','~',o.lower())
 def tags(n,d,o):
-    x=clean(n,o); return [k for k,r in RX if r.search(x) and not(k=='ramp' and d['t']==['Land'])]
+    x=clean(n,o); return [k for k,r in RX if (r.search(x) or k=='dorks' and 'Creature' in d['t'] and re.search(r'\{t\}[^.:]*: add',x)) and not(k=='ramp' and d['t']==['Land'])]
 def tribes(n,d,o):
     x=clean(n,o)
     # "2/2 black Zombie creature token" counts; so does "other Elves"

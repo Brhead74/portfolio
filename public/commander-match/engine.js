@@ -28,7 +28,7 @@ function load(rows){
     s=Math.sqrt(s)||1;for(const k in o)o[k]/=s;return o};D.vec=c=>vec(raw(c));
   cmd.forEach((c,i)=>{const o=vec(R[i]);c.x=o;c.ix=i;
     const ks=Object.keys(o);c.xi=Uint16Array.from(ks,k=>fid[k]??=F++);c.xv=Float32Array.from(ks,k=>o[k]);
-    c.pr=Math.min(1,Math.log2(1+c.q+c.d)/4)-(c.t.length+c.r.length?0:.6)});   // prior: reprints and precon seats
+    c.pr=Math.min(1,Math.log2(1+c.q+c.d)/4)-(c.t.length+c.r.length?0:.15)});   // prior: reprints and precon seats
   extra.forEach(c=>{c.x=D.vec(c);c.pr=Math.min(1,Math.log2(1+c.q+c.d)/4)});link([...cmd,...extra]);
   const m=Math.max(...sup.map(s=>s.d));sup.forEach(s=>s.pp=Math.log1p(s.d)/Math.log1p(m));
   D.auto=sup.map(s=>s.d).sort((a,b)=>b-a)[12];      // Sol Ring, Command Tower and co: not worth suggesting
@@ -85,7 +85,7 @@ function near(m,c){
         if(s>A[i]){B[i]=A[i];A[i]=s}else if(s>B[i])B[i]=s}}});
   const p=q=>.65*z.v[q][0][c.ix]+.35*z.v[q][1][c.ix];return 2.2*p(0)-1.1*p(1)}
 const raw=(m,c)=>{const r=Math.min(1,m.count/12);
-  return 3*dot(c.x,m.w)*.8+r*near(m,c)+.8*c.pr};
+  return 3*dot(c.x,m.w)*.8+r*near(m,c)+.35*c.pr};
 /* Fit: where this commander ranks among all of them for you, 0..99 */
 let cache={};
 function fit(m,c){
@@ -116,6 +116,9 @@ function next(m,f={},recent=[],rand=Math.random){
   if((m.count+recent.length)%5==4){               // wildcard: the theme you have shown it least
     let t=-1,v=1e9;D.themes.forEach((_,i)=>{const s=(m.n['t'+i]||0)-(m.w['t'+i]||0)*.6+rand()*1.5;if(s<v&&pool.some(c=>c.t.includes(i))){v=s;t=i}});
     if(t>=0){const c=pick(c=>c.t.includes(t)?raw(m,c)*.5+c.pr+.6*rand():-1e8);return{c,why:'wild',t}}}
+  if((m.count+recent.length)%5==2){               // deep cut: any of your best fits, however rarely it was printed
+    const s=pool.map(c=>[raw(m,c)-.35*c.pr-1.1*div(c),c]).sort((a,b)=>b[0]-a[0]),n=Math.max(5,Math.ceil(s.length*.05));
+    return{c:s[Math.floor(rand()*Math.min(n,s.length))][1],why:'fit'}}
   const noise={};const nz=k=>noise[k]??=gauss(rand)*.32/Math.sqrt(1+(m.n[k]||0));
   const c=pick(c=>{let e=0;for(const k in c.x)e+=c.x[k]*nz(k);return raw(m,c)+3*e-1.1*div(c)});
   return{c,why:'fit'}}
@@ -126,11 +129,13 @@ const similar=(m,c,n=3)=>D.cmd.filter(x=>x!==c&&!m.seen.has(x.k)).map(x=>[dot(c.
 const rank=s=>s.pp*(s.i?1:.7)-(s.t.length>5?.2:0);   // colourless goes in every deck, so it is a weaker idea
 /* Builds: cross the commander's own plan (A) with a second theme (B).
    "Bridge" cards carry both tags, so they say how much two plans really overlap. */
+// Things nearly any creature does. They colour a deck, but seldom are what it is about.
+const SOFT=new Set(['attack','protect','evasive','anthem','weaken','abilities','flash']),soft=k=>k[0]=='t'&&SOFT.has(D.themes[k.slice(1)].k)?.55:1;
 function builds(m,c,roll=0){
   const inC=D.sup.filter(s=>s.n!==c.n&&s.n!==c.two?.[1].n&&s.d<=D.auto&&[...s.i].every(x=>c.i.includes(x)));
   const has=(s,k)=>k[0]=='t'?s.t.includes(+k.slice(1)):s.r.includes(k.slice(1));
   const own=[...c.t.map(t=>'t'+t),...c.r.map(r=>'r'+r)].filter(k=>inC.filter(s=>has(s,k)).length>=10)
-    .sort((a,b)=>c.x[b]*(1+(m.w[b]||0))-c.x[a]*(1+(m.w[a]||0)));
+    .sort((a,b)=>c.x[b]*(1+(m.w[b]||0))*soft(b)-c.x[a]*(1+(m.w[a]||0))*soft(a));
   // with two commanders, "lean in" crosses a theme of the first with a theme of the second
   const of=c=>k=>k[0]=='t'?c.t.includes(+k.slice(1)):c.r.includes(k.slice(1));
   const lead=c.two&&own.some(of(c.two[0]))?own.filter(of(c.two[0])):own,mate=c.two?own.filter(of(c.two[1])):own;

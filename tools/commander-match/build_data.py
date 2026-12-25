@@ -1,5 +1,5 @@
 """Turns the open card index into cards.json: tagged commanders + support cards + theme affinity."""
-import json,re,collections,hashlib,math,sys
+import os,json,re,collections,hashlib,math,sys
 D=sys.argv[1]; TODAY=sys.argv[2]
 S=json.load(open(D+'/sets.json',encoding='utf-8')); cards=[json.loads(l) for l in open(D+'/cards.jsonl',encoding='utf-8')]
 sid={}
@@ -19,9 +19,9 @@ T=[ # key,label,regex on lower-case oracle text (reminder text removed, own name
 ('artifacts','Artifacts',r'artifact(s)? (you control|spell|card|enters|creature)|(another|an|for each|nontoken) artifact|affinity for artifacts|metalcraft|improvise'),
 ('equip','Equipment',r'\bequip|equipped'),
 ('ench','Enchantress',r'enchantment (spell|card|you control|enters)|enchantments you control|(an|another|each) enchantment|\baura(s)?\b|constellation|\bshrine|\bsagas?\b'),
-('voltron','Voltron',r'double strike|~ gets \+|modified|commander damage|enchanted or equipped|~ (has|gains) (hexproof|indestructible|trample)(?! as long as it\'s untapped)'),
-('lifegain','Lifegain',r'you gain [^.]*life|gained life|you gain life|would gain life|gained \d+ or more life|your life total'),
-('drain','Group slug',r'(each opponent|each player|opponents) loses? [^.]*life|damage to each opponent|damage to each player|whenever an opponent (casts|draws|loses|taps|sacrifices)|deals \d+ damage to (that player|any target)|that player loses|end step[^\n]*loses'),
+('voltron','Voltron',r'(~|target creature|equipped creature|enchanted creature|it)[^.]{0,40}double strike|^double strike|\n[^.\n]{0,30}\bdouble strike\b(?=[^.\n]{0,20}(\n|$))|~ gets \+|modified|commander damage|enchanted or equipped|~ (has|gains) (hexproof|indestructible|trample)(?! as long as it\'s untapped)'),
+('lifegain','Lifegain',r'you gain [^.]*life|gained life|you gain life|would gain life|gained \d+ or more life|your life total(?! is less)(?!s? becomes? half)'),
+('drain','Group slug',r'(each opponent|each player|opponents) loses? [^.]*life|damage to each opponent|damage to each player|whenever an opponent [^.,]*, [^.]*(loses \d|damage)|deals \d+ damage to (that player|any target)|that player loses|end step[^\n]*loses'),
 ('discard','Discard',r'(opponent|player)s? discards?|whenever (you|a player|an opponent) discards?|discard (a|your) (card|hand)|madness|hellbent|cards in hand|\bconnives?\b|when you cycle|\bcycling \{|discarded a card'),
 ('draw','Card draw engines',r'each draw |whenever you draw|draw (two|three|four|x|that many|cards equal)|second card|each player draws|draws? an additional|whenever [^.]*draw a card|draw (seven|a card for each)|(at the beginning|whenever|: )[^.\n]*draws? a card|(end step|this turn|life)[^\n]*draw a card|draw a card for each|maximum hand size|number of cards in your hand|draws? two cards|whenever [^\n]*draw a card|\{t\}: [^\n]*draws? a card'),
 ('blink','Blink & ETB',r'exile [^.]*(then )?return (it|that card|them|those cards|~)[^.]*battlefield|enters(-the-battlefield| the battlefield)? [^.]*trigger[^.]* additional|whenever (another|a|one or more)( nontoken| other)? creatures? (you control )?enters?|return (?!a land)[^.]*you control to (its|their) owner|entering causes|exile (?!~:)[^\n]*\. (you may )?return (it|that card|them|those cards|~)[^.]*battlefield|exile (~|any number of)[^\n]*return (it|those|that|them)|\bairbend'),
@@ -37,7 +37,7 @@ T=[ # key,label,regex on lower-case oracle text (reminder text removed, own name
 ('legends','Legends matter',r'legendary (creature|permanent|spell|card)|historic|\blegend|\bparty\b|the ring tempts|ring-bearer|\bstoried\b'),
 ('energy','Energy',r'\{e\}|energy counter'),
 ('poison','Poison & proliferate',r'poison|infect|toxic|proliferate|corrupted|-1/-1 counter'),
-('stax','Stax & taxes',r"(can't|cannot) (cast|attack|untap|search|play|activate)|cost(s)? \{\d\} more|don't untap|skip (their|your)|unless (they|that player) pay|players can't|cast spells only|enters? tapped(?! and)|cause abilities to trigger|unless you pay \{1\}|end the turn"),
+('stax','Stax & taxes',r"(can't|cannot) (cast|attack|untap|search|play|activate)|cost(s)? \{\d\} more|don't untap|skip (their|your)|unless (they|that player) pay|players can't|cast spells only|(?<!~ )enters? tapped(?! and)|cause abilities to trigger|unless you pay \{1\}|end the turn"),
 ('politics','Goad & politics',r'\bgoad|monarch|\bvote|initiative|tempting offer|attacks? (one of )?your opponents|target opponent may|council|must be blocked|blocks this turn|attacks that player|becomes blocked|player attacks'),
 ('hug','Group hug',r'and that player each|you and target (player|opponent) each|each player (may )?(draw|put|search|create|gain|add)|each opponent (may )?(draws?|creates?|gains?)|target opponent (draws?|gains?|creates?)|any player may'),
 ('vehicles','Vehicles',r'vehicle|\bcrew|\bpilot|\bstation\b'),
@@ -51,7 +51,7 @@ T=[ # key,label,regex on lower-case oracle text (reminder text removed, own name
 ('cheat','Cheat into play',r'put (a|an|any number of|that|target|up to)[^.]*(from your hand|from among them|card)[^.]*onto the battlefield|without paying|rather than pay|you may pay \{w\}|search your library[^.]*(creature|permanent|artifact|enchantment|dragon) card[^.]*onto the battlefield'),
 ('flash','Instant-speed tricks',r'\bflash\b|opponent[\'s]* turn|not your turn|each opponent.s turn'),
 ('tough','Toughness & walls',r'toughness (rather|greater)|defender|equal to (its|their|~.s) toughness|total toughness|toughness \d or greater'),
-('counterm','Removal & control',r'counter (target|that)|return target (nonland )?(permanent|creature|spell)|destroy (all|target)|exile (up to|target)|destroy (up to|each|that creature)|return (up to|another)[^.]*to (its|their) owner|tap (up to|target|all)[^.]*(opponent|creature)|stun counter|exile all'),
+('counterm','Removal & control',r'counter (target|that)|return target (nonland )?(permanent|creature|spell)(?! card)|destroy (all|target)|exile (up to \w+ (other )?target|target|another target) (?![^.]*\bcards?\b)|destroy (up to|each|that creature)|return (up to|another|x target)[^.]*to (its|their) owner|tap (up to|target|all)[^.]*(opponent|creature)|stun counter|exile all'),
 # new themes go at the end, so the numbers of the older ones never change
 ('dorks','Mana creatures',r'mana abilit|taps? an? (nonland permanent|creature) for mana|creatures?[^.]*(have|has|gains?) [^.]*: add|taps? an? (untapped )?creature[^.]*(for mana|: add)|creatures? (spells? )?[^.]*mana (from|produced by) creatures'),
 ('anthem','Team buffs',r'(creatures|creature tokens|\w+s) you control (get \+|have (?!base)|gain )|each (other )?[^.]*creature you control (gets|has)|other [^.]*creatures? (you control )?gets? \+'),
@@ -61,7 +61,7 @@ T=[ # key,label,regex on lower-case oracle text (reminder text removed, own name
 ('tutor','Tutors & toolbox',r'search(es)? (your|their|that player.s) library[^.]* for (a|any number of|up to \w+)( \w+)?( \w+)? ?cards?(?! named)(?<!land card)|sidekick|companion —'),
 ('kindred','Pick a tribe',r'creature types?\b|of the chosen type|\bchangeling'),
 ('dungeon','Dungeons',r'\bdungeon|venture into|\binitiative'),
-('weaken','Weaken their board',r'gets? -(\d|x)|(your opponents|an opponent|opponent|they) controls? (get|have|lose|enter)|loses all abilities|sacrifices? a[^.]*(creature|permanent)|that player sacrifices|each (player|opponent) sacrifices'),
+('weaken','Weaken their board',r'gets? -(\d|x)|(your opponents|an opponent|opponent|they) controls? (get|have|lose|enter)|loses all abilities|(player|opponents?|they|controller)( may| each)? sacrifices? a[^.]*(creature|permanent)|that player sacrifices|each (player|opponent)( who[^.,]*)? sacrifices'),
 ]
 RX=[(k,re.compile(r)) for k,_,r in T]
 types=collections.Counter(s for c in cards if 'Creature' in c[1]['t'] and not c[1].get('fu') for s in c[1].get('tb',[]))
@@ -85,13 +85,23 @@ NEG=re.compile(r"(you|players?|creatures?|permanents?)[^.\n]* can't (get|have) [
   r"|\bloses? (infect|toxic|wither|flying|hexproof|indestructible|shroud|ward|protection|menace|all [^.\n]*types)[^.\n]*"
   r"|(~|\bit|\bhe|\bshe|this token|this permanent|\byou) can't (attack|block|cast (this spell|~)|be sacrificed)( or block| alone)*"
   r"|(that )?(aren't|isn't|isn’t|aren’t) (a )?mana abilit(y|ies)|unless (it's|they're) (a )?mana abilit(y|ies)")
+KWT={'counters':r'bolster|renown|adapt \d|monstrosity|evolve|training|\bsupport \d|outlast|reinforce|graft|modular|riot|explores?|unleash|scavenge|increment|endures?|earthbend|level up|bloodthirst',
+ 'tokens':r'amass|incubate|fabricate|afterlife|\bsquad\b|offspring|mobilize|embalm|eternalize|encore|living weapon|for mirrodin|decayed|myriad|conjure',
+ 'attack':r'myriad|\bmelee|dethrone|battle cry|exalted|annihilator|battalion|mobilize|\braid —|pack tactics|afflict|\bboast|firebending',
+ 'aristo':r'casualty|\bevoke|\bemerge\b|afterlife','drain':r'\bextort|afflict|spectacle','facedown':r'manifest dread|cloak a|megamorph','ench':r'\beerie|\bbestow|\brole token|constellation',
+ 'selfmill':r'collect evidence|\bdelirium|undergrowth|\bdredge|\bforage|\bdescend','impulse':r'\bwarp\b|\bharness|\bplot\b|foretell|suspend|\bairbend','hug':r'\bparley|tempting offer|join forces|\bgift a',
+ 'spells':r'magecraft|\bheroic|\bvaliant|\bflurry|overload|\bcasualty|\bharmonize|\breplicate|\bdemonstrate|\bsneak attack','vehicles':r'\bsaddle|\bmounts?\b|\bstation\b','discard':r'\bmayhem|\bmadness|\bspecialize',
+ 'poison':r'\btoxic|\bblight \d|\bwither\b','lands':r'\blandfall|\bdomain\b|\bawaken','artifacts':r'\bimprovise|affinity for artifacts|\bmetalcraft|\bcraft with|teamwork','theft':r'\bingest|\bprocess','treasure':r'\bmutagen'}
+del KWT['treasure']
+KWT={k:re.compile(v) for k,v in KWT.items()}
 def tags(n,d,o):
-    x=clean(n,o); return [k for k,r in RX if (r.search(x) or k=='dorks' and 'Creature' in d['t'] and re.search(r'\{t\}[^.:]*: add',x)) and not(k=='ramp' and d['t']==['Land'])]
-def tribes(n,d,o):
+    x=clean(n,o); return [k for k,r in RX if (r.search(x) or k in KWT and KWT[k].search(x) or k=='dorks' and 'Creature' in d['t'] and re.search(r'\{t\}[^.:]*: add',x)) and not(k=='ramp' and d['t']==['Land'])]
+def tribes(n,d,o,care=False):
     x=clean(n,o)
-    # "2/2 black Zombie creature token" counts; so does "other Elves"
-    one=re.sub(r"(when ~ enters|^)[^.\n]*creates? (a|an|~|one)[^.\n]*tokens?( named [^.\n]*)?|when ~ enters, create [^.\n]*",'',x,flags=re.M)
-    return [t for t,r in TR.items() if r.search(one)]
+    if not care: return [t for t,r in TR.items() if r.search(x)]
+    # On a commander a type is a theme only when the text rewards having more of it. Making one, being one or turning into one is not enough.
+    y=re.sub(r"creates? [^.\n]*?tokens?( named [^.,\n]*)?|except [^.\n]*|becomes? (a|an|\d+/\d+)[^.\n]*|(it's|they're|is|are) (a |an |\d+/\d+ )[^.\n]*in addition[^.\n]*|protection from [^.\n]*|amass \w+|(base power|each) [^.\n]*become [^.\n]*|you own named [^.\n]*|partner with [^\n]*",'',x)
+    return [t for t,r in TR.items() if r.search(y)]
 # What a commander asks for, and which cards answer it: key, words on the commander, words on the card, facts about the card.
 # This is finer than a theme: "power 4 or greater" wants big bodies, not every card that says "power".
 def num(x):
@@ -182,15 +192,21 @@ def wants(n,d,o):
     return r
 def gives(n,d,o):
     e=dict(d,_x=clean(n,o)); return [i for i,(k,_,b,f) in enumerate(WR) if b and b.search(e['_x']) or f and f(e)]
+# generic things nearly every deck does count for less than a real plan
+PRI=dict(attack=.62,counterm=.45,abilities=.6,protect=.7,weaken=.65,pump=.7,burn=.8,draw=.85,counters=.92,tutor=.6,flash=.6,evasive=.75,stax=.8,anthem=.9,big=.9,topdeck=.9,xcombat=1.4,energy=1.4,poison=1.3,vehicles=1.2,equip=1.2,ench=1.15,walkers=1.05,kindred=1.2,facedown=1.2,mill=1.2,dungeon=1.2,dice=1.2,blink=1.1,lands=1.1,discard=.95,xspell=.5,cheat=1,voltron=.9)
 def order(n,d,o,tg):
     # the theme a card builds on first, the one it merely brushes against last
     x=clean(n,o); RD=dict(RX); sc={}
     for t in tg:
-        v=0
+        v=0; hit=lambda q:RD[t].search(q) or t in KWT and KWT[t].search(q)
         for l in re.split(r'\n|(?<=\.) ',x):
-            if RD[t].search(l): v+=.3 if len(l)<45 and not re.search(r'[.:]',l) else 2 if re.search(r'whenever|\bif\b|for each|as long as|number of|equal to|would|at least|other|you control',l) else 1
-        sc[t]=v or 1   # the match runs over several sentences
-    return sorted(tg,key=lambda t:-sc[t]),[round(min(4,sc[t]),1) for t in sorted(tg,key=lambda t:-sc[t])]
+            if not hit(l): continue
+            if len(l)<45 and not re.search(r'[.:]',l): v+=.3 if t not in KWT or not KWT[t].search(l) else 1; continue
+            # what sets the card off, or what it counts, says more than what it hands out
+            ask=' '.join(re.findall(r'(?:whenever|\bif|as long as|for each|number of|equal to|would|at least|sacrifice|other)[^,:.]*',l))
+            v+=2.4 if ask and hit(ask) else 1.4 if re.search(r'whenever|at the beginning|\{t\}|:|you control',l) else 1
+        sc[t]=(v or 1)*PRI.get(t,1)
+    q=sorted(tg,key=lambda t:-sc[t]); return q,[round(min(4,sc[t]),1) for t in q]
 def paper(p): return 'P' not in p.get('!','') and 'o' not in p.get('!','') and 'token' not in S[p['_s']].get('types',[])
 byname={c[0]:c[1] for c in cards}; pr={}; loc={}
 for n,d in cards:
@@ -207,6 +223,7 @@ def text(n,d):
     for b in d.get('ns',[]):
         if b!=n and b in byname: o+='\n//\n'+b+'\n'+byname[b].get('o','')
     return o
+HAND=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'themes.json'),encoding='utf-8'))   # commander -> themes, best first; *Type is a creature type
 out=[]; seen=set()
 def typeline(d): return ' '.join(d.get('tp',[])+d['t'])+(' — '+' '.join(d['tb']) if d.get('tb') else '')
 def side(n,d,p):
@@ -234,10 +251,12 @@ for n,d in cards:
     assert k not in seen,n; seen.add(k)
     first=min(map(date,ps)); tg,ts=order(n,d,o,tags(n,d,o))
     # a keyword in passing, or protecting only itself, is no theme once the card has a real one
-    x=clean(n,o); weak=lambda t,v:v<.5 and t not in('poison','spells','energy') or t=='protect' and not re.search(r'(target|other|creatures?|permanents?|artifacts?|you|spells?|planeswalkers?|equipped|enchanted)[^.\n]*(hexproof|indestructible|ward|protection|shroud|phase|prevent)|(phase|prevent)[^.\n]*(target|creature|you|permanent)',x)
+    x=clean(n,o); weak=lambda t,v:v<=.42 and t not in('poison','spells','energy') or t=='protect' and not re.search(r'(target|other|creatures?|permanents?|artifacts?|you|spells?|planeswalkers?|equipped|enchanted)[^.\n]*(hexproof|indestructible|ward|protection|shroud|phase|prevent)|(phase|prevent)[^.\n]*(target|creature|you|permanent)',x)
     kp=[(t,v) for t,v in zip(tg,ts) if not weak(t,v)] or list(zip(tg,ts)); tg,ts=[t for t,_ in kp],[v for _,v in kp]
-    tr=[t for t in tribes(n,d,o)]
-    if not tg and not tr:   # next to no text: go by the body, its keywords and what it is
+    tr=tribes(n,d,o,True)
+    if n in HAND:   # read one by one: the rules above miss the point of these
+        tr=[t[1:] for t in HAND[n] if t[0]=='*']; tg=[t for t in HAND[n] if t[0]!='*']; ts=[round(3*.75**i,1) for i in range(len(tg))]
+    elif not tg and not tr:   # next to no text: go by the body, its keywords and what it is
         own=sorted((t for t in d.get('tb',[]) if t in TR),key=lambda t:types[t])
         if num(d.get('p'))>=5: tg.append('big')
         if re.search(r'flying|trample|strike|haste|vigilance|lifelink|deathtouch|menace|reach|rampage',o.lower()): tg.append('voltron')

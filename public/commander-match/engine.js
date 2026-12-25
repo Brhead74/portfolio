@@ -94,7 +94,11 @@ function fit(m,c){
   return Math.min(99,Math.round(100*lo/s.length))}
 
 function allowed(c,f){
-  if(f.colors){for(const x of c.i)if(!f.colors.includes(x))return false}
+  // colours the player asked for. none: everything. 'c': colourless only.
+  // mix: made only of the chosen colours. exact: all of them and nothing else. plus: all of them, others welcome.
+  if(f.colors=='c'){if(c.i)return false}
+  else if(f.colors){const all=[...f.colors].every(x=>c.i.includes(x)),only=!!c.i&&[...c.i].every(x=>f.colors.includes(x));
+    if(f.mode=='exact'?!(all&&only):f.mode=='plus'?!all:!only)return false}
   if(f.pool=='two'&&!c.f?.k)return false;
   if(f.pool=='pair'&&!c.pairs.length)return false;
   if(f.pool=='gems'&&(c.d>0||c.q>3))return false;

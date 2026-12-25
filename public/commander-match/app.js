@@ -51,7 +51,7 @@ const full=n=>{const c=D.name.get(n);return c||(TX?.[n]?{n,...TX[n]}:null)};
 const probe=()=>new Promise(r=>{const i=new Image(),d=v=>r(v);i.onload=()=>d(true);i.onerror=()=>d(false);setTimeout(d,4000,false);i.src=url(D.cmd[0].s,'small')});
 
 /* ---- state ---- */
-const KEY='commander-match-1';let hist=[],epoch=0,P={},m=E.fresh(),D,cur=null,nxt=null,F={colors:'wubrg',pool:'all'},store=null,busy=false,sinceMatch=9;
+const KEY='commander-match-1';let hist=[],epoch=0,P={},m=E.fresh(),D,cur=null,nxt=null,F={colors:'',mode:'mix',pool:'all'},store=null,busy=false,sinceMatch=9;
 const pack=()=>({h:hist.map(([k,a])=>k+a).join(''),e:epoch,f:{...F},p:Object.entries(P).map(([a,b])=>a+b).join('')});
 const unpair=s=>Object.fromEntries((String(s||'').match(/[0-9a-f]{12}/g)||[]).map(x=>[x.slice(0,6),x.slice(6)]).filter(([a,b])=>D.any.get(a)?.pairs.some(o=>o.c.k==b)));
 const unpack=s=>(String(s||'').match(/[0-9a-f]{6}[012]/g)||[]).map(x=>[x.slice(0,6),+x[6]]).filter(x=>D.by.has(x[0]));
@@ -67,7 +67,7 @@ async function sync(){
     if(hist.length)save()}catch{}}
 
 /* ---- swipe deck ---- */
-const filt=()=>({colors:F.colors.length==5?null:F.colors,pool:F.pool,year:2026});
+const filt=()=>({...F,year:2026});
 const lines=o=>o.split('\n').filter(Boolean).map(l=>`<p>${mana(l)}</p>`).join('');
 const PART={adventure:'Adventure',prepare:'Spell on the same card',meld:'Melds into',flip:'Flips into'};
 const oracle=c=>lines(face(c).o)+(c.f?`<h4>${PART[c.f.l]?PART[c.f.l]+': ':'Other side: '}${esc(c.f.n)} ${mana(c.f.m)}</h4><p>${esc(c.f.ty)}${c.f.p!=null?` ${esc(c.f.p)}/${esc(c.f.h)}`:''}</p>${lines(c.f.o)}`:'');
@@ -107,7 +107,7 @@ async function flip(){if(!cur||busy||turning||!canFlip(cur.c))return;const o=cur
 function deal(keep){
   cur=keep||E.next(m,filt());nxt=cur&&E.next(m,filt(),[cur.c.k]);busy=false;
   const d=$('deck');d.replaceChildren();
-  if(!cur){$('info').innerHTML='';d.innerHTML='<div id="empty"><h2>No commanders left here</h2><p>Open the filters and allow more colours or a wider pool.</p></div>'}
+  if(!cur){$('info').innerHTML=$('big').innerHTML=$('big').dataset.t='';d.innerHTML='<div id="empty"><h2>No commanders left here</h2><p>You have swiped every one that fits. Loosen the colours or the pool in the filters.</p><button class="btn btn-light" data-clear>Clear filters</button></div>'}
   else{if(nxt)d.append(cardEl(nxt,true));const e=cardEl(cur);d.append(e);drag(e);turned=false;poster(cur.c);$('info').innerHTML=info(cur);sweep();if(pics&&canFlip(cur.c))new Image().src=scan(cur.c.s,cur.c.f.k,true)}
   for(const i of['no','yes','sup','peek'])$(i).disabled=!cur;side()}
 function swipe(a){
@@ -207,7 +207,7 @@ const ztx=n=>{const c=full(n)||full(n.split(' // ')[0]);return c?lines(face(c,zo
 function zdraw(){const{z,n,x,bn}=zs;$('zoom').innerHTML=`<img class="${zon&&x=='f'?'r180':''}" alt="${esc(zon?bn:n)}" src="${scan(z,x,zon,'large')}"><div class="ztx">${ztx(n)}</div><div class="acts2">${x?`<button class="btn btn-light" data-over>${x.length>1?(zon?'Back to '+esc(short(n)):'See the meld'):'Turn over'}</button>`:''}<button class="btn btn-soft">Close</button><a class="btn btn-soft" href="${sf(n)}" target="_blank" rel="noopener">Scryfall</a></div>`}
 function zoom(d){if(!d.z)return;zs=d;zon=!!d.on||(!$('dlg').open&&turned&&d.z==cur?.c.s);zdraw();$('zoom').showModal()}
 $('zoom').onclick=e=>{if(e.target.closest('[data-over]'))spin($('zoom').querySelector('img'),()=>{zon=!zon;const i=$('zoom').querySelector('img');i.src=scan(zs.z,zs.x,zon,'large');i.className=zon&&zs.x=='f'?'r180':'';i.alt=zon?zs.bn:zs.n;$('zoom').querySelector('.ztx').innerHTML=ztx(zs.n);if(zs.x.length>1)$('zoom').querySelector('[data-over]').textContent=zon?'Back to '+short(zs.n):'See the meld'});else if(!e.target.closest('a,.ztx'))$('zoom').close()};
-$('v-swipe').onclick=e=>{if(e.target.closest('[data-flip]')){flip();return}const z=e.target.closest('[data-z]');if(z&&!busy&&!z.closest('.under')){zoom(z.dataset);return}
+$('v-swipe').onclick=e=>{if(e.target.closest('[data-clear]')){$('fclear').click();return}if(e.target.closest('[data-flip]')){flip();return}const z=e.target.closest('[data-z]');if(z&&!busy&&!z.closest('.under')){zoom(z.dataset);return}
   if(e.target.closest('[data-pair]')&&cur&&!busy){show(cur.c);$('pr').scrollIntoView()}};
 
 /* ---- controls ---- */
@@ -215,9 +215,21 @@ $('no').onclick=()=>swipe(0);$('yes').onclick=()=>swipe(1);$('sup').onclick=()=>
 addEventListener('keydown',e=>{if($('dlg').open||$('zoom').open||$('filters').classList.contains('show')||!D||/SELECT|INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
   const a={ArrowLeft:()=>swipe(0),ArrowRight:()=>swipe(1),ArrowUp:()=>swipe(2),z:undo,Z:undo,f:flip,F:flip}[e.key]||(e.key=='Enter'&&e.target.tagName!='BUTTON'?()=>$('peek').click():null);if(a){e.preventDefault();a()}});
 const closeF=()=>bootstrap.Offcanvas.getInstance($('filters'))?.hide();
-function filters(){const on=F.colors.length<5||F.pool!='all';$('fb').className='btn '+(on?'btn-light':'btn-soft');$('fbt').textContent=on?'Filters on':'Filters';$('cols').innerHTML=[...'wubrg'].map(c=>`<button data-c="${c}" aria-pressed="${F.colors.includes(c)}" aria-label="${{w:'White',u:'Blue',b:'Black',r:'Red',g:'Green'}[c]}">${pip(c)}</button>`).join('');$('pool').value=F.pool}
-$('cols').onclick=e=>{const b=e.target.closest('button');if(!b||!D)return;const c=b.dataset.c;F.colors=[...'wubrg'].filter(x=>x==c?!F.colors.includes(x):F.colors.includes(x)).join('');filters();$('cols').querySelector(`[data-c=${c}]`).focus();save();deal()};
-$('pool').onchange=e=>{F.pool=e.target.value;filters();if(D){save();deal()}};
+const CNAME={...CN,c:'Colourless'},MODE={mix:'Any mix',exact:'Exactly these',plus:'Plus others'};
+function filters(){const k=F.colors,on=!!k||F.pool!='all',f=filt(),n=D?D.cmd.filter(c=>!m.seen.has(c.k)&&E.allowed(c,f)).length:0;
+  $('fb').className='btn '+(on?'btn-light':'btn-soft');$('fbt').textContent=on?'Filters on':'Filters';$('fclear').hidden=!on;
+  $('cols').classList.toggle('some',!!k);$('cols').innerHTML=[...'wubrgc'].map(c=>`<button data-c="${c}" aria-pressed="${k.includes(c)}" aria-label="${CNAME[c]}${c=='c'?' only':''}" title="${CNAME[c]}${c=='c'?' only':''}">${pip(c)}</button>`).join('');
+  $('modes').hidden=!k||k=='c';for(const b of $('modes').children){const v=b.dataset.m==F.mode;b.setAttribute('aria-pressed',v);b.className='btn '+(v?'btn-light':'btn-soft')}
+  const w=[...k].map(c=>CNAME[c].toLowerCase()),l=w.length>1?w.slice(0,-1).join(', ')+' and '+w.at(-1):w[0];
+  $('fsay').textContent=(!k?'Every colour':k=='c'?'Colourless only':F.mode=='exact'?`Exactly ${l}`:F.mode=='plus'?`Has ${l}, maybe more`:w.length>1?`Any mix of ${l}, nothing else`:`Only ${l}`)+(D?`. ${n.toLocaleString('en')} left to swipe.`:'');
+  $('pool').value=F.pool}
+const refilter=()=>{filters();if(D){save();deal()}};
+$('cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,h=F.colors.includes(c);
+  F.colors=c=='c'?(h?'':'c'):[...'wubrg'].filter(x=>x==c?!h:F.colors.includes(x)).join('');refilter();$('cols').querySelector(`[data-c=${c}]`).focus()};
+$('fb').addEventListener('click',filters);
+$('modes').onclick=e=>{const b=e.target.closest('button');if(b){F.mode=b.dataset.m;refilter()}};
+$('fclear').onclick=()=>{F={colors:'',mode:F.mode,pool:'all'};refilter();$('cols').firstElementChild.focus()};
+$('pool').onchange=e=>{F.pool=e.target.value;refilter()};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.body.dataset.v=b.dataset.v;requestAnimationFrame(fitBig);closeF();scrollTo(0,0);for(const x of $('nav').children){x.setAttribute('aria-pressed',x===b);$('v-'+x.dataset.v).hidden=x!==b}};
 filters();
 
@@ -227,7 +239,7 @@ async function data(){
   for(;;){const{done,value}=await rd.read();if(done)break;p.push(value);n+=value.length;$('pct').textContent=(n/1e6).toFixed(1)+' MB'}
   return JSON.parse(await new Blob(p).text())}
 data().then(async rows=>{D=E.load(rows);pics=await probe();document.body.classList.toggle('pics',pics);
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s){hist=unpack(s.h);epoch=s.e|0;P=unpair(s.p);if(s.f&&typeof s.f.colors=='string')F={colors:s.f.colors,pool:s.f.pool||'all'}}}catch{}
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s){hist=unpack(s.h);epoch=s.e|0;P=unpair(s.p);if(s.f&&typeof s.f.colors=='string')F={colors:s.f.mode?s.f.colors:s.f.colors=='wubrg'?'':s.f.colors,mode:MODE[s.f.mode]?s.f.mode:'mix',pool:s.f.pool||'all'}}}catch{}
   m=E.replay(hist);filters();if(!$('pool').value){F.pool='all';filters()}deal();sync();loadText()
 }).catch(()=>{$('load').textContent='The card list did not load. Reload the page to try again.'});
 }

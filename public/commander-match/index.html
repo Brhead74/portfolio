@@ -11,8 +11,10 @@
 <div id="app">
 <header><h1>Commander Match</h1><button id="fb" class="btn btn-soft" data-bs-toggle="offcanvas" data-bs-target="#filters" aria-controls="filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="fbt">Filters</span></button>
 <div id="filters" class="offcanvas-lg offcanvas-bottom" tabindex="-1" aria-labelledby="ft"><div class="offcanvas-header d-lg-none"><h2 id="ft" class="offcanvas-title">Filters</h2><button class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filters" aria-label="Close filters"></button></div>
-<div class="in-f"><span id="cols" role="group" aria-label="Colours allowed"></span>
-<select id="pool" class="form-select" aria-label="Which commanders"><option value="all">All cards</option><option value="two">Double-faced</option><option value="pair">Can partner</option><option value="new">Last two years</option><option value="classic">2015 and older</option><option value="gems">Hidden gems</option></select><button id="gyro" class="btn btn-soft" hidden>Tilt the foil with your phone</button></div></div>
+<div class="in-f"><span id="cols" role="group" aria-label="Colours you want"></span>
+<span id="modes" class="btn-group" role="group" aria-label="How to match those colours" hidden><button data-m="mix">Any mix</button><button data-m="exact">Exactly these</button><button data-m="plus">Plus others</button></span>
+<p id="fsay" aria-live="polite"></p>
+<select id="pool" class="form-select" aria-label="Which commanders"><option value="all">All cards</option><option value="two">Double-faced</option><option value="pair">Can partner</option><option value="new">Last two years</option><option value="classic">2015 and older</option><option value="gems">Hidden gems</option></select><button id="fclear" class="btn btn-soft" hidden>Clear</button><button id="gyro" class="btn btn-soft" hidden>Tilt the foil with your phone</button></div></div>
 </header>
 <main id="main">
 <div id="big" aria-hidden="true"></div>

@@ -359,7 +359,15 @@ if PL['decks']:
     rate={s[0]:played(s[0])/(can(s[1])+40) for s in sup}; BIG=max(rate.values())
     for s in sup: s[4]=round((1-MIX)*s[4]+MIX*OFF*rate[s[0]]/BIG,1)
     sup.sort(key=lambda s:-s[4])
-lines=[J(dict(themes=[[t[0],t[1]] for t in T],aff=aff,wants=[w[0] for w in W],lift=lift))]+[J(c) for c in out]+[J(s) for s in sup]
+# Cards that are strong anywhere: the themes that really need them (cedh.txt, next to this file)
+_n=os.path.join(os.path.dirname(os.path.abspath(__file__)),'cedh.txt'); need={}
+if os.path.exists(_n):
+    for l in open(_n,encoding='utf-8'):
+        if l.strip() and l[0]!='#':
+            a,t=l.rstrip('\n').rsplit(':',1); t=t.split()
+            for x in t: assert x in('never','emptylibrary') or x[0]=='*' or x in ix,(a,x)
+            need[a]=0 if 'never' in t else ['L' if x=='emptylibrary' else 'r'+x[1:] if x[0]=='*' else 't%d'%ix[x] for x in t]
+lines=[J(dict(themes=[[t[0],t[1]] for t in T],aff=aff,wants=[w[0] for w in W],lift=lift,need=need))]+[J(c) for c in out]+[J(s) for s in sup]
 open('cards.json','w',encoding='utf-8').write('[\n'+',\n'.join(lines)+'\n]\n')
 print(len(out),'commanders',len(sup),'support',len(open('cards.json',encoding='utf-8').read())/1e6,'MB')
 cnt=collections.Counter(t for c in out for t in c['t']); print([(keys[t],n) for t,n in cnt.most_common()])

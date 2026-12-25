@@ -11,6 +11,7 @@ A Tinder-style app for Magic: The Gathering commanders. Swipe, it learns your ta
   - `text.json`: real rules text of the suggested cards, loaded after the first card
 - `build_data.py`: rebuilds `cards.json` and `text.json`
 - `themes.json`: commanders whose themes were set by hand, best first (`*Type` is a creature type). It wins over the rules in `build_data.py`; edit it to correct a commander, then refresh the cards
+- `cedh.txt`: cards that are strong in any deck, each with the themes that really need it. They are not suggested elsewhere. Edit it, then refresh the cards
 - `simulate.js`: compares the recommender with random order, using made-up tastes. Run `node tools/commander-match/simulate.js`
 
 ## Two-commander decks
@@ -36,7 +37,7 @@ From the portfolio folder (Node 20 or newer):
 
     node tools/commander-match/combos.mjs
 
-It downloads the official combo file from Commander Spellbook once and writes `public/commander-match/combos.json`. Commit that file. Each build ends with one combo: the commander's own when it has any, else one whose cards fit both themes. `build_data.py` also reads this file, so every combo piece has its text in the app. Without it the app works the same, with no combo tags.
+It downloads the official combo file from Commander Spellbook once and writes `public/commander-match/combos.json`. Commit that file. Each build mixes the cards of one combo into its lists: the commander's own when it has any, else one whose cards fit both themes. `build_data.py` also reads this file, so every combo piece has its text in the app. Without it the app works the same, with no combo tags.
 
 ## Learn from player decks
 

@@ -1,0 +1,122 @@
+# Strong anywhere, so only suggested where the deck needs it: when one of the commander's three main themes is listed here,
+# or when the card makes a combo with the commander itself. "never" means never. "emptylibrary": only next to a combo that runs you out of library. Format: card: themes (keys from build_data.py)
+Rhystic Study: never
+Thassa's Oracle: emptylibrary
+Demonic Consultation:
+Tainted Pact:
+Laboratory Maniac: emptylibrary
+Jace, Wielder of Mysteries: emptylibrary
+Underworld Breach: selfmill grave
+Brain Freeze: mill selfmill
+Mystic Remora: ench
+Esper Sentinel: artifacts
+Smothering Tithe: treasure ench
+Trouble in Pairs: ench
+Orcish Bowmasters: tokens weaken
+Opposition Agent: theft
+Drannith Magistrate: stax
+Aven Mindcensor: stax
+Grand Abolisher:
+Dauthi Voidwalker: evasive theft
+Ragavan, Nimble Pilferer: treasure theft *Pirate *Monkey
+Dockside Extortionist: treasure blink *Goblin *Pirate
+Faerie Mastermind: hug flash *Faerie
+Deflecting Swat: protect
+Fierce Guardianship: counterm
+Flawless Maneuver: protect
+Deadly Rollick: weaken
+Force of Will: counterm
+Force of Negation: counterm
+Pact of Negation: counterm
+Mana Drain: counterm
+Swan Song: counterm
+Mental Misstep: counterm
+Flusterstorm: counterm spells
+An Offer You Can't Refuse: counterm treasure
+Mindbreak Trap: counterm
+Red Elemental Blast: counterm
+Pyroblast: counterm
+Silence: stax spells
+Orim's Chant: stax spells
+Ranger-Captain of Eos: stax
+Mana Vault: ramp artifacts abilities
+Grim Monolith: ramp artifacts abilities
+Basalt Monolith: ramp artifacts abilities
+Chrome Mox: artifacts
+Mox Diamond: lands artifacts
+Mox Opal: artifacts
+Mox Amber: legends artifacts
+Lotus Petal: artifacts
+Lion's Eye Diamond: artifacts selfmill discard
+Jeweled Lotus:
+Ancient Tomb: ramp artifacts
+Gaea's Cradle: tokens dorks
+Serra's Sanctum: ench
+Tolarian Academy: artifacts
+Mishra's Workshop: artifacts
+Dark Ritual: ramp spells
+Cabal Ritual: ramp spells
+Culling the Weak: ramp aristo
+Rite of Flame: spells ramp
+Pyretic Ritual: spells ramp
+Desperate Ritual: spells ramp
+Simian Spirit Guide: ramp
+Elvish Spirit Guide: ramp
+Necropotence: discard lifegain ench
+Necrodominance: discard ench
+Ad Nauseam:
+Peer into the Abyss: draw drain
+Bolas's Citadel: topdeck lifegain
+Sensei's Divining Top: topdeck artifacts
+Wheel of Fortune: draw discard drain
+Windfall: draw discard drain
+Timetwister: draw discard
+Wheel of Misfortune: draw discard drain
+Echo of Eons: draw discard spells
+Gitaxian Probe: spells
+Ponder: spells topdeck
+Preordain: spells topdeck
+Brainstorm: spells topdeck
+Mystical Tutor: tutor
+Vampiric Tutor: tutor
+Demonic Tutor: tutor
+Imperial Seal: tutor
+Grim Tutor: tutor
+Diabolic Intent: tutor
+Enlightened Tutor: tutor ench
+Worldly Tutor: tutor
+Survival of the Fittest: tutor grave discard
+Birthing Pod: tutor blink aristo
+Food Chain: impulse
+Dramatic Reversal: abilities artifacts dorks
+Isochron Scepter: spells copy
+Intruder Alarm: dorks abilities tokens
+Null Rod: stax
+Collector Ouphe: stax
+Stony Silence: stax
+Cursed Totem: stax
+Rule of Law: stax
+Deafening Silence: stax
+Blood Moon: stax
+Magus of the Moon: stax
+Back to Basics: stax
+Winter Orb: stax
+Static Orb: stax
+Trinisphere: stax artifacts
+Thorn of Amethyst: stax
+Sphere of Resistance: stax
+Thalia, Guardian of Thraben: stax *Human
+Carpet of Flowers: ench
+Veil of Summer: protect
+Autumn's Veil:
+Endurance:
+Boseiju, Who Endures: lands
+Otawara, Soaring City: lands
+Emergence Zone: flash
+Talion, the Kindly Lord: drain draw *Faerie
+Jeska's Will: impulse ramp
+Urza's Saga: artifacts lands
+Cyclonic Rift: counterm
+Toxic Deluge: weaken
+The One Ring: artifacts draw
+Mana Crypt: ramp artifacts

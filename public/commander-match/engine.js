@@ -17,8 +17,8 @@ const gauss=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());
 function load(rows){
   const fid={};F=0;
   const h=rows[0],cmd=[],sup=[],extra=[];
-  for(const x of rows.slice(1))Array.isArray(x)?sup.push({n:x[0],i:x[1],ty:x[2],v:x[3],d:x[4],t:x[5],r:x[6],s:x[7]}):(x.bg?extra:cmd).push(x);
-  D={themes:h.themes.map(t=>({k:t[0],l:t[1]})),aff:h.aff,cmd,sup,by:new Map(cmd.map(c=>[c.k,c])),any:new Map([...cmd,...extra].map(c=>[c.k,c]))};
+  for(const x of rows.slice(1))Array.isArray(x)?sup.push({n:x[0],i:x[1],ty:x[2],v:x[3],d:x[4],t:x[5],r:x[6],s:x[7],sd:x[8]||'',bn:x[9]}):(x.bg?extra:cmd).push(x);
+  D={themes:h.themes.map(t=>({k:t[0],l:t[1]})),aff:h.aff,cmd,sup,by:new Map(cmd.map(c=>[c.k,c])),any:new Map([...cmd,...extra].map(c=>[c.k,c])),name:new Map([...cmd,...extra].map(c=>[c.n,c]))};
   N=cmd.length;df={};
   const raw=c=>{const o={};for(const t of c.t)o['t'+t]=1;for(const t of c.r)o['r'+t]=.9;
     for(const x of c.i)o['c'+x]=.5;if(!c.i)o.c0=.8;
@@ -95,6 +95,8 @@ function fit(m,c){
 
 function allowed(c,f){
   if(f.colors){for(const x of c.i)if(!f.colors.includes(x))return false}
+  if(f.pool=='two'&&!c.f?.k)return false;
+  if(f.pool=='pair'&&!c.pairs.length)return false;
   if(f.pool=='gems'&&(c.d>0||c.q>3))return false;
   if(f.pool=='new'&&c.y<f.year-1)return false;
   if(f.pool=='classic'&&c.y>2015)return false;

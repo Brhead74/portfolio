@@ -89,6 +89,15 @@ async function more(c, want) {
   put(KEEP + 'lists.json', lists);
 }
 
+/* A tutor goes in any deck, so it says nothing about this one. Same rule in build_data.py. */
+const FETCH = /search your library(,? (and\/or |graveyard|hand|,| )+)? for (?!(a|an|up to \w+|two|three|four|x|any number of)?( \w+)? ?(basic|snow|land|forest|plains|island|swamp|mountain|desert|gate|cave|town)[^.]*\bcards?\b)[^.]*\bcards?\b(?! named)/i;
+function tutor(f) {
+  const L = f.o.replace(/\([^)]*\)/g, '').split('\n').filter(l => l.trim()), s = L.filter(l => FETCH.test(l)); if (!s.length) return false;
+  if (/Instant|Sorcery/.test(f.ty)) return true;
+  if (/Planeswalker|Class|Saga/.test(f.ty) || s.some(l => /^\s*(\S+ — )?whenever/i.test(l))) return false;
+  return L.filter(l => !s.includes(l) && /[.:]/.test(l)).join('').length < 75;
+}
+
 /* ---- decks.json: what players run with each commander, and how much more than everyone else does ---- */
 function build() {
   const all = [...decks.values()], sets = cmd.map(c => ({ c, d: own(c) })).filter(x => x.d.length >= 5), id = new Map(), cards = [], x = {}, out = {};
@@ -98,7 +107,7 @@ function build() {
     const n = d.length, p = plain(c.n), k = new Map(), l = []; for (const y of d) for (const z of new Set(y.l)) k.set(z, (k.get(z) || 0) + 1);
     const others = new Map();                                                           // decks of other commanders that could play a card of these colours
     for (const [name, v] of k) {
-      const f = facts.get(name); if (v < 2 || !f || f.L) continue;
+      const f = facts.get(name); if (v < 2 || !f || f.L || tutor(f)) continue;
       if (!others.has(f.i)) others.set(f.i, info.filter(y => !y.c.has(p) && [...f.i].every(z => y.i.includes(z))).length);
       const run = seen.get(name).filter(i => !info[i].c.has(p) && [...f.i].every(z => info[i].i.includes(z))).length, base = (run + .6) / (others.get(f.i) + 20), syn = v / (n + 1) - base;
       if (syn < .04) continue; l.push([name, v, Math.round(100 * syn), Math.round(1000 * base)]);

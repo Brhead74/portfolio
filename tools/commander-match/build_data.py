@@ -285,6 +285,17 @@ plainland=lambda n,o:not re.search(r'[a-z]{3}',MANA.sub('',clean(n,o).replace('t
 # How many real player decks run each card (written by decks.mjs). Without it the pool is only what official decks play.
 _p=os.path.join(os.path.dirname(os.path.abspath(__file__)),os.environ.get('PLAYED','played.json'))
 PL=json.load(open(_p,encoding='utf-8')) if os.path.exists(_p) else {'decks':0,'cards':{}}
+# Every card of a known combo belongs in the pool too, however rare: it is what makes the combo work
+_c=next((x for x in ('combos.json',os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public/commander-match/combos.json')) if os.path.exists(x)),None)
+PIECE={c[0].split(' // ')[0] for c in json.load(open(_c,encoding='utf-8'))['cards']} if _c else set()
+# A tutor goes in any deck, so it says nothing about this one. Spells that fetch a nonland card, and permanents that do little else. Same rule in decks.mjs.
+FETCH=re.compile(r"search your library(,? (and/or |graveyard|hand|,| )+)? for (?!(a|an|up to \w+|two|three|four|x|any number of)?( \w+)? ?(basic|snow|land|forest|plains|island|swamp|mountain|desert|gate|cave|town)[^.]*\bcards?\b)[^.]*\bcards?\b(?! named)",re.I)
+def tutor(t,o):
+    L=[l for l in re.sub(r'\([^)]*\)','',o).split('\n') if l.strip()]; f=[l for l in L if FETCH.search(l)]
+    if not f: return False
+    if 'Instant' in t or 'Sorcery' in t: return True
+    if 'Planeswalker' in t or 'Class' in t or 'Saga' in t or any(re.match(r'\s*(\S+ — )?whenever',l,re.I) for l in f): return False
+    return sum(len(l) for l in L if l not in f and ('.' in l or ':' in l))<75
 played=lambda n:PL['cards'].get(n.split(' // ')[0],0)
 co=collections.Counter(); one=collections.Counter(); N=0
 CN={c['n'] for c in out}
@@ -292,13 +303,13 @@ for n,d in cards:
     if d.get('fu') or d['t']==['Land'] and not d.get('o') or d['l']=='token' or d.get('s'): continue
     if not any(paper(p) for p in pr[n]) or ban.get(n,'legal') not in('legal',): continue
     o=text(n,d); tg=tags(n,d,o)
-    if d['t']==['Land'] and plainland(n,o): continue
+    if d['t']==['Land'] and plainland(n,o) and n.split(' // ')[0] not in PIECE: continue
     if d.get('v',0)>=8 and 'ramp' not in tg and 'Land' not in d['t']: tg.append('ramp')   # what all that mana is for
     N+=1; one.update(tg)
     for i,a in enumerate(tg):
         for b in tg[i+1:]: co[a,b]+=1
     tr=tribes(n,d,o)
-    if (tg or tr) and (pop[n]>=1 or played(n)>=3 or re.search(r'\bpersist\b',clean(n,o))) and not set(d['t'])&{'Conspiracy','Plane','Scheme','Phenomenon'}:
+    if n.split(' // ')[0] in PIECE or (tg or tr) and (pop[n]>=1 or played(n)>=3 or re.search(r'\bpersist\b',clean(n,o))) and not set(d['t'])&{'Conspiracy','Plane','Scheme','Phenomenon'}:
         t0=[x for x in ('Creature','Instant','Sorcery','Land','Artifact','Enchantment','Planeswalker','Battle') if x in d['t']]
         q=best([p for p in pr[n] if paper(p)]); f=side(n,d,q)
         e=dict(m=d.get('m',''),ty=typeline(d),o=d.get('o',''),i=d.get('c',''),a=q.get('a',''))
@@ -307,7 +318,7 @@ for n,d in cards:
         if f: e['f']={k:v for k,v in f.items() if k not in('w','ws')}
         full[n]=e
         gv=gives(n,d,o)
-        sup.append([n,d['ci'],(t0 or ['Other'])[0],d.get('v',0),pop[n],tg,tr+[t for t in d.get('tb',[]) if 'Creature' in d['t'] and t in TR and t not in tr],*(lambda p:[sid.get((p['_s'],p['n']),'')]+(lambda f:[f['k'],f['n']] if f and f['k'] else [0,0])(side(n,d,p)))(best([p for p in pr[n] if paper(p)])),gv,q['_s']+'/'+q['n']])
+        sup.append([n,d['ci'],(t0 or ['Other'])[0],d.get('v',0),pop[n],tg,tr+[t for t in d.get('tb',[]) if 'Creature' in d['t'] and t in TR and t not in tr],*(lambda p:[sid.get((p['_s'],p['n']),'')]+(lambda f:[f['k'],f['n']] if f and f['k'] else [0,0])(side(n,d,p)))(best([p for p in pr[n] if paper(p)])),gv,q['_s']+'/'+q['n'],int(tutor(typeline(d),d.get('o','')))])
 keys=[t[0] for t in T]; aff=[[0]*len(keys) for _ in keys]
 for i,a in enumerate(keys):
     for j,b in enumerate(keys):

@@ -36,7 +36,7 @@ From the portfolio folder (Node 20 or newer):
 
     node tools/commander-match/combos.mjs
 
-It downloads the official combo file from Commander Spellbook once and writes `public/commander-match/combos.json`. Commit that file. Without it the app works the same, with no combo tags.
+It downloads the official combo file from Commander Spellbook once and writes `public/commander-match/combos.json`. Commit that file. Each build ends with one combo: the commander's own when it has any, else one whose cards fit both themes. `build_data.py` also reads this file, so every combo piece has its text in the app. Without it the app works the same, with no combo tags.
 
 ## Learn from player decks
 
@@ -48,7 +48,7 @@ It reads public Commander decks from Archidekt, one request every 2.5 to 3 secon
 
 It also writes `tools/commander-match/played.json`: how many decks run each card. `build_data.py` reads it to decide which cards the builds may suggest (at least 3 decks, or one official deck) and how popular they are, so refresh the cards after a big download.
 
-The decks themselves stay in `tools/commander-match/.decks`, which git ignores. The people who built them are credited in small print at the end of each commander's page. Commanders with fewer than 5 decks borrow from similar ones. Without `decks.json` the app works the same, with no "What players run" part.
+The decks themselves stay in `tools/commander-match/.decks`, which git ignores. The people who built them are credited in small print at the end of each commander's page. Tutors are left out of the player lists on purpose: they fit any deck. Commanders with fewer than 5 decks borrow from similar ones. Without `decks.json` the app works the same, with no "What players run" part.
 
 ## Credits
 

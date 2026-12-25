@@ -17,7 +17,7 @@ const gauss=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());
 function load(rows){
   const fid={};F=0;
   const h=rows[0],cmd=[],sup=[],extra=[];
-  for(const x of rows.slice(1))Array.isArray(x)?sup.push({n:x[0],i:x[1],ty:x[2],v:x[3],d:x[4],t:x[5],r:x[6],s:x[7],sd:x[8]||'',bn:x[9]||'',g:x[10]||[],u:x[11]||''}):(x.bg?extra:cmd).push(x);
+  for(const x of rows.slice(1))Array.isArray(x)?sup.push({n:x[0],i:x[1],ty:x[2],v:x[3],d:x[4],t:x[5],r:x[6],s:x[7],sd:x[8]||'',bn:x[9]||'',g:x[10]||[],u:x[11]||'',tu:x[12]||0}):(x.bg?extra:cmd).push(x);
   D={themes:h.themes.map(t=>({k:t[0],l:t[1]})),aff:h.aff,cmd,sup,by:new Map(cmd.map(c=>[c.k,c])),any:new Map([...cmd,...extra].map(c=>[c.k,c])),name:new Map([...cmd,...extra].map(c=>[c.n,c]))};
   N=cmd.length;df={};
   const raw=c=>{const o={};c.t.forEach((t,i)=>o['t'+t]=Math.min(1.1,.6+.14*(c.ts?.[i]??2)));for(const[i,k]of c.w||[])o['w'+i]=.22*k;for(const t of c.r)o['r'+t]=.9;
@@ -134,21 +134,41 @@ function suits(c,s){let v=0;for(const [i,k] of c.w||[])if(s.g.includes(i))v+=Mat
   return v+(c.r.some(t=>s.r.includes(t))?Math.max(1,D.lift.r||0):0)}
 /* What real players run (decks.json, optional). A commander with too few decks borrows from the most similar ones that have some.
    run: far more common here than in other decks of these colours. gems: a few of these decks play them, hardly anyone else does. */
-let CR=null,crowds=new Map();
-function setDecks(d){CR=d;crowds=new Map()}
+let CR=null,crowds=new Map(),dull=new Set();
+function setDecks(d){CR=d;crowds=new Map();dull=new Set(D.sup.filter(s=>s.tu).map(s=>s.n.split(' // ')[0]))}   // tutors fit every deck: they hide what is special about this one
 function crowd(c){
   if(!CR)return null;const key=c.two?c.two[0].k+c.two[1].k:c.k;if(crowds.has(key))return crowds.get(key);
   const ones=c.two||[c],own=ones.filter(o=>CR.c[o.n]),near=own.length?[]:D.cmd.filter(x=>CR.c[x.n]&&!ones.includes(x)).map(x=>[dot(c.x,x.x),x]).filter(x=>x[0]>.5).sort((a,b)=>b[0]-a[0]).slice(0,4);
   const from=own.length?own.map(o=>[1,o]):near,m=new Map();
   for(const[w,o]of from){const e=CR.c[o.n];for(const[i,k,syn,base]of e.l){const[n,s,bn,ci]=CR.cards[i];
-    if(![...ci].every(x=>c.i.includes(x))||ones.some(y=>y.n.split(' // ')[0]==n))continue;
+    if(dull.has(n)||![...ci].every(x=>c.i.includes(x))||ones.some(y=>y.n.split(' // ')[0]==n))continue;
     const q=m.get(n)||{n,s,sd:bn,k:0,of:0,best:-1,v:0,base};q.v+=w*syn/100;if(syn>q.best){q.best=syn;q.k=k;q.of=e.n;q.by=o;q.base=base}m.set(n,q)}}
   const all=[...m.values()];if(all.length<8){crowds.set(key,null);return null}
   if(!own.length)all.forEach(q=>q.v/=from.reduce((a,x)=>a+x[0],0));else if(own.length>1)all.forEach(q=>q.v=q.v/2+q.best/200);
   all.sort((a,b)=>b.v-a.v);const run=all.filter(q=>q.k/q.of>=.2).slice(0,30),top=new Set(run.slice(0,24)),
     gems=all.filter(q=>!top.has(q)&&q.k/q.of<=.4&&q.base<=30).map(q=>[(q.k-.5)/q.of/(q.base/1000+.012),q]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]);
   const r={own:!!own.length,from:from.map(([,o])=>({c:o,n:CR.c[o.n].n,by:CR.c[o.n].by||[]})),run:run.slice(0,24),gems,syn:new Map(all.map(q=>[q.n,Math.max(0,q.v)]))};crowds.set(key,r);return r}
-const rank=(c,s,q)=>{const v=(q??suits(c,s))+4*(crowd(c)?.syn.get(s.n)||0);return v+3.5*s.pp-(s.i||v>.5?0:.8)-(s.t.length>5?.3:0)};   // colourless with no link to the plan goes in every deck: a weak idea
+/* Known combos (combos.json, optional). own: combos that use the commander, most played first. with: how many of those each card is part of. */
+let CO=null,combosOf=new Map(),pool=null;const front=n=>n.split(' // ')[0];
+function setCombos(d){combosOf=new Map();CO=d;if(!d)return;d.by=new Map();pool=new Map(D.sup.map(s=>[front(s.n),s]));
+  d.pc=d.cards.map(x=>pool.get(front(x[0]))||{n:front(x[0]),s:x[2],i:null,ty:'',v:0,d:0,t:[],r:[],g:[],pp:0});
+  d.combos.forEach((x,k)=>x[2].forEach(j=>{const n=front(d.cards[j][0]);d.by.has(n)?d.by.get(n).push(k):d.by.set(n,[k])}))}
+const within=(ci,c)=>[...ci].every(x=>c.i.includes(x));
+function ownCombos(c){if(!CO)return null;const key=c.two?c.two[0].k+c.two[1].k:c.k;let r=combosOf.get(key);if(r)return r;
+  const me=(c.two||[c]).map(o=>front(o.n)),ks=[...new Set(me.flatMap(n=>CO.by.get(n)||[]))].filter(k=>within(CO.combos[k][1],c)).sort((a,b)=>a-b),w=new Map();
+  for(const k of ks)for(const j of CO.combos[k][2]){const n=front(CO.cards[j][0]);if(!me.includes(n))w.set(n,(w.get(n)||0)+1)}
+  combosOf.set(key,r={own:ks,with:w,me});return r}
+/* One combo per build: the commander's own first, else one whose pieces all serve the two themes. No theme match, no combo. */
+function comboFor(c,A,B,has,list,usedK,usedN){
+  const o=ownCombos(c);if(!o)return null;const cs=crowd(c)?.syn,memo=new Map(),inB=new Set(list.map(s=>front(s.n)));
+  const fit=s=>{const n=front(s.n);let v=memo.get(n);if(v==null){v=.5*Math.max(0,Math.min(3,suits(c,s)))+(has(s,A)?.7:0)+(has(s,B)?.9:0)+3*(cs?.get(n)||0)+(inB.has(n)?.6:0);memo.set(n,v)}return v};
+  let best=null;const look=(k,mine)=>{if(usedK.has(k))return;const p=CO.combos[k][2].map(j=>CO.pc[j]).filter(s=>!o.me.includes(front(s.n)));if(!p.length)return;
+    if(!mine&&(!p.some(s=>has(s,A))||!p.some(s=>has(s,B))))return;const f=p.map(fit);if(!mine&&Math.min(...f)<.9)return;
+    const v=f.reduce((a,b)=>a+b,0)/f.length-.55*Math.log10(1+k/40)-p.filter(s=>usedN.has(front(s.n))).length*.8-(p.length-1)*.25;if(!best||v>best.v)best={k,v,p,mine}};
+  o.own.forEach(k=>look(k,true));if(!best){const L=o.near??=CO.combos.map((_,k)=>k).filter(k=>within(CO.combos[k][1],c));for(const k of L)look(k,false)}
+  if(!best)return null;usedK.add(best.k);best.p.forEach(s=>usedN.add(front(s.n)));const x=CO.combos[best.k];
+  return{id:x[0],cards:best.p,does:x[3].map(i=>CO.res[i]),mine:best.mine}}
+const rank=(c,s,q)=>{const v=(q??suits(c,s))+4*(crowd(c)?.syn.get(s.n)||0)+Math.min(2,.7*Math.log2(1+(ownCombos(c)?.with.get(s.n)||0)));return v+3.5*s.pp-(s.i||v>.5?0:.8)-(s.t.length>5?.3:0)};   // colourless with no link to the plan goes in every deck: a weak idea
 /* Builds: cross the commander's own plan (A) with a second theme (B).
    "Bridge" cards carry both tags, so they say how much two plans really overlap. */
 function builds(m,c,roll=0){
@@ -169,14 +189,14 @@ function builds(m,c,roll=0){
   const aff=k=>A[0]=='t'?D.aff[+A.slice(1)][+k.slice(1)]:0;
   const bridge=k=>inC.filter(s=>has(s,A)&&has(s,k));
   const top=(l,n,skip)=>l.filter(s=>!skip.has(s.n)).sort((a,b)=>sc.get(b)-sc.get(a)).slice(0,n);
-  const used=new Set([A]),out=[];
+  const used=new Set([A]),out=[],ck=new Set(),cn=new Set();
   const add=(kind,score,cand)=>{
     const L=cand.filter(k=>!used.has(k)&&(k[0]=='r'||cnt[k]>=10)).map(k=>({k,br:bridge(k)})).filter((o,i,l)=>o.br.length>=(l.some(q=>q.br.length>=5)?5:2))
       .map(o=>({...o,s:score(o.k,o.br.length)+.6*best(o.br,6)})).sort((a,b)=>b.s-a.s);
     const o=L[kind=='home'?0:Math.min(roll%4,L.length-1)];if(!o)return;
     used.add(o.k);const sk=new Set(),take=(l,n)=>{const r=top(l,n,sk);r.forEach(s=>sk.add(s.n));return r};
     const mix=take(o.br,5),b=take(inC.filter(s=>has(s,o.k)),4),a=take(inC.filter(s=>has(s,A)),4);
-    out.push({kind,A,B:o.k,bridge:o.br.length,mix,a,b,nA:inC.filter(s=>has(s,A)).length,nB:inC.filter(s=>has(s,o.k)).length})};
+    const combo=comboFor(c,A,o.k,has,[...mix,...b,...a],ck,cn);out.push({kind,A,B:o.k,combo,bridge:o.br.length,mix,a,b,nA:inC.filter(s=>has(s,A)).length,nB:inC.filter(s=>has(s,o.k)).length})};
   const pmi=k=>Math.max(-1,Math.min(2,aff(k))),w=k=>m.w[k]||0;
   if(own.length>1)add('home',(k,n)=>w(k)*2+pmi(k)*.4+c.x[k]*2,mate.some(k=>k!=A)?mate:own);
   const off=all.filter(k=>!own.includes(k)&&!c.t.includes(+k.slice(1)));
@@ -187,5 +207,5 @@ function builds(m,c,roll=0){
 function taste(m){const e=Object.entries(m.w).filter(([k])=>k[0]=='t'||k[0]=='r').map(([k,w])=>({k,l:label(k),w,n:m.n[k]||0}));
   e.sort((a,b)=>b.w-a.w);return{up:e.filter(x=>x.w>.05).slice(0,8),down:e.filter(x=>x.w<-.05).slice(-5).reverse(),
     col:[...'wubrg'].map(c=>({c,l:colorName[c],w:m.w['c'+c]||0,n:m.likes.filter(l=>D.by.get(l.k).i.includes(c)).length}))}}
-return{load,setDecks,crowd,suits,rank,pair,partners,fresh,learn,replay,next,fit,raw,reasons,label,similar,builds,taste,allowed,rng,get data(){return D}}})();
+return{load,setDecks,setCombos,crowd,suits,rank,pair,partners,fresh,learn,replay,next,fit,raw,reasons,label,similar,builds,taste,allowed,rng,get data(){return D}}})();
 if(typeof module!='undefined')module.exports=Engine;

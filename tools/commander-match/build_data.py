@@ -277,20 +277,28 @@ for n,d in cards:
         ts=[1]*len(tg); tr=own[:1]
     if first>TODAY: continue
     out.append(dict(k=k,n=n,m=d.get('m',''),v=d.get('v',0),i=d['ci'],ty=' '.join(['Legendary']+d['t'])+(' — '+' '.join(d['tb']) if d.get('tb') else ''),
-      o=o,p=d.get('p'),h=d.get('to'),a=p.get('a',''),s=sid.get((p['_s'],p['n']),''),y=int(first[:4]),q=len(ps),d=pop[n],t=tg,ts=ts,r=tr,w=wants(n,d,o),**({'bg':1} if bg else {}),**({'L':d['ly']} if d.get('ly') is not None else {}),**({'f':side(n,d,p)} if side(n,d,p) else {})))
+      o=o,p=d.get('p'),h=d.get('to'),a=p.get('a',''),s=sid.get((p['_s'],p['n']),''),u=p['_s']+'/'+p['n'],y=int(first[:4]),q=len(ps),d=pop[n],t=tg,ts=ts,r=tr,w=wants(n,d,o),**({'bg':1} if bg else {}),**({'L':d['ly']} if d.get('ly') is not None else {}),**({'f':side(n,d,p)} if side(n,d,p) else {})))
 sup=[]; full={}
+# A land that only makes mana belongs in any deck of its colours: not an idea worth a slot
+MANA=re.compile(r"[^.\n]*enters? tapped[^.\n]*\.?|(as|when) ~ enters, (you may|if|you gain 1 life|scry 1|surveil 1|it deals 1 damage)[^.\n]*\.?|if you (do|don't)[^.\n]*\.?|~ deals 1 damage to you\.?|\{[^\n:]*\}[^\n:]*: add [^.\n]*\.?|(basic )?[a-z ]*cycling[^.\n]*|spend this mana only[^.\n]*\.?|if ~ has a [^.\n]*\.?|this land|you gain 1 life\.?|(\{t\}, )?(pay 1 life, )?sacrifice ~: search your library for an? (basic land|[a-z]+ or [a-z]+) card[^\n]*|\{t\}, pay 1 life, sacrifice ~: search[^\n]*|\{t\}, sacrifice ~: search[^\n]*",re.I)
+plainland=lambda n,o:not re.search(r'[a-z]{3}',MANA.sub('',clean(n,o).replace('this land','~')))
+# How many real player decks run each card (written by decks.mjs). Without it the pool is only what official decks play.
+_p=os.path.join(os.path.dirname(os.path.abspath(__file__)),os.environ.get('PLAYED','played.json'))
+PL=json.load(open(_p,encoding='utf-8')) if os.path.exists(_p) else {'decks':0,'cards':{}}
+played=lambda n:PL['cards'].get(n.split(' // ')[0],0)
 co=collections.Counter(); one=collections.Counter(); N=0
 CN={c['n'] for c in out}
 for n,d in cards:
     if d.get('fu') or d['t']==['Land'] and not d.get('o') or d['l']=='token' or d.get('s'): continue
     if not any(paper(p) for p in pr[n]) or ban.get(n,'legal') not in('legal',): continue
     o=text(n,d); tg=tags(n,d,o)
+    if d['t']==['Land'] and plainland(n,o): continue
     if d.get('v',0)>=8 and 'ramp' not in tg and 'Land' not in d['t']: tg.append('ramp')   # what all that mana is for
     N+=1; one.update(tg)
     for i,a in enumerate(tg):
         for b in tg[i+1:]: co[a,b]+=1
     tr=tribes(n,d,o)
-    if (tg or tr) and (pop[n]>=1 or re.search(r'\bpersist\b',clean(n,o))) and not set(d['t'])&{'Conspiracy','Plane','Scheme','Phenomenon'}:
+    if (tg or tr) and (pop[n]>=1 or played(n)>=3 or re.search(r'\bpersist\b',clean(n,o))) and not set(d['t'])&{'Conspiracy','Plane','Scheme','Phenomenon'}:
         t0=[x for x in ('Creature','Instant','Sorcery','Land','Artifact','Enchantment','Planeswalker','Battle') if x in d['t']]
         q=best([p for p in pr[n] if paper(p)]); f=side(n,d,q)
         e=dict(m=d.get('m',''),ty=typeline(d),o=d.get('o',''),i=d.get('c',''),a=q.get('a',''))
@@ -299,7 +307,7 @@ for n,d in cards:
         if f: e['f']={k:v for k,v in f.items() if k not in('w','ws')}
         full[n]=e
         gv=gives(n,d,o)
-        sup.append([n,d['ci'],(t0 or ['Other'])[0],d.get('v',0),pop[n],tg,tr+[t for t in d.get('tb',[]) if 'Creature' in d['t'] and t in TR and t not in tr],*(lambda p:[sid.get((p['_s'],p['n']),'')]+(lambda f:[f['k'],f['n']] if f and f['k'] else [0,0])(side(n,d,p)))(best([p for p in pr[n] if paper(p)])),gv])
+        sup.append([n,d['ci'],(t0 or ['Other'])[0],d.get('v',0),pop[n],tg,tr+[t for t in d.get('tb',[]) if 'Creature' in d['t'] and t in TR and t not in tr],*(lambda p:[sid.get((p['_s'],p['n']),'')]+(lambda f:[f['k'],f['n']] if f and f['k'] else [0,0])(side(n,d,p)))(best([p for p in pr[n] if paper(p)])),gv,q['_s']+'/'+q['n']])
 keys=[t[0] for t in T]; aff=[[0]*len(keys) for _ in keys]
 for i,a in enumerate(keys):
     for j,b in enumerate(keys):
@@ -321,7 +329,7 @@ def learn():
     for n,l in decks.items():
         c=C[n]; ask={'w%d'%i for i,_ in c['w']}|{'t%d'%t for t in c['t']}|({'r'} if c['r'] else set()); got=[collections.Counter(),collections.Counter()]; N=[0,0]
         for x in sup:
-            if x[2]=='Land' or not set(x[1])<=set(c['i']) or x[4]-(x[0] in l)<=0: continue
+            if not pop[x[0]] or x[2]=='Land' or not set(x[1])<=set(c['i']) or x[4]-(x[0] in l)<=0: continue
             q=0 if x[0] in l else 1; N[q]+=1
             got[q].update(ask&({'w%d'%i for i in x[10]}|{'t%d'%t for t in x[5]}|({'r'} if set(x[6])&set(c['r']) else set())))
         for f in ask:
@@ -332,7 +340,15 @@ def learn():
     return {**rare,**{f:round(math.log((a+4)/((b+1)/(m+1)*y+2.5)),2) for f,(a,y,b,m) in sorted(hit.items())}}
 J=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
 # one array, one record per line; first record is the header
-lines=[J(dict(themes=[[t[0],t[1]] for t in T],aff=aff,wants=[w[0] for w in W],lift=learn()))]+[J(c) for c in out]+[J(s) for s in sup]
+lift=learn()
+# popularity from here on: official decks and player decks on one scale
+MIX=float(os.environ.get('MIX','.7')); OFF=max(pop.values())
+can=lambda ci:sum(v for k,v in PL.get('ci',{}).items() if set(ci)<=set(k))   # decks that could run it
+if PL['decks']:
+    rate={s[0]:played(s[0])/(can(s[1])+40) for s in sup}; BIG=max(rate.values())
+    for s in sup: s[4]=round((1-MIX)*s[4]+MIX*OFF*rate[s[0]]/BIG,1)
+    sup.sort(key=lambda s:-s[4])
+lines=[J(dict(themes=[[t[0],t[1]] for t in T],aff=aff,wants=[w[0] for w in W],lift=lift))]+[J(c) for c in out]+[J(s) for s in sup]
 open('cards.json','w',encoding='utf-8').write('[\n'+',\n'.join(lines)+'\n]\n')
 print(len(out),'commanders',len(sup),'support',len(open('cards.json',encoding='utf-8').read())/1e6,'MB')
 cnt=collections.Counter(t for c in out for t in c['t']); print([(keys[t],n) for t,n in cnt.most_common()])

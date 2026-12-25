@@ -17,7 +17,7 @@ const gauss=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());
 function load(rows){
   const fid={};F=0;
   const h=rows[0],cmd=[],sup=[],extra=[];
-  for(const x of rows.slice(1))Array.isArray(x)?sup.push({n:x[0],i:x[1],ty:x[2],v:x[3],d:x[4],t:x[5],r:x[6],s:x[7],sd:x[8]||'',bn:x[9]||'',g:x[10]||[]}):(x.bg?extra:cmd).push(x);
+  for(const x of rows.slice(1))Array.isArray(x)?sup.push({n:x[0],i:x[1],ty:x[2],v:x[3],d:x[4],t:x[5],r:x[6],s:x[7],sd:x[8]||'',bn:x[9]||'',g:x[10]||[],u:x[11]||''}):(x.bg?extra:cmd).push(x);
   D={themes:h.themes.map(t=>({k:t[0],l:t[1]})),aff:h.aff,cmd,sup,by:new Map(cmd.map(c=>[c.k,c])),any:new Map([...cmd,...extra].map(c=>[c.k,c])),name:new Map([...cmd,...extra].map(c=>[c.n,c]))};
   N=cmd.length;df={};
   const raw=c=>{const o={};c.t.forEach((t,i)=>o['t'+t]=Math.min(1.1,.6+.14*(c.ts?.[i]??2)));for(const[i,k]of c.w||[])o['w'+i]=.22*k;for(const t of c.r)o['r'+t]=.9;
@@ -34,7 +34,7 @@ function load(rows){
   D.lift=h.lift||{};D.wn=(h.wants||[]).length;
   const gd=[];sup.forEach(s=>s.g.forEach(i=>gd[i]=(gd[i]||0)+1));      // wants no official deck has tested: the rarer the answer, the more it counts
   for(let i=0;i<D.wn;i++)D.lift['w'+i]??=.3+.25*Math.log(sup.length/(20+(gd[i]||0)));
-  D.auto=sup.map(s=>s.d).sort((a,b)=>b-a)[12];      // Sol Ring, Command Tower and co: not worth suggesting
+  D.auto=sup.map(s=>s.d).sort((a,b)=>b-a)[16];      // Sol Ring, Command Tower and co: not worth suggesting
   return D}
 
 /* Every way to run two commanders. g = what a card offers, want = what it may be paired with.
@@ -148,15 +148,15 @@ function crowd(c){
   all.sort((a,b)=>b.v-a.v);const run=all.filter(q=>q.k/q.of>=.2).slice(0,30),top=new Set(run.slice(0,24)),
     gems=all.filter(q=>!top.has(q)&&q.k/q.of<=.4&&q.base<=30).map(q=>[(q.k-.5)/q.of/(q.base/1000+.012),q]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]);
   const r={own:!!own.length,from:from.map(([,o])=>({c:o,n:CR.c[o.n].n,by:CR.c[o.n].by||[]})),run:run.slice(0,24),gems,syn:new Map(all.map(q=>[q.n,Math.max(0,q.v)]))};crowds.set(key,r);return r}
-const rank=(c,s)=>{const v=suits(c,s)+4*(crowd(c)?.syn.get(s.n)||0);return v+3.5*s.pp-(s.i||v>.5?0:.8)-(s.t.length>5?.3:0)};   // colourless with no link to the plan goes in every deck: a weak idea
+const rank=(c,s,q)=>{const v=(q??suits(c,s))+4*(crowd(c)?.syn.get(s.n)||0);return v+3.5*s.pp-(s.i||v>.5?0:.8)-(s.t.length>5?.3:0)};   // colourless with no link to the plan goes in every deck: a weak idea
 /* Builds: cross the commander's own plan (A) with a second theme (B).
    "Bridge" cards carry both tags, so they say how much two plans really overlap. */
 function builds(m,c,roll=0){
   const inC=D.sup.filter(s=>s.n!==c.n&&s.n!==c.two?.[1].n&&s.d<=D.auto&&[...s.i].every(x=>c.i.includes(x)));
   const has=(s,k)=>k[0]=='t'?s.t.includes(+k.slice(1)):s.r.includes(k.slice(1));
-  const sc=new Map(inC.map(s=>[s,rank(c,s)])),mean=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:0;
+  const sm=new Map(inC.map(s=>[s,suits(c,s)])),sc=new Map(inC.map(s=>[s,rank(c,s,sm.get(s))])),mean=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:0;
   // a theme leads when the text leans on it, official decks bear it out, and its cards answer this very commander
-  const best=(l,n)=>mean(l.map(s=>suits(c,s)).sort((a,b)=>b-a).slice(0,n||Math.max(8,l.length*.2))),
+  const best=(l,n)=>mean(l.map(s=>sm.get(s)).sort((a,b)=>b-a).slice(0,n||Math.max(8,l.length*.2))),
     lead1=k=>{const q=k[0]=='t'?(c.ts?.[c.t.indexOf(+k.slice(1))]??1)**.8*Math.max(.2,.4+(D.lift[k]??.4)):1.6+(D.lift.r||0)*.5;return(q+1.3*best(inC.filter(s=>has(s,k))))*(k=='t'+c.t[0]&&!c.r.length?1.7:1)*(1+(m.w[k]||0))};   // the card's main theme goes first unless another is clearly stronger
   const own=[...c.t.map(t=>'t'+t),...c.r.map(r=>'r'+r)].filter(k=>inC.filter(s=>has(s,k)).length>=10)
     .map(k=>[k,lead1(k)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);

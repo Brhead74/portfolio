@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync, ren
 import { fileURLToPath } from 'node:url';
 
 const here = p => fileURLToPath(new URL(p, import.meta.url)), env = process.env;
-const API = env.DECKS_API || 'https://archidekt.com/api/decks/', APP = env.DECKS_APP || here('../../public/commander-match/'), KEEP = env.DECKS_DIR || here('./.decks/');
+const API = env.DECKS_API || 'https://archidekt.com/api/decks/', APP = env.DECKS_APP || here('../../public/commander-match/'), KEEP = env.DECKS_DIR || here('./.decks/'), PLAYED = env.DECKS_PLAYED || here('./played.json');
 const GAP = +(env.DECKS_GAP || 2500), JITTER = GAP / 5, LONG = GAP * 72;         // 2.5 to 3 seconds between requests, 3 minutes off when asked to slow down
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : +args.splice(i, 2)[1] || d; };
 const MAX_C = opt('commanders', 300), MAX_D = opt('decks', 24), only = args.includes('--build'), asked = args.filter(a => !a.startsWith('--'));
@@ -106,6 +106,10 @@ function build() {
     l.sort((a, b) => b[2] - a[2]); const top = l.slice(0, 50), gems = l.slice(50).sort((a, b) => a[3] - b[3] || b[1] - a[1]).slice(0, 20);
     out[c.n] = { n, by: d.map(y => [y.id, y.u]), l: [...top, ...gems].map(([name, ...r]) => { if (!id.has(name)) { const f = facts.get(name); id.set(name, cards.length); cards.push([name, f.s, f.f?.k || '', f.i]); if (!known.has(name)) { const { n, q, s, L, ...t } = f; x[name] = t; } } return [id.get(name), ...r]; }) };
   }
+  // how many decks run each card, for build_data.py: it decides which cards the builds may suggest and how popular they are
+  const run = {}, cis = {}; for (const [n, v] of [...seen].sort((a, b) => b[1].length - a[1].length)) if (v.length >= 3) run[n] = v.length;
+  for (const d of info) { const k = [...d.i].sort().join(''); cis[k] = (cis[k] || 0) + 1; }
+  put(PLAYED, { decks: all.length, ci: cis, cards: run });
   if (!sets.length) { console.log('Not enough decks yet for the app: it needs at least 5 for a commander.'); return; }
   put(APP + 'decks.json', { date: new Date().toISOString().slice(0, 10), decks: all.length, cards, x, c: out });
   console.log(`decks.json: ${sets.length} commanders, ${all.length} decks, ${Object.keys(x).length} cards the app did not know`);

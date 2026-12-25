@@ -19,11 +19,11 @@ T=[ # key,label,regex on lower-case oracle text (reminder text removed, own name
 ('artifacts','Artifacts',r'artifact(s)? (you control|spell|card|enters|creature)|(another|an|for each|nontoken) artifact|affinity for artifacts|metalcraft|improvise'),
 ('equip','Equipment',r'\bequip|equipped'),
 ('ench','Enchantress',r'enchantment (spell|card|you control|enters)|enchantments you control|(an|another|each) enchantment|\baura(s)?\b|constellation|\bshrine|\bsagas?\b'),
-('voltron','Voltron',r'double strike|~ gets \+|modified|commander damage|enchanted or equipped|~ (has|gains) (hexproof|indestructible|trample)'),
+('voltron','Voltron',r'double strike|~ gets \+|modified|commander damage|enchanted or equipped|~ (has|gains) (hexproof|indestructible|trample)(?! as long as it\'s untapped)'),
 ('lifegain','Lifegain',r'you gain [^.]*life|gained life|you gain life|would gain life|gained \d+ or more life|your life total'),
 ('drain','Group slug',r'(each opponent|each player|opponents) loses? [^.]*life|damage to each opponent|damage to each player|whenever an opponent (casts|draws|loses|taps|sacrifices)|deals \d+ damage to (that player|any target)|that player loses|end step[^\n]*loses'),
 ('discard','Discard',r'(opponent|player)s? discards?|whenever (you|a player|an opponent) discards?|discard (a|your) (card|hand)|madness|hellbent|cards in hand|\bconnives?\b|when you cycle|\bcycling \{|discarded a card'),
-('draw','Card draw engines',r'whenever you draw|draw (two|three|four|x|that many|cards equal)|second card|each player draws|draws? an additional|whenever [^.]*draw a card|draw (seven|a card for each)|(at the beginning|whenever|: )[^.\n]*draws? a card|(end step|this turn|life)[^\n]*draw a card|draw a card for each|maximum hand size|number of cards in your hand|draws? two cards|whenever [^\n]*draw a card|\{t\}: [^\n]*draws? a card'),
+('draw','Card draw engines',r'each draw |whenever you draw|draw (two|three|four|x|that many|cards equal)|second card|each player draws|draws? an additional|whenever [^.]*draw a card|draw (seven|a card for each)|(at the beginning|whenever|: )[^.\n]*draws? a card|(end step|this turn|life)[^\n]*draw a card|draw a card for each|maximum hand size|number of cards in your hand|draws? two cards|whenever [^\n]*draw a card|\{t\}: [^\n]*draws? a card'),
 ('blink','Blink & ETB',r'exile [^.]*(then )?return (it|that card|them|those cards|~)[^.]*battlefield|enters(-the-battlefield| the battlefield)? [^.]*trigger[^.]* additional|whenever (another|a|one or more)( nontoken| other)? creatures? (you control )?enters?|return (?!a land)[^.]*you control to (its|their) owner|entering causes|exile (?!~:)[^\n]*\. (you may )?return (it|that card|them|those cards|~)[^.]*battlefield|exile (~|any number of)[^\n]*return (it|those|that|them)|\bairbend'),
 ('attack','Attack triggers',r'attacking causes|whenever (~|you|a creature you control|one or more creatures( you control)?|another creature)[^.]* attacks?|attacking creatures|combat damage to (a|one or more) (player|opponent)|raid|myriad|melee'),
 ('xcombat','Extra combats',r'additional combat|additional (upkeep|beginning|turn|end step)|extra turn'),
@@ -39,7 +39,7 @@ T=[ # key,label,regex on lower-case oracle text (reminder text removed, own name
 ('poison','Poison & proliferate',r'poison|infect|toxic|proliferate|corrupted|-1/-1 counter'),
 ('stax','Stax & taxes',r"(can't|cannot) (cast|attack|untap|search|play|activate)|cost(s)? \{\d\} more|don't untap|skip (their|your)|unless (they|that player) pay|players can't|cast spells only|enters? tapped(?! and)|cause abilities to trigger|unless you pay \{1\}|end the turn"),
 ('politics','Goad & politics',r'\bgoad|monarch|\bvote|initiative|tempting offer|attacks? (one of )?your opponents|target opponent may|council|must be blocked|blocks this turn|attacks that player|becomes blocked|player attacks'),
-('hug','Group hug',r'each player (may )?(draw|put|search|create|gain|add)|each opponent (may )?(draws?|creates?|gains?)|target opponent (draws?|gains?|creates?)|any player may'),
+('hug','Group hug',r'and that player each|you and target (player|opponent) each|each player (may )?(draw|put|search|create|gain|add)|each opponent (may )?(draws?|creates?|gains?)|target opponent (draws?|gains?|creates?)|any player may'),
 ('vehicles','Vehicles',r'vehicle|\bcrew|\bpilot|\bstation\b'),
 ('facedown','Face-down',r'face[- ]down|face up|morph|manifest|disguise|cloak'),
 ('abilities','Activated abilities',r'activated abilit|untap (target|another|all|each|up to)|abilities (you activate|cost)|becomes? (un)?tapped|\b(is|are) tapped, |untap two'),
@@ -67,15 +67,21 @@ RX=[(k,re.compile(r)) for k,_,r in T]
 types=collections.Counter(s for c in cards if 'Creature' in c[1]['t'] and not c[1].get('fu') for s in c[1].get('tb',[]))
 IRR={'Elf':'elves','Dwarf':'dwarves','Wolf':'wolves','Werewolf':'werewolves','Ally':'allies','Harpy':'harpies','Mercenary':'mercenaries','Fungus':'fungi|funguses','Mouse':'mice','Pegasus':'pegasi','Cyclops':'cyclopes','Octopus':'octopuses','Sphinx':'sphinxes','Phoenix':'phoenixes','Fox':'foxes','Ox':'oxen','Fish':'fish','Merfolk':'merfolk','Faerie':'faeries','Zombie':'zombies'}
 TR={t:re.compile(r'(?<!non-)\b(%s|%s)\b'%(t.lower(),IRR.get(t,t.lower()+'s'))) for t,n in types.items() if n>=12 and t not in('Time','Lord','The','Doctor','Equipment','Saga','Aura','Vehicle','Treasure','Shrine','Clue','Food','Construct','Officer')}
+SUBT={s for c in cards for s in c[1].get('tb',[])}|{s+'s' for c in cards for s in c[1].get('tb',[])}
+KW={'The','Whenever','When','Each','Creature','Creatures','Other','Partner','Commander','Legendary','Artifact','Enchantment','Land','Storm','Rebel','Shadow','Flash','Fear','Exile','Return','Draw','Double','Target','First','Choose'}
 def clean(n,o):
     o=re.sub(r'\([^)]*\)','',o).replace('−','-')
     names={n,n.split(',')[0],n.split(' // ')[0]}|({n.split(' ')[0]} if ',' not in n and ' the ' in n else set())
     for x in sorted(names,key=lambda x:(-len(x),x)): o=o.replace(x,'~')
+    # "Captain Archer" is Captain Jonathan Archer, not an Archer: runs of words from the name are the name, unless all of them are plain types
+    w=[x for x in re.split(r'[^\w’\'-]+',n.split(' // ')[0].split(',')[0]) if x[:1].isupper() and len(x)>2]
+    if len(w)>1: o=re.sub(r'\b(?:%s)(?: (?:%s))*\b'%('|'.join(map(re.escape,w)),'|'.join(map(re.escape,w))),lambda h:h[0] if all(x in SUBT or x in KW for x in h[0].split()) else '~',o)
     o=re.sub(r'this creature|this vehicle','~',o.lower())
     # a card that forbids or removes a thing is not about that thing
     o=re.sub(r"creatures you control can't have -1/-1 counters[^.\n]*",'persistplan',o)
     return NEG.sub('',o)
 NEG=re.compile(r"(you|players?|creatures?|permanents?)[^.\n]* can't (get|have) [^.\n]*counters?[^.\n]*|if you would get [^.\n]*poison[^.\n]*"
+  r"|would deal combat damage to a player, prevent that damage"
   r"|\bloses? (infect|toxic|wither|flying|hexproof|indestructible|shroud|ward|protection|menace|all [^.\n]*types)[^.\n]*"
   r"|(~|\bit|\bhe|\bshe|this token|this permanent|\byou) can't (attack|block|cast (this spell|~)|be sacrificed)( or block| alone)*"
   r"|(that )?(aren't|isn't|isn’t|aren’t) (a )?mana abilit(y|ies)|unless (it's|they're) (a )?mana abilit(y|ies)")
@@ -84,7 +90,8 @@ def tags(n,d,o):
 def tribes(n,d,o):
     x=clean(n,o)
     # "2/2 black Zombie creature token" counts; so does "other Elves"
-    return [t for t,r in TR.items() if r.search(x)]
+    one=re.sub(r"(when ~ enters|^)[^.\n]*creates? (a|an|~|one)[^.\n]*tokens?( named [^.\n]*)?|when ~ enters, create [^.\n]*",'',x,flags=re.M)
+    return [t for t,r in TR.items() if r.search(one)]
 # What a commander asks for, and which cards answer it: key, words on the commander, words on the card, facts about the card.
 # This is finer than a theme: "power 4 or greater" wants big bodies, not every card that says "power".
 def num(x):
@@ -225,7 +232,11 @@ for n,d in cards:
     if d['t']==['Universewalker']: continue
     p=best(ps); o=text(n,d); k=hashlib.md5(n.encode()).hexdigest()[:6]
     assert k not in seen,n; seen.add(k)
-    first=min(map(date,ps)); tg,ts=order(n,d,o,tags(n,d,o)); tr=[t for t in tribes(n,d,o)]
+    first=min(map(date,ps)); tg,ts=order(n,d,o,tags(n,d,o))
+    # a keyword in passing, or protecting only itself, is no theme once the card has a real one
+    x=clean(n,o); weak=lambda t,v:v<.5 and t not in('poison','spells','energy') or t=='protect' and not re.search(r'(target|other|creatures?|permanents?|artifacts?|you|spells?|planeswalkers?|equipped|enchanted)[^.\n]*(hexproof|indestructible|ward|protection|shroud|phase|prevent)|(phase|prevent)[^.\n]*(target|creature|you|permanent)',x)
+    kp=[(t,v) for t,v in zip(tg,ts) if not weak(t,v)] or list(zip(tg,ts)); tg,ts=[t for t,_ in kp],[v for _,v in kp]
+    tr=[t for t in tribes(n,d,o)]
     if not tg and not tr:   # next to no text: go by the body, its keywords and what it is
         own=sorted((t for t in d.get('tb',[]) if t in TR),key=lambda t:types[t])
         if num(d.get('p'))>=5: tg.append('big')
@@ -297,4 +308,14 @@ for q in ['Krenko, Mob Boss','Atraxa, Praetors\' Voice','Meren of Clan Nel Toth'
 top=sorted(((aff[i][j],keys[i],keys[j]) for i in range(len(keys)) for j in range(i)),reverse=True); print(top[:25])
 print(max(c['y'] for c in out),[c['n'] for c in out if c['y']==2026][:10],[c['n'] for c in out if ',' not in c['n']][:15])
 
+try:   # cards named in the known combos (tools/combos.mjs) need their text too
+    want={x[0].split(' // ')[0] for x in json.load(open('combos.json',encoding='utf-8'))['cards']}-{n.split(' // ')[0] for n in full}-{n.split(' // ')[0] for n in CN}
+    for n,d in cards:
+        if n.split(' // ')[0] in want and d['l']!='token' and not d.get('s'):
+            q=best(pr[n]); f=side(n,d,q); e=dict(m=d.get('m',''),ty=typeline(d),o=d.get('o',''),i=d.get('c',''),a=q.get('a',''))
+            if d.get('p') is not None: e['p']=d['p']; e['h']=d.get('to')
+            if d.get('ly') is not None: e['L']=d['ly']
+            if f: e['f']={k:v for k,v in f.items() if k not in('w','ws')}
+            full[n]=e
+except FileNotFoundError: pass
 open('text.json','w',encoding='utf-8').write('{\n'+',\n'.join(J(k)+':'+J(v) for k,v in full.items())+'\n}\n')   # rules text of the suggested cards, loaded after the first swipe card

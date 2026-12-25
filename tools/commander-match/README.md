@@ -29,6 +29,14 @@ Download `cards.jsonl`, `sets.json`, `scryfall_ids.txt`, `banlist_history.json` 
 
 Cards first printed after that date are left out.
 
+## Refresh the combos
+
+From the portfolio folder (Node 20 or newer):
+
+    node tools/commander-match/combos.mjs
+
+It downloads the official combo file from Commander Spellbook once and writes `public/commander-match/combos.json`. Commit that file. Without it the app works the same, with no combo tags.
+
 ## Credits
 
-Card images load from Scryfall. Card data comes from magic-search-engine. Unofficial fan content, not approved or endorsed by Wizards of the Coast.
+Card images load from Scryfall. Card data comes from magic-search-engine. Combos come from [Commander Spellbook](https://commanderspellbook.com). Unofficial fan content, not approved or endorsed by Wizards of the Coast.

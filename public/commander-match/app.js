@@ -47,6 +47,21 @@ const art=c=>pics&&c.s?`<img alt="" loading="lazy" src="${url(c.s,'art_crop')}">
 const paper=(f,by)=>`<div class="paper"><div class="pn"><b>${esc(f.n)}</b><span class="cost">${mana(f.m||'')}</span></div><div class="pa" style="background:${stripes(f,'112deg')}"><span>${esc(f.n[0])}</span></div><div class="pt"><b>${esc(f.ty)}</b>${f.p!=null?`<span>${esc(f.p)}/${esc(f.h)}</span>`:f.L!=null?`<span>Loyalty ${esc(f.L)}</span>`:''}</div><div class="px" tabindex="0">${lines(f.o)}${by?`<p class="by">Art by ${esc(by)}</p>`:''}</div></div>`;
 /* Rules text of suggested cards: fetched once, right after the first card is on screen */
 let TX=null;
+/* Known combos, from Commander Spellbook. Without combos.json the app simply shows no combo tags. */
+let CB=null;const front=n=>n.split(' // ')[0];
+async function loadCombos(){try{const i=$('combos');let d;if(i)d=JSON.parse(i.textContent);else{const r=await fetch('combos.json');if(!r.ok)return;d=await r.json()}
+  const by=new Map(),pos=new Map(D.sup.map(s=>[front(s.n),s]));D.any.forEach(c=>pos.set(front(c.n),c));
+  d.combos.forEach((x,k)=>x[2].forEach(i=>{const n=front(d.cards[i][0]);by.has(n)?by.get(n).push(k):by.set(n,[k])}));CB={...d,by,pos};
+  if(cur&&!busy)$('info').innerHTML=info(cur);if($('dlg').open&&shown){const y=$('dlg').scrollTop;draw();$('dlg').scrollTop=y}}catch{}}
+/* Combos with this card that fit the colours. With "mates", only those whose other cards are all among them. */
+const combos=(n,i,mates)=>CB?(CB.by.get(front(n))||[]).map(k=>CB.combos[k]).filter(x=>[...x[1]].every(c=>i.includes(c))&&(!mates||x[2].every(j=>{const o=front(CB.cards[j][0]);return o==front(n)||mates.has(o)}))):[];
+const uses=(x,n)=>x[2].some(j=>front(CB.cards[j][0])==front(n));
+/* The tag: with your commander first, then with the rest of this build, then a known piece in these colours */
+function comboTag(n,c,mates){if(!CB)return'';const all=combos(n,c.i),cm=c.two||[c],w=all.filter(x=>cm.some(o=>uses(x,o.n))),b=w.length?w:mates?combos(n,c.i,mates):[];
+  if(!all.length)return'';const l=cm.some(o=>o.n==n)?`${all.length} known combo${all.length>1?'s':''}`:w.length?'Combo with '+esc(short(cm.find(o=>uses(w[0],o.n)).n)):b.length?'Combo in this build':'Combo piece';
+  return`<button class="ctag${b.length?' hot':''}" data-combo="${esc(n)}">${l}</button>`}
+function comboList(n,c,only){const cm=c.two||[c],s=combos(n,c.i),h=x=>only&&cm.some(o=>uses(x,o.n)&&front(o.n)!=front(n))?0:1,l=s.map((x,i)=>[h(x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,6).map(x=>x[2]);
+  return`<div class="cbs"><h3 tabindex="-1">Combos with ${esc(short(front(n)))}</h3><p>${s.length} known in these colours${s.length>6?', most played first':''}.</p>${l.map(x=>`<section><h4>${esc(x[3].map(i=>CB.res[i]).join(' and ').replace(/ and Infinite/,' and infinite'))}</h4><div class="g">${x[2].map(j=>{const[a,,s]=CB.cards[j],q=CB.pos.get(front(a)),t=full(q?.n||a);return`<article class="cx">${pics||t?real({o:'',ty:'',m:'',...t,n:q?.n||a,s:q?.s||s,sd:q?.sd,bn:q?.bn}):`<div class="paper"><div class="pn"><b>${esc(a)}</b></div></div>`}${pics?'':`<a href="${sf(a)}" target="_blank" rel="noopener">See the printed card</a>`}</article>`}).join('')}</div><a class="btn btn-soft" href="https://commanderspellbook.com/combo/${esc(x[0])}/" target="_blank" rel="noopener">How it works</a></section>`).join('')}<p class="by">Combos from <a href="https://commanderspellbook.com" target="_blank" rel="noopener">Commander Spellbook</a></p><button class="btn btn-light" data-shut>Back to the build</button></div>`}
 async function loadText(){try{const i=$('texts');TX=i?JSON.parse(i.textContent):await(await fetch('text.json')).json();if($('dlg').open){const y=$('dlg').scrollTop;draw();$('dlg').scrollTop=y}}catch{}}
 const full=n=>{const c=D.name.get(n);return c||(TX?.[n]?{n,...TX[n]}:null)};
 const probe=()=>new Promise(r=>{const i=new Image(),d=v=>r(v);i.onload=()=>d(true);i.onerror=()=>d(false);setTimeout(d,4000,false);i.src=url(D.cmd[0].s,'small')});
@@ -78,7 +93,7 @@ function why(o){
   if(o.why=='warm')return`Learning your taste, ${Math.min(10,m.count+1)} of 10`;
   const r=E.reasons(m,o.c);return r.length?'Because you like '+esc(r.join(' and ')):'A change of pace'}
 /* Under the card: colours and pairing, what it does, why it's here */
-const info=o=>{const c=o.c;return`${idRow(c,true)}<p class="sum"><span>${esc(themes(c).slice(0,3).map(E.label).join(', ')||'No clear theme')}</span>${m.count>=10?`<b>${E.fit(m,c)}% fit</b>`:''}</p><p class="sum"><span>${why(o)}</span></p>`};
+const info=o=>{const c=o.c;return`${idRow(c,true)}<p class="sum"><span>${esc([...themes(c).slice(0,combos(c.n,c.i).length?2:3).map(E.label),...(combos(c.n,c.i).length?['Combo piece']:[])].join(', ')||'No clear theme')}</span>${m.count>=10?`<b>${E.fit(m,c)}% fit</b>`:''}</p><p class="sum"><span>${why(o)}</span></p>`};
 /* The part of a card that turns over: the scan, or the drawn version where images can't load */
 function turn(o,on){const c=o.c,f=face(c,on);
   const in1=pics&&c.s?`<img class="scan${on&&c.f.k=='f'?' r180':''}" draggable="false" ${zc(c)} alt="${esc(f.n+'. '+f.ty+'. '+f.o)}" src="${scan(c.s,c.f?.k,on)}">`:paper(on||canFlip(c)?f:{...f,o:f.o+(c.f?`\n${c.f.n} ${c.f.m} ${c.f.ty}\n${c.f.o}`:'')},c.a);
@@ -179,20 +194,22 @@ const two2=c=>P[shown.k]?`${esc(short(c.n))}: `:'';
 function real(c,on){const f=face(c,on),x=c.f?.k||c.sd;
   if(pics&&c.s)return`<button class="shot" ${zd(c.s,c.n,x,c.f?.n||c.bn)}><img alt="${esc(c.n+(c.o?'. '+c.ty+'. '+c.o:''))}" loading="lazy" src="${url(c.s,'normal')}">${dfc(x)}</button>`;
   return`<div class="turnable" data-face="${on?1:0}" data-nm="${esc(c.n)}">${paper(!c.f||canFlip(c)?f:{...f,o:f.o+`\n${c.f.n} ${c.f.m} ${c.f.ty}\n${c.f.o}`},c.a)}</div>${c.f&&canFlip(c)?`<button class="btn btn-soft w-100" data-side>${c.f.l=='meld'?'Melds into ':'Other side: '}${esc(c.f.n)}</button>`:''}`}
-const li=l=>`<div class="g">${l.map(s=>{const t=full(s.n);return`<article class="cx">${t||pics?real({...t,...(t?{}:{o:'',ty:'',m:''}),n:s.n,s:s.s,sd:s.sd,bn:s.bn}):`<div class="paper"><div class="pn"><b>${esc(s.n)}</b></div><div class="px"><p>Loading its text</p></div></div>`}${pics?'':`<a href="${sf(s.n)}" target="_blank" rel="noopener">See the printed card</a>`}</article>`}).join('')}</div>`;
+const li=(l,c,mates)=>`<div class="g">${l.map(s=>{const t=full(s.n);return`<article class="cx">${t||pics?real({...t,...(t?{}:{o:'',ty:'',m:''}),n:s.n,s:s.s,sd:s.sd,bn:s.bn}):`<div class="paper"><div class="pn"><b>${esc(s.n)}</b></div><div class="px"><p>Loading its text</p></div></div>`}${pics?'':`<a href="${sf(s.n)}" target="_blank" rel="noopener">See the printed card</a>`}${comboTag(s.n,c,mates)}</article>`}).join('')}</div>`;
 function draw(){
   const c=duo(shown),two=c.two,all=two||[c],nm=two?short(two[0].n)+' + '+short(two[1].n):short(c.n),bs=last=E.builds(m,c,roll),liked=hist.find(x=>x[0]==c.k&&x[1]),q=cols(c);if(tab>=bs.length)tab=0;
   const W=Math.min(innerWidth,innerWidth<700?innerWidth:880)-100,b=fit2(nm.toUpperCase(),W,innerWidth<700?96:128);
   $('dlg').innerHTML=`<div class="xw"><button class="x" data-x aria-label="Close">×</button></div><div class="hero" style="background:${COL[q[0]][0]};color:${COL[q[0]][1]}"><p class="hit">${isM?"It's a match":'Build'}</p><h2 id="dn" style="font-size:${b.s.toFixed(1)}px" aria-label="${esc(nm)}">${b.l.map(x=>`<span>${esc(x)}</span>`).join('')}</h2></div><div class="under" style="background:${stripes(c)}"></div>
-<div class="in"><div class="g mine">${all.map(o=>`<article class="cx">${real(o)}</article>`).join('')}</div>${idRow(c)}${all.map(other).join('')}${picker()}
-${bs.length?`<h3 id="ways">Ways to build it</h3><div class="accordion" id="acc">${bs.map((b,i)=>{const k=block(c,i);return`<section class="bld accordion-item"><h4 class="accordion-header"><button class="accordion-button ${i==tab?'':'collapsed'}" style="background:${k[0]};color:${k[1]}" data-tab="${i}" data-bs-toggle="collapse" data-bs-target="#kp${i}" aria-expanded="${i==tab}" aria-controls="kp${i}"><span>${esc(E.label(b.A))} + ${esc(E.label(b.B))}</span><em>${b.bridge}</em></button></h4><div id="kp${i}" class="accordion-collapse collapse ${i==tab?'show':''}" data-bs-parent="#acc"><div class="accordion-body"><p>${pitch(b,c)}</p>
-<h5>Do both</h5>${li(b.mix)}${b.b.length?`<h5>For ${esc(E.label(b.B))}</h5>${li(b.b)}`:''}${b.a.length?`<h5>For ${esc(E.label(b.A))}</h5>${li(b.a)}`:''}
+<div class="in"><div class="g mine">${all.map(o=>`<article class="cx">${real(o)}${comboTag(o.n,c)}</article>`).join('')}</div>${idRow(c)}${all.map(other).join('')}${picker()}
+${bs.length?`<h3 id="ways">Ways to build it</h3><div class="accordion" id="acc">${bs.map((b,i)=>{const k=block(c,i),mt=new Set([...b.mix,...b.b,...b.a,...all].map(s=>front(s.n)));return`<section class="bld accordion-item"><h4 class="accordion-header"><button class="accordion-button ${i==tab?'':'collapsed'}" style="background:${k[0]};color:${k[1]}" data-tab="${i}" data-bs-toggle="collapse" data-bs-target="#kp${i}" aria-expanded="${i==tab}" aria-controls="kp${i}"><span>${esc(E.label(b.A))} + ${esc(E.label(b.B))}</span><em>${b.bridge}</em></button></h4><div id="kp${i}" class="accordion-collapse collapse ${i==tab?'show':''}" data-bs-parent="#acc"><div class="accordion-body"><p>${pitch(b,c)}</p>
+<h5>Do both</h5>${li(b.mix,c,mt)}${b.b.length?`<h5>For ${esc(E.label(b.B))}</h5>${li(b.b,c,mt)}`:''}${b.a.length?`<h5>For ${esc(E.label(b.A))}</h5>${li(b.a,c,mt)}`:''}
 <div class="acts2"><button class="btn btn-light" data-copy="${i}">Copy starter list</button><button class="btn btn-soft" data-roll>Deal new angles</button></div></div></div></section>`}).join('')}</div>`:'<p>Too few on-theme cards in these colours to suggest a build.</p>'}
 <h3 class="sub">Similar commanders</h3><div class="g">${E.similar(m,shown).map(x=>`<article class="cx">${real(x)}<button class="btn btn-soft w-100" data-k="${x.k}">Build ${esc(short(x.n))}</button></article>`).join('')}</div>
 <h3 class="sub">Look it up</h3><div class="acts2">${all.map(o=>`<a href="${sf(o.n)}" target="_blank" rel="noopener">${two?esc(short(o.n))+' on ':''}Scryfall</a>${o.bg?'':`<a href="https://edhrec.com/commanders/${slug(o.n)}" target="_blank" rel="noopener">${two?esc(short(o.n))+' on ':''}EDHREC</a>`}`).join('')}${liked?'<button class="btn btn-soft" data-un>Unmatch</button>':''}</div></div>`}
+function turnSide(sd){const a=sd.closest('.cx'),v=a.querySelector('.turnable'),on=v.dataset.face!='1',c=full(v.dataset.nm);spin(v,()=>{v.innerHTML=paper(face(c,on),c.a);v.dataset.face=on?1:0;sd.textContent=on?'Back to '+c.n:(c.f.l=='meld'?'Melds into ':'Other side: ')+c.f.n})}
 $('dlg').onclick=async e=>{const t=e.target,b=t.closest('button'),z=t.closest('[data-z]');
   if(z){zoom(z.dataset);return}
-  const sd=t.closest('[data-side]');if(sd){const a=sd.closest('.cx'),v=a.querySelector('.turnable'),on=v.dataset.face!='1',c=full(v.dataset.nm);spin(v,()=>{v.innerHTML=paper(face(c,on),c.a);v.dataset.face=on?1:0;sd.textContent=on?'Back to '+c.n:(c.f.l=='meld'?'Melds into ':'Other side: ')+c.f.n});return}
+  const cb=t.closest('[data-combo]');if(cb){const n=cb.dataset.combo,c=duo(shown);$('zoom').innerHTML=comboList(n,c,true);$('zoom').classList.add('list');$('zoom').showModal();$('zoom').scrollTop=0;$('zoom').querySelector('h3').focus();return}
+  const sd=t.closest('[data-side]');if(sd){turnSide(sd);return}
   if(t===$('dlg')){const r=t.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)t.close();return}
   if(!b)return;const s=b.dataset;
   if('x'in s)$('dlg').close();
@@ -210,8 +227,13 @@ $('dlg').oninput=e=>{if(e.target.id=='pq'){pq=e.target.value;$('pg').classList.t
 let zs=null,zon=false;
 const ztx=n=>{const c=full(n)||full(n.split(' // ')[0]);return c?lines(face(c,zon&&!!c.f).o):''};
 function zdraw(){const{z,n,x,bn}=zs;$('zoom').innerHTML=`<img class="${zon&&x=='f'?'r180':''}" alt="${esc(zon?bn:n)}" src="${scan(z,x,zon,'large')}"><div class="ztx">${ztx(n)}</div><div class="acts2">${x?`<button class="btn btn-light" data-over>${x.length>1?(zon?'Back to '+esc(short(n)):'See the meld'):'Turn over'}</button>`:''}<button class="btn btn-soft">Close</button><a class="btn btn-soft" href="${sf(n)}" target="_blank" rel="noopener">Scryfall</a></div>`}
-function zoom(d){if(!d.z)return;zs=d;zon=!!d.on||(!$('dlg').open&&turned&&d.z==cur?.c.s);zdraw();$('zoom').showModal()}
-$('zoom').onclick=e=>{if(e.target.closest('[data-over]'))spin($('zoom').querySelector('img'),()=>{zon=!zon;const i=$('zoom').querySelector('img');i.src=scan(zs.z,zs.x,zon,'large');i.className=zon&&zs.x=='f'?'r180':'';i.alt=zon?zs.bn:zs.n;$('zoom').querySelector('.ztx').innerHTML=ztx(zs.n);if(zs.x.length>1)$('zoom').querySelector('[data-over]').textContent=zon?'Back to '+short(zs.n):'See the meld'});else if(!e.target.closest('a,.ztx'))$('zoom').close()};
+let zlist='';
+function zoom(d){if(!d.z)return;zlist=$('zoom').open&&$('zoom').classList.contains('list')?$('zoom').innerHTML:'';$('zoom').classList.remove('list');zs=d;zon=!!d.on||(!$('dlg').open&&turned&&d.z==cur?.c.s);zdraw();if(!$('zoom').open)$('zoom').showModal()}
+$('zoom').onclick=e=>{const Z=$('zoom');
+  if(Z.classList.contains('list')){const z=e.target.closest('[data-z]'),sd=e.target.closest('[data-side]');
+    if(z)zoom(z.dataset);else if(sd)turnSide(sd);else if(e.target==Z||e.target.closest('[data-shut]'))Z.close();return}
+  if(zlist&&!e.target.closest('a,[data-over]')){Z.innerHTML=zlist;zlist='';Z.classList.add('list');return}   // a card opened from the combo list goes back to it
+  if(e.target.closest('[data-over]'))spin($('zoom').querySelector('img'),()=>{zon=!zon;const i=$('zoom').querySelector('img');i.src=scan(zs.z,zs.x,zon,'large');i.className=zon&&zs.x=='f'?'r180':'';i.alt=zon?zs.bn:zs.n;$('zoom').querySelector('.ztx').innerHTML=ztx(zs.n);if(zs.x.length>1)$('zoom').querySelector('[data-over]').textContent=zon?'Back to '+short(zs.n):'See the meld'});else if(!e.target.closest('a,.ztx'))$('zoom').close()};
 $('v-swipe').onclick=e=>{if(e.target.closest('[data-clear]')){$('fclear').click();return}if(e.target.closest('[data-flip]')){flip();return}const z=e.target.closest('[data-z]');if(z&&!busy&&!z.closest('.under')){zoom(z.dataset);return}
   if(e.target.closest('[data-pair]')&&cur&&!busy){show(cur.c);$('pr').scrollIntoView()}};
 
@@ -251,6 +273,6 @@ async function data(){
   return JSON.parse(await new Blob(p).text())}
 data().then(async rows=>{D=E.load(rows);pics=await probe();document.body.classList.toggle('pics',pics);
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s){hist=unpack(s.h);epoch=s.e|0;P=unpair(s.p);if(s.f&&typeof s.f.colors=='string')F={colors:s.f.mode?s.f.colors:s.f.colors=='wubrg'?'':s.f.colors,mode:MODE[s.f.mode]?s.f.mode:'mix',pool:s.f.pool||'all'}}}catch{}
-  m=E.replay(hist);filters();if(!$('pool').value){F.pool='all';filters()}deal();sync();loadText()
+  m=E.replay(hist);filters();if(!$('pool').value){F.pool='all';filters()}deal();sync();loadText();loadCombos()
 }).catch(()=>{$('load').textContent='The card list did not load. Reload the page to try again.'});
 }

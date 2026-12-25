@@ -26,14 +26,18 @@ main{flex:1;min-height:0;max-width:1280px;width:100%;margin:0 auto;display:flex;
 #v-swipe{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 
 /* the card in your hand */
-#deck{position:relative;width:100%;max-width:470px;margin:0 auto;flex:1;min-height:0;--rx:3deg;--ry:-5deg;--gx:36%;--gy:61%;--fo:.26}
+#deck{position:relative;width:100%;max-width:470px;margin:0 auto;flex:1;min-height:0;--rx:0deg;--ry:0deg;--gx:50%;--gy:34%;--fo:0}
 .mc{position:absolute;inset:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.mc.pic{touch-action:none}
 .mc.back{transition:transform .25s}.mc.go{transition:transform .32s ease-in,opacity .32s}.turn{position:absolute;inset:0;display:flex}.turn>.turn{container-type:size;display:grid;place-items:center}
 .foil{position:relative;width:min(100cqw - 20px,(100cqh - 16px)*.7176);aspect-ratio:488/680;border-radius:4.8%/3.45%;overflow:hidden;background:var(--ink);box-shadow:0 22px 38px #0000008c;transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .16s ease-out;will-change:transform}
 .scan{display:block;width:100%;height:100%;cursor:zoom-in}.r180{transform:rotate(180deg)}
-.sheen,.glare{position:absolute;inset:0;pointer-events:none}.sheen{mix-blend-mode:color-dodge;opacity:var(--fo);background:linear-gradient(115deg,#ff3c7800 18%,#ff5a8cbf 32%,#ffdc5abf 41%,#5affaabf 50%,#46beffcc 59%,#be64ffbf 68%,#ff3c7800 82%) var(--gx) var(--gy)/260% 260%}
-.foil:has(.paper) .sheen{opacity:calc(var(--fo)*.6)}
-.glare{background:radial-gradient(circle at var(--gx) var(--gy),#ffffff38,#fff0 48%)}
+/* Foil. At rest the card is clean. Tilt it and fine rainbow streaks light up around the light spot, over the art only,
+   where dodge lifts what is already bright in the painting; a plain soft gloss covers the rest. --fo is how far it is tilted. */
+.sheen,.glare{position:absolute;inset:0;pointer-events:none;opacity:var(--fo)}
+.sheen{mix-blend-mode:color-dodge;filter:brightness(.7) contrast(1.8) saturate(1);background:repeating-linear-gradient(104deg,#0000 0 2px,#000000b0 2px 4px),repeating-linear-gradient(112deg,#e0476b 0%,#d9b04a 5%,#58c777 10%,#3aa7c9 15%,#6a62d6 20%,#c455b8 25%,#e0476b 30%) var(--gx) var(--gy)/320% 320%;
+  -webkit-mask:radial-gradient(ellipse 62% 46% at var(--gx) var(--gy),#000 0,#0009 38%,#0000 100%),linear-gradient(#0000 10%,#000 13%,#000 53%,#0000 57%);-webkit-mask-composite:source-in;mask:radial-gradient(ellipse 62% 46% at var(--gx) var(--gy),#000 0,#0009 38%,#0000 100%),linear-gradient(#0000 10%,#000 13%,#000 53%,#0000 57%);mask-composite:intersect}
+.glare{background:linear-gradient(112deg,#fff0 38%,#ffffff2e 48%,#ffffff42 50%,#ffffff2e 52%,#fff0 62%) calc(100% - var(--gx)) 50%/260% 100%}
+.foil:has(.paper) .sheen{display:none}
 .mc.under .foil{transform:rotate(5deg) translate(9px,5px);filter:brightness(.72)}.mc.under .sheen,.mc.under .glare{display:none}
 .stamp{position:absolute;z-index:3;top:14%;font:400 44px/1 var(--a);padding:10px 18px 12px;opacity:0;pointer-events:none;color:#fff}.stamp.y{left:12px;background:#1c7a43;transform:rotate(-8deg)}.stamp.n{right:12px;background:var(--ink);transform:rotate(8deg)}.stamp.s{left:50%;translate:-50%;background:var(--cream);color:var(--ink);white-space:nowrap}
 #empty{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:28px;background:var(--ink)}#load{padding-top:40%;text-align:center;font-weight:700}

@@ -88,14 +88,14 @@ function cardEl(o,under){
 <span class="stamp y">Brew it</span><span class="stamp n">Pass</span><span class="stamp s">Must brew</span>`;
   return e}
 /* Foil: the card leans toward the pointer, the drag or the phone, and the sheen slides with it */
-const REST=[-.28,.22];let aim=REST,raf=0;
-function lean(x,y){if(calm())return;aim=[Math.max(-1,Math.min(1,x)),Math.max(-1,Math.min(1,y))];raf||=requestAnimationFrame(()=>{raf=0;const S=$('deck').style,[a,b]=aim;S.setProperty('--ry',(a*17).toFixed(1)+'deg');S.setProperty('--rx',(-b*13).toFixed(1)+'deg');S.setProperty('--gx',(50+a*50).toFixed(0)+'%');S.setProperty('--gy',(50+b*50).toFixed(0)+'%');S.setProperty('--fo',(.2+.3*Math.min(1,Math.hypot(a,b))).toFixed(2))})}
+const REST=[0,0];let aim=REST,raf=0;
+function lean(x,y){if(calm())return;aim=[Math.max(-1,Math.min(1,x)),Math.max(-1,Math.min(1,y))];raf||=requestAnimationFrame(()=>{raf=0;const S=$('deck').style,[a,b]=aim;S.setProperty('--ry',(a*11).toFixed(1)+'deg');S.setProperty('--rx',(-b*9).toFixed(1)+'deg');S.setProperty('--gx',(50+a*50).toFixed(0)+'%');S.setProperty('--gy',(34+b*22).toFixed(0)+'%');S.setProperty('--fo',Math.min(1,Math.hypot(a,b)*1.6).toFixed(2))})}
 addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||!cur)return;const r=$('deck').getBoundingClientRect();lean((e.clientX-r.left-r.width/2)/r.width*1.5,(e.clientY-r.top-r.height/2)/r.height*1.5)});
 document.addEventListener('pointerleave',()=>lean(...REST));
 let g0=null;const gyro=e=>{if(e.gamma==null)return;g0??=[e.gamma,e.beta];g0=[g0[0]*.985+e.gamma*.015,g0[1]*.985+e.beta*.015];lean((e.gamma-g0[0])/18+REST[0],(e.beta-g0[1])/18+REST[1])};
 if(typeof DeviceOrientationEvent!='undefined'){if(DeviceOrientationEvent.requestPermission){$('gyro').hidden=!matchMedia('(pointer:coarse)').matches;$('gyro').onclick=async()=>{try{if(await DeviceOrientationEvent.requestPermission()=='granted'){addEventListener('deviceorientation',gyro);$('gyro').hidden=true}else $('gyro').textContent='Motion is off for this site'}catch{$('gyro').textContent='Motion is not available here'}}}else addEventListener('deviceorientation',gyro)}
 /* one pass of light when a new card lands */
-function sweep(){if(calm())return;$('deck').lastElementChild.querySelector('.sheen')?.animate([{backgroundPosition:'110% 110%',opacity:.75},{backgroundPosition:'0% 0%',opacity:.2}],{duration:750,easing:'ease-out'})}
+function sweep(){if(calm())return;$('deck').lastElementChild.querySelector('.glare')?.animate([{backgroundPosition:'100% 50%',opacity:1},{backgroundPosition:'0% 50%',opacity:1}],{duration:650,easing:'ease-in-out'})}
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* turn something over: edge-on, swap, back again */
 async function spin(e,swap){if(calm()){swap();return}

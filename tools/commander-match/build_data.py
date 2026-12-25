@@ -8,66 +8,77 @@ for l in open(D+'/scryfall_ids.txt',encoding='utf-8'):
 ban={}
 for h in json.load(open(D+'/banlist_history.json',encoding='utf-8'))['commander']: ban.update(h['changes'])
 T=[ # key,label,regex on lower-case oracle text (reminder text removed, own name -> ~)
-('tokens','Tokens',r'creates? [^.]*creature token|creature tokens you control|for each token|tokens you control|populate|would create'),
-('counters','+1/+1 counters',r'\+1/\+1 counter'),
-('aristo','Aristocrats',r'sacrifice (a|another|one or more|x|two|three|any number of)( other)? (nontoken )?(creature|permanent)|whenever [^.]*(creature|creatures)[^.]* (you control )?(dies|die)\b|whenever you sacrifice|creatures? dying'),
+('tokens','Tokens',r'creates? [^.]*creature token|creature tokens you control|for each token|tokens you control|populate|would create|tokens would be created|created a token'),
+('counters','Counters',r'\+1/\+1 counter|counters would be put|kinds? of counters?|move [^.]*counters?|remove a counter|creature you control with a counter|a counter on it'),
+('aristo','Aristocrats',r'sacrifice (a|another|one or more|x|two|three|any number of)( other)? (nontoken )?(creature|permanent)|whenever [^.]*(creature|creatures)[^.]* (you control )?(dies|die)\b|whenever you sacrifice|creatures? dying|creature died this turn|sacrificed a permanent|\bdevour\b|\bexploits?\b|is put into your graveyard this turn|persistplan|\bpersist\b|\bundying\b|when it\'s put into (a|the|your) graveyard'),
 ('grave','Reanimator',r'(return|put|cast|play)[^.]*(creature|permanent|card)s?[^.]*from (your|a|any) graveyard[^.]*|graveyard to the battlefield|escape|unearth|creature card in your graveyard'),
-('selfmill','Self-mill',r'(?<!opponent )(?<!player )\bmills? (a|x|two|three|four|five|that many) card|cards? in your graveyard|threshold|delirium|surveil|put into your graveyard from'),
-('mill','Mill opponents',r'(opponent|player)s? mills?\b|(opponent|player)[^.]*puts? the top[^.]*library into (their|his or her) graveyard'),
-('lands','Landfall & lands',r'land(s)? (you control )?enters|landfall|additional land|play lands from|search your library for [^.]*land card|sacrifice a land|lands you control'),
-('spells','Spellslinger',r'instant (or|and|and/or) sorcery|noncreature spell|magecraft|prowess|storm\b'),
+('selfmill','Self-mill',r'(?<!opponent )(?<!player )\bmills? (a|x|two|three|four|five|that many) card|cards? in your graveyard|threshold|delirium|surveil|put into your graveyard from|\bdelve\b|graveyard\. you may play'),
+('mill','Mill opponents',r'(opponent|player)s? mills?\b|(opponent|player)[^.]*puts? the top[^.]*library into (their|his or her) graveyard|would mill'),
+('lands','Landfall & lands',r'land(s)? (you control )?enters|landfall|additional land|play lands from|search your library for [^.]*land card|sacrifice a land|lands you control|\b(swamps|forests|islands|plains|mountains) you control|(plains|forest|island|swamp|mountain)(land)?cycling|basic (forest|land) card'),
+('spells','Spellslinger',r'instant (or|and|and/or) sorcery|noncreature spell|magecraft|prowess|storm\b|casts? a spell(?! from|, if|[^.]*mana (was )?spent)|(first|second) spell|\blesson|\bmiracle|dualcast'),
 ('artifacts','Artifacts',r'artifact(s)? (you control|spell|card|enters|creature)|(another|an|for each|nontoken) artifact|affinity for artifacts|metalcraft|improvise'),
 ('equip','Equipment',r'\bequip|equipped'),
-('ench','Enchantress',r'enchantment (spell|card|you control|enters)|enchantments you control|(an|another|each) enchantment|\baura(s)?\b|constellation|\bshrine'),
+('ench','Enchantress',r'enchantment (spell|card|you control|enters)|enchantments you control|(an|another|each) enchantment|\baura(s)?\b|constellation|\bshrine|\bsagas?\b'),
 ('voltron','Voltron',r'double strike|~ gets \+|modified|commander damage|enchanted or equipped|~ (has|gains) (hexproof|indestructible|trample)'),
-('lifegain','Lifegain',r'you gain [^.]*life|gained life|you gain life|would gain life'),
-('drain','Group slug',r'(each opponent|each player|opponents) loses? [^.]*life|damage to each opponent|damage to each player|whenever an opponent (casts|draws|loses|taps|sacrifices)|deals \d+ damage to (that player|any target)'),
-('discard','Discard',r'(opponent|player)s? discards?|whenever (you|a player|an opponent) discards?|discard (a|your) (card|hand)|madness|hellbent|cards in hand'),
-('draw','Card draw engines',r'whenever you draw|draw (two|three|four|x|that many|cards equal)|second card|each player draws|draws? an additional|whenever [^.]*draw a card'),
-('blink','Blink & ETB',r'exile [^.]*(then )?return (it|that card|them|those cards|~)[^.]*battlefield|enters(-the-battlefield| the battlefield)? [^.]*trigger[^.]* additional|whenever (another|a|one or more)( nontoken| other)? creatures? (you control )?enters?|return [^.]*you control to (its|their) owner'),
+('lifegain','Lifegain',r'you gain [^.]*life|gained life|you gain life|would gain life|gained \d+ or more life|your life total'),
+('drain','Group slug',r'(each opponent|each player|opponents) loses? [^.]*life|damage to each opponent|damage to each player|whenever an opponent (casts|draws|loses|taps|sacrifices)|deals \d+ damage to (that player|any target)|that player loses|end step[^\n]*loses'),
+('discard','Discard',r'(opponent|player)s? discards?|whenever (you|a player|an opponent) discards?|discard (a|your) (card|hand)|madness|hellbent|cards in hand|\bconnives?\b|when you cycle|\bcycling \{|discarded a card'),
+('draw','Card draw engines',r'whenever you draw|draw (two|three|four|x|that many|cards equal)|second card|each player draws|draws? an additional|whenever [^.]*draw a card|draw (seven|a card for each)|(at the beginning|whenever|: )[^.\n]*draws? a card|(end step|this turn|life)[^\n]*draw a card|draw a card for each|maximum hand size|number of cards in your hand|draws? two cards|whenever [^\n]*draw a card|\{t\}: [^\n]*draws? a card'),
+('blink','Blink & ETB',r'exile [^.]*(then )?return (it|that card|them|those cards|~)[^.]*battlefield|enters(-the-battlefield| the battlefield)? [^.]*trigger[^.]* additional|whenever (another|a|one or more)( nontoken| other)? creatures? (you control )?enters?|return (?!a land)[^.]*you control to (its|their) owner|entering causes|exile (?!~:)[^\n]*\. (you may )?return (it|that card|them|those cards|~)[^.]*battlefield|exile (~|any number of)[^\n]*return (it|those|that|them)|\bairbend'),
 ('attack','Attack triggers',r'attacking causes|whenever (~|you|a creature you control|one or more creatures( you control)?|another creature)[^.]* attacks?|attacking creatures|combat damage to (a|one or more) (player|opponent)|raid|myriad|melee'),
 ('xcombat','Extra combats',r'additional combat|additional (upkeep|beginning|turn|end step)|extra turn'),
 ('treasure','Treasure',r'treasure'),
 ('theft','Theft',r"gain control|you don't own|opponent's library|(they|that player|opponent) owns?|cards? exiled this way[^.]*opponent|exile the top [^.]*(opponent|each player)[^.]*library"),
 ('copy','Copies & clones',r'\bcop(y|ies)\b'),
-('big','Big stompy',r'power (4|5|6|7) or greater|greatest power|total power|mana value (4|5|6|7) or greater|base power|fight|power is greater'),
+('big','Big stompy',r'power (4|5|6|7) or greater|greatest power|total power|mana value (4|5|6|7) or greater|base power|fight|power is greater|that creature\'s power|double (the|its|target)[^.]*power|by their power'),
 ('impulse','Cast from exile',r'exile the top [^.]*card|play (it|that card|those cards|them) (this turn|until)|from exile|foretell|\bplot|suspend|adventure|time counter'),
 ('topdeck','Top-deck magic',r'top (card )?of your library|\bscry|look at the top|cascade|discover|reveal the top'),
 ('walkers','Superfriends',r'planeswalker(s)? (you control|spell|card)|loyalty (counter|abilit)|a planeswalker'),
-('legends','Legends matter',r'legendary (creature|permanent|spell|card)|historic|\blegend|\bparty\b'),
+('legends','Legends matter',r'legendary (creature|permanent|spell|card)|historic|\blegend|\bparty\b|the ring tempts|ring-bearer|\bstoried\b'),
 ('energy','Energy',r'\{e\}|energy counter'),
 ('poison','Poison & proliferate',r'poison|infect|toxic|proliferate|corrupted|-1/-1 counter'),
-('stax','Stax & taxes',r"(can't|cannot) (cast|attack|untap|search|play|activate)|cost(s)? \{\d\} more|don't untap|skip (their|your)|unless (they|that player) pay"),
-('politics','Goad & politics',r'\bgoad|monarch|\bvote|initiative|tempting offer|attacks? (one of )?your opponents|target opponent may|council'),
+('stax','Stax & taxes',r"(can't|cannot) (cast|attack|untap|search|play|activate)|cost(s)? \{\d\} more|don't untap|skip (their|your)|unless (they|that player) pay|players can't|cast spells only|enters? tapped(?! and)|cause abilities to trigger|unless you pay \{1\}|end the turn"),
+('politics','Goad & politics',r'\bgoad|monarch|\bvote|initiative|tempting offer|attacks? (one of )?your opponents|target opponent may|council|must be blocked|blocks this turn|attacks that player|becomes blocked|player attacks'),
 ('hug','Group hug',r'each player (may )?(draw|put|search|create|gain|add)|each opponent (may )?(draws?|creates?|gains?)|target opponent (draws?|gains?|creates?)|any player may'),
 ('vehicles','Vehicles',r'vehicle|\bcrew|\bpilot|\bstation\b'),
 ('facedown','Face-down',r'face[- ]down|face up|morph|manifest|disguise|cloak'),
-('abilities','Activated abilities',r'activated abilit|untap (target|another|all|each|up to)|abilities (you activate|cost)'),
-('evasive','Unblockable & ninjas',r"can't be blocked|ninjutsu|menace|shadow|skulk|fear\b|intimidate"),
+('abilities','Activated abilities',r'activated abilit|untap (target|another|all|each|up to)|abilities (you activate|cost)|becomes? (un)?tapped|\b(is|are) tapped, |untap two'),
+('evasive','Unblockable & ninjas',r"can't be blocked|ninjutsu|menace|shadow|skulk|fear\b|intimidate|\bhorsemanship\b|can't block|(forest|plains|island|swamp|mountain)walk\b"),
 ('clues','Clues, Food & friends',r'\b(clue|food|blood|map|junk)\b|investigate'),
 ('xspell','X spells',r'\{x\}|\bx spell|mana cost contains'),
 ('dice','Dice & coins',r'\broll|\bdice|\bdie roll|d20|d6|flip a coin|coin'),
-('ramp','Big mana',r'adds? (an additional|two mana|three mana|x mana|that much|an amount|\{.\}\{.\})|adds? [^.]*for each|double the amount of|unspent|additional mana'),
-('cheat','Cheat into play',r'put (a|an|any number of|that|target|up to)[^.]*(from your hand|from among them|card)[^.]*onto the battlefield|without paying'),
+('ramp','Big mana',r'adds? (an additional|two mana|three mana|x mana|that much|an amount|\{.\}\{.\})|adds? [^.]*for each|double the amount of|unspent|additional mana|tap a land for mana|lose this mana|\bfirebending|spells? [^.]*cost \{[^.]*\} less|assist\b|convoke'),
+('cheat','Cheat into play',r'put (a|an|any number of|that|target|up to)[^.]*(from your hand|from among them|card)[^.]*onto the battlefield|without paying|rather than pay|you may pay \{w\}|search your library[^.]*(creature|permanent|artifact|enchantment|dragon) card[^.]*onto the battlefield'),
 ('flash','Instant-speed tricks',r'\bflash\b|opponent[\'s]* turn|not your turn|each opponent.s turn'),
 ('tough','Toughness & walls',r'toughness (rather|greater)|defender|equal to (its|their|~.s) toughness|total toughness|toughness \d or greater'),
-('counterm','Removal & control',r'counter (target|that)|return target (nonland )?(permanent|creature|spell)|destroy (all|target)'),
+('counterm','Removal & control',r'counter (target|that)|return target (nonland )?(permanent|creature|spell)|destroy (all|target)|exile (up to|target)|destroy (up to|each|that creature)|return (up to|another)[^.]*to (its|their) owner|tap (up to|target|all)[^.]*(opponent|creature)|stun counter|exile all'),
 # new themes go at the end, so the numbers of the older ones never change
 ('dorks','Mana creatures',r'mana abilit|taps? an? (nonland permanent|creature) for mana|creatures?[^.]*(have|has|gains?) [^.]*: add|taps? an? (untapped )?creature[^.]*(for mana|: add)|creatures? (spells? )?[^.]*mana (from|produced by) creatures'),
 ('anthem','Team buffs',r'(creatures|creature tokens|\w+s) you control (get \+|have (?!base)|gain )|each (other )?[^.]*creature you control (gets|has)|other [^.]*creatures? (you control )?gets? \+'),
-('burn','Burn & damage boosts',r'(deals?|dealt)[^.]* (twice|double|that much damage plus)|noncombat damage|damage plus|deals? (x|\d+|that much) damage to (any|target|each|up to|another|one)|damage equal to'),
+('burn','Burn & damage boosts',r'(deals?|dealt)[^.]* (twice|double|that much damage plus)|noncombat damage|damage plus|deals? (x|\d+|that much) damage to (any|target|each|up to|another|one)|damage equal to|double all damage|damage divided|damage to target'),
 ('protect','Protection',r'hexproof|indestructible|\bward\b|protection from|shroud|prevent (all|the next)|phases? out'),
+('pump','Pump one creature',r"target [^.]*creature[^.]*gets? \+|gains haste and gets|double the power|\bmentor\b|exchange [^.]*power|switch [^.]*power|gets \+\d/\+\d (until|for)"),
+('tutor','Tutors & toolbox',r'search(es)? (your|their|that player.s) library[^.]* for (a|any number of|up to \w+)( \w+)?( \w+)? ?cards?(?! named)(?<!land card)|sidekick|companion —'),
+('kindred','Pick a tribe',r'creature types?\b|of the chosen type|\bchangeling'),
+('dungeon','Dungeons',r'\bdungeon|venture into|\binitiative'),
 ('weaken','Weaken their board',r'gets? -(\d|x)|(your opponents|an opponent|opponent|they) controls? (get|have|lose|enter)|loses all abilities|sacrifices? a[^.]*(creature|permanent)|that player sacrifices|each (player|opponent) sacrifices'),
 ]
 RX=[(k,re.compile(r)) for k,_,r in T]
 types=collections.Counter(s for c in cards if 'Creature' in c[1]['t'] and not c[1].get('fu') for s in c[1].get('tb',[]))
 IRR={'Elf':'elves','Dwarf':'dwarves','Wolf':'wolves','Werewolf':'werewolves','Ally':'allies','Harpy':'harpies','Mercenary':'mercenaries','Fungus':'fungi|funguses','Mouse':'mice','Pegasus':'pegasi','Cyclops':'cyclopes','Octopus':'octopuses','Sphinx':'sphinxes','Phoenix':'phoenixes','Fox':'foxes','Ox':'oxen','Fish':'fish','Merfolk':'merfolk','Faerie':'faeries','Zombie':'zombies'}
-TR={t:re.compile(r'(?<!non-)\b(%s|%s)\b'%(t.lower(),IRR.get(t,t.lower()+'s'))) for t,n in types.items() if n>=12 and t not in('Time','Lord','The','Doctor','Hero','Villain','Equipment','Saga','Aura','Vehicle','Treasure','Shrine','Clue','Food','Ally','Construct','Officer')}
+TR={t:re.compile(r'(?<!non-)\b(%s|%s)\b'%(t.lower(),IRR.get(t,t.lower()+'s'))) for t,n in types.items() if n>=12 and t not in('Time','Lord','The','Doctor','Equipment','Saga','Aura','Vehicle','Treasure','Shrine','Clue','Food','Construct','Officer')}
 def clean(n,o):
     o=re.sub(r'\([^)]*\)','',o).replace('−','-')
     names={n,n.split(',')[0],n.split(' // ')[0]}|({n.split(' ')[0]} if ',' not in n and ' the ' in n else set())
     for x in sorted(names,key=lambda x:(-len(x),x)): o=o.replace(x,'~')
-    return re.sub(r'this creature|this vehicle','~',o.lower())
+    o=re.sub(r'this creature|this vehicle','~',o.lower())
+    # a card that forbids or removes a thing is not about that thing
+    o=re.sub(r"creatures you control can't have -1/-1 counters[^.\n]*",'persistplan',o)
+    return NEG.sub('',o)
+NEG=re.compile(r"(you|players?|creatures?|permanents?)[^.\n]* can't (get|have) [^.\n]*counters?[^.\n]*|if you would get [^.\n]*poison[^.\n]*"
+  r"|\bloses? (infect|toxic|wither|flying|hexproof|indestructible|shroud|ward|protection|menace|all [^.\n]*types)[^.\n]*"
+  r"|(~|\bit|\bhe|\bshe|this token|this permanent|\byou) can't (attack|block|cast (this spell|~)|be sacrificed)( or block| alone)*"
+  r"|(that )?(aren't|isn't|isn’t|aren’t) (a )?mana abilit(y|ies)|unless (it's|they're) (a )?mana abilit(y|ies)")
 def tags(n,d,o):
     x=clean(n,o); return [k for k,r in RX if (r.search(x) or k=='dorks' and 'Creature' in d['t'] and re.search(r'\{t\}[^.:]*: add',x)) and not(k=='ramp' and d['t']==['Land'])]
 def tribes(n,d,o):
@@ -86,7 +97,11 @@ typ=lambda *a:lambda d:bool(set(a)&set(d['t']))
 W=[
 ('manacr',r'mana abilit|nonland permanent for mana|taps? an? [^.]*creature[^.]*(for mana|: add)|creatures?[^.]*have "\{t\}: add|mana from creatures',None,lambda d:cr(d) and re.search(r'\{t\}[^.:]*: add',d['_x'])),
 ('sevenmana',r'at least (five|six|seven|eight|ten) mana|mana value (5|6|7|8) or greater',None,lambda d:d.get('v',0)>=7 or '{x}' in d.get('m','').lower()),
-('bigpower',r'power (3|4|5|6|7) or greater|greatest power|total power|power among',None,pt(lambda p,h,v:p>=5 or p==4 and v<=4)),
+('bigpower',r'that creature\'s power|double (the|its|target)[^.]*power|power (3|4|5|6|7) or greater|greatest power|total power|power among',None,pt(lambda p,h,v:p>=5 or p==4 and v<=4)),
+('hugehit',r'that creature\'s power|double the power|(another )?target creature you control (gains|gets)',None,lambda d:cr(d) and num(d.get('p'))>=4 and re.search(r'trample|double strike|haste|infect|toxic|whenever ~ (attacks|deals)|equal to ~\'s power',d['_x'])),
+('tribepick',r'creature types?\b|chosen type',r'chosen type|creature type|\bchangeling',None),
+('persist',r'persistplan',r'\bpersist\b|enters with [^.]*-1/-1 counters?',None),
+('sacoutlet',r'persistplan',r'sacrifice (a|another) (creature|permanent)( you control)?:',None),
 ('smallpower',r'power (1|2|3) or less',None,pt(lambda p,h,v:0<=p<=2 and v<=3)),
 ('tough',r'toughness (rather|greater)|(equal to|total) [^.]*toughness|defender',None,pt(lambda p,h,v:h>=p+3 or h>=5)),
 ('diespay',r'(another|a|an|one or more|nontoken|other)[^.]*(creatures?|permanents?)[^.]*(dies|die|leaves? the battlefield|put into a graveyard from the battlefield)|whenever you sacrifice|creatures? died this turn|creatures? dying',r'sacrifice (a|an|another) [^.:]*:|, sacrifice (a|an|another) (creature|permanent)[^.]*:|when(ever)? ~ dies, create',None),
@@ -113,7 +128,7 @@ W=[
 ('oppdraw',r'(opponent|each player|player)s? draws?',r'(each|target|that) (player|opponent)s? (may )?draws?|draws? an additional card',None),
 ('discpay',r'discards?\b|madness|hellbent',r'discards? (a|two|three|their|your|that|x)',None),
 ('etbcr',r'(another|a|one or more|each|nontoken|other)[^.]*creatures?[^.]*enters?\b',r'creates? (two|three|x|that many)[^.]*creature tokens?|(exile|return)[^.]*creature[^.]*(battlefield under|owner\'s hand)',None),
-('etbval',r'enters[^.]*(additional time|trigger)|exile [^.]*(you control|permanent|creature)[^.]*return|return [^.]*you control[^.]*to (its|their) owner',r'enters[^.]*trigger[^.]*additional',lambda d:(cr(d) or typ('Enchantment')(d)) and re.search(r'when(ever)? ~ enters,',d['_x'])),
+('etbval',r'entering causes|enters[^.]*(additional time|trigger)|exile [^.]*(you control|permanent|creature)[^.]*return|return [^.]*you control[^.]*to (its|their) owner',r'enters[^.]*trigger[^.]*additional',lambda d:(cr(d) or typ('Enchantment')(d)) and re.search(r'when(ever)? ~ enters,',d['_x'])),
 ('selfetb',r'when(ever)? ~ enters(?!( or attacks)| under)',r'exile (target|another target|up to one)[^.]*creature[^.]*(you control)?[^.]*return|enters[^.]*additional time|return (target|a) creature you control to',None),
 ('oneatk',r'whenever ~ (attacks|deals combat damage|becomes blocked|enters or attacks)|commander damage|double strike',r'(target|equipped|enchanted) creature[^.]*(can\'t be blocked|haste|double strike|protection from|hexproof|shroud|trample)|creatures you control have haste|additional combat phase',None),
 ('teamatk',r'attacking causes|(one or more|a|another|other|attacking) creatures?[^.]*(attacks?|combat damage)|attack with (two|three|x|one or more)|\braid|\bmyriad|\bmelee|\bbattalion|pack tactics',r'creatures you control (get|have|gain)[^.]*(\+\d|trample|flying|menace|haste|double strike|can\'t be blocked|deathtouch)|additional combat phase|whenever [^.]*creatures? you control (attacks?|deals combat)|tokens?[^.]*attacking',None),
@@ -167,7 +182,7 @@ def order(n,d,o,tg):
         v=0
         for l in re.split(r'\n|(?<=\.) ',x):
             if RD[t].search(l): v+=.3 if len(l)<45 and not re.search(r'[.:]',l) else 2 if re.search(r'whenever|\bif\b|for each|as long as|number of|equal to|would|at least|other|you control',l) else 1
-        sc[t]=v
+        sc[t]=v or 1   # the match runs over several sentences
     return sorted(tg,key=lambda t:-sc[t]),[round(min(4,sc[t]),1) for t in sorted(tg,key=lambda t:-sc[t])]
 def paper(p): return 'P' not in p.get('!','') and 'o' not in p.get('!','') and 'token' not in S[p['_s']].get('types',[])
 byname={c[0]:c[1] for c in cards}; pr={}; loc={}
@@ -211,6 +226,11 @@ for n,d in cards:
     p=best(ps); o=text(n,d); k=hashlib.md5(n.encode()).hexdigest()[:6]
     assert k not in seen,n; seen.add(k)
     first=min(map(date,ps)); tg,ts=order(n,d,o,tags(n,d,o)); tr=[t for t in tribes(n,d,o)]
+    if not tg and not tr:   # next to no text: go by the body, its keywords and what it is
+        own=sorted((t for t in d.get('tb',[]) if t in TR),key=lambda t:types[t])
+        if num(d.get('p'))>=5: tg.append('big')
+        if re.search(r'flying|trample|strike|haste|vigilance|lifelink|deathtouch|menace|reach|rampage',o.lower()): tg.append('voltron')
+        ts=[1]*len(tg); tr=own[:1]
     if first>TODAY: continue
     out.append(dict(k=k,n=n,m=d.get('m',''),v=d.get('v',0),i=d['ci'],ty=' '.join(['Legendary']+d['t'])+(' — '+' '.join(d['tb']) if d.get('tb') else ''),
       o=o,p=d.get('p'),h=d.get('to'),a=p.get('a',''),s=sid.get((p['_s'],p['n']),''),y=int(first[:4]),q=len(ps),d=pop[n],t=tg,ts=ts,r=tr,w=wants(n,d,o),**({'bg':1} if bg else {}),**({'L':d['ly']} if d.get('ly') is not None else {}),**({'f':side(n,d,p)} if side(n,d,p) else {})))
@@ -224,7 +244,7 @@ for n,d in cards:
     for i,a in enumerate(tg):
         for b in tg[i+1:]: co[a,b]+=1
     tr=tribes(n,d,o)
-    if (tg or tr) and pop[n]>=1 and not set(d['t'])&{'Conspiracy','Plane','Scheme','Phenomenon'}:
+    if (tg or tr) and (pop[n]>=1 or re.search(r'\bpersist\b',clean(n,o))) and not set(d['t'])&{'Conspiracy','Plane','Scheme','Phenomenon'}:
         t0=[x for x in ('Creature','Instant','Sorcery','Land','Artifact','Enchantment','Planeswalker','Battle') if x in d['t']]
         q=best([p for p in pr[n] if paper(p)]); f=side(n,d,q)
         e=dict(m=d.get('m',''),ty=typeline(d),o=d.get('o',''),i=d.get('c',''),a=q.get('a',''))
@@ -262,7 +282,8 @@ def learn():
             h=hit[f]; h[0]+=got[0][f]; h[1]+=N[0]; h[2]+=got[1][f]; h[3]+=N[1]
     print('learned from',len(decks),'official decks')
     # little evidence leans to 1.6 times likelier
-    return {f:round(math.log((a+4)/((b+1)/(m+1)*y+2.5)),2) for f,(a,y,b,m) in sorted(hit.items())}
+    KEYS=[w[0] for w in W]; rare={'w%d'%KEYS.index('persist'):2.6}   # no official deck is built on this one: set by hand
+    return {**rare,**{f:round(math.log((a+4)/((b+1)/(m+1)*y+2.5)),2) for f,(a,y,b,m) in sorted(hit.items())}}
 J=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
 # one array, one record per line; first record is the header
 lines=[J(dict(themes=[[t[0],t[1]] for t in T],aff=aff,wants=[w[0] for w in W],lift=learn()))]+[J(c) for c in out]+[J(s) for s in sup]

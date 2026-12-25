@@ -157,7 +157,7 @@ const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 function pitch(b,c){const A=esc(E.label(b.A)),B=esc(E.label(b.B)),n=`${b.bridge} cards in these colours do both jobs`;
   if(c.two&&b.kind=='home'){const has=(o,k)=>k[0]=='t'?o.t.includes(+k.slice(1)):o.r.includes(k.slice(1)),[x,y]=c.two;
     if(has(x,b.A)&&has(y,b.B))return`${esc(short(x.n))} brings ${A}, ${esc(short(y.n))} brings ${B}. ${n}.`}
-  if(b.kind=='home')return`Both halves come straight from the card's own text. ${n}, so the deck stays focused.`;
+  if(b.kind=='home')return`Both halves come straight from the card itself. ${n}, so the deck stays focused.`;
   if(b.kind=='wild')return`${(m.n[b.B]||0)<4?`${B} is a theme you have hardly seen here`:`An odd pairing on purpose`}. ${n}${b.bridge>=8?', enough of a core to test it':', so expect to brew hard'}.`;
   return`${B} is not the obvious plan for ${esc(c.two?'this pair':short(c.n))}. ${(m.w[b.B]||0)>.15?'But you keep liking it, and ':''}${n}.`}
 /* Partner picker: every legal second commander, best fits first */

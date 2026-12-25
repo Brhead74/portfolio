@@ -74,8 +74,9 @@ footer{max-width:1280px;width:100%;margin:28px auto 0;padding:14px 0;font-size:1
 /* details */
 dialog{border:0;padding:0;color:#fff;overflow-y:auto;overscroll-behavior:contain}dialog::backdrop{background:#000c}
 #dlg{background:var(--ink);width:100%;max-width:none;max-height:none;height:calc(100% - 20px);margin:20px 0 0}#dlg[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40%)}}
-.x{position:sticky;float:right;top:10px;margin:10px 10px -56px 0;z-index:3;width:46px;height:46px;border:0;background:var(--ink);color:#fff;font-size:27px;line-height:1;padding:0;box-shadow:0 0 0 2px #ffffff40}
-.hero{padding:15px 70px 84px 16px;min-height:150px}.hero h2{line-height:1;white-space:nowrap}.hero h2 span{display:block}.hero .hit{font-weight:700;margin:0 0 5px;font-size:18px}.under{height:12px;clear:both}
+/* The close button hangs off a zero-height sticky bar, never a float: a sticky float can push the page down after scrolling */
+.xw{position:sticky;top:0;height:0;z-index:3}.x{position:absolute;right:10px;top:10px;width:46px;height:46px;border:0;background:var(--ink);color:#fff;font-size:27px;line-height:1;padding:0;box-shadow:0 0 0 2px #ffffff40}
+.hero{padding:15px 70px 84px 16px;min-height:150px}.hero h2{line-height:1;white-space:nowrap}.hero h2 span{display:block}.hero .hit{font-weight:700;margin:0 0 5px;font-size:18px}.under{height:12px}
 .in{padding:0 16px 34px}.mine{margin-top:-86px!important;position:relative}.in>.band{margin:4px 0 16px}.in h3{font-size:34px}.in h5{font:700 18px/1.2 var(--bs-body-font-family);margin:20px 0 10px}#ways{scroll-margin-top:18px;padding-right:56px;margin-bottom:12px}
 /* proposed cards: always the real card, at a size you can read */
 .g{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:16px;margin:0 -16px;padding:4px 16px 10px;overscroll-behavior-x:contain}.g.all{flex-wrap:wrap;overflow:visible;justify-content:center}

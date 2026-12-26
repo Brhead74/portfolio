@@ -88,6 +88,7 @@ dialog{border:0;padding:0;color:#fff;overflow-y:auto;overscroll-behavior:contain
 .pr{padding-bottom:12px;margin-bottom:26px}.pr>p{margin:8px 0 14px;max-width:62ch}#pq{min-height:50px;font-size:17px;margin-bottom:12px;padding-left:16px;background:var(--ink2);border:2px solid #8d8496;color:#fff}
 #acc{--bs-accordion-bg:var(--ink);--bs-accordion-color:#fff;--bs-accordion-border-width:0;--bs-accordion-border-radius:0;--bs-accordion-inner-border-radius:0;--bs-accordion-btn-padding-x:16px;--bs-accordion-btn-padding-y:17px;--bs-accordion-body-padding-x:16px;--bs-accordion-body-padding-y:16px;--bs-accordion-btn-focus-box-shadow:none;margin:0 -16px}
 .accordion-button{font:400 27px/1.1 var(--a);gap:12px;box-shadow:none!important}.accordion-button::after{display:none}.accordion-button span{flex:1}.accordion-button em{font-style:normal}.accordion-body p{max-width:62ch;margin:0}
+.acts2.top{margin:4px 0 18px}
 .acts2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.acts2 a:not(.btn){display:inline-flex;align-items:center;min-height:44px;padding:0 10px 0 0;color:#fff;font-weight:600;text-underline-offset:4px}
 /* combo tags and the list behind them */
 .crowd{margin:0 0 30px}.crowd>p{margin:8px 0 14px;max-width:62ch;padding-right:56px}.crowd h5+p{margin-top:0}.crowd a{color:#fff}

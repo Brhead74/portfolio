@@ -51,6 +51,10 @@ It also writes `tools/commander-match/played.json`: how many decks run each card
 
 The decks themselves stay in `tools/commander-match/.decks`, which git ignores. The people who built them are credited in small print at the end of each commander's page. Tutors are left out of the player lists on purpose: they fit any deck. Commanders with fewer than 5 decks borrow from similar ones. Without `decks.json` the app works the same, with no "What players run" part.
 
+## Sharing
+
+Every commander has its own address, `/commander-match/yurlok-of-scorch-thrash`. A shared build adds `?b=theme.theme`, `with=` for a partner and `x=` for its combo. `src/app/commander-match/idea.js` reads the same link for the preview shown in chats. Vercel Web Analytics counts each address as a page, so it shows which commanders get opened.
+
 ## Credits
 
 Card images load from Scryfall. Card data comes from magic-search-engine. Combos come from [Commander Spellbook](https://commanderspellbook.com). Player decks come from [Archidekt](https://archidekt.com). Unofficial fan content, not approved or endorsed by Wizards of the Coast.

@@ -163,13 +163,14 @@ function ownCombos(c){if(!CO)return null;const key=c.two?c.two[0].k+c.two[1].k:c
   for(const k of ks)for(const j of CO.combos[k][2]){const n=front(CO.cards[j][0]);if(!me.includes(n))w.set(n,(w.get(n)||0)+1)}
   combosOf.set(key,r={own:ks,with:w,me});return r}
 /* One combo per build, its cards mixed into the lists: the commander's own first, else one whose pieces all serve the two themes. No theme match, no combo. */
-function comboFor(c,A,B,has,list,usedK,usedN){
+function comboFor(c,A,B,has,list,usedK,usedN,exact){
   const o=ownCombos(c);if(!o)return null;const cs=crowd(c)?.syn,memo=new Map(),inB=new Set(list.map(s=>front(s.n)));
   const fit=s=>{const n=front(s.n);let v=memo.get(n);if(v==null){v=.5*Math.max(0,Math.min(3,suits(c,s)))+(has(s,A)?.7:0)+(has(s,B)?.9:0)+3*(cs?.get(n)||0)+(inB.has(n)?.6:0);memo.set(n,v)}return v};
   let best=null;const look=(k,mine)=>{if(usedK.has(k))return;const p=CO.combos[k][2].map(j=>CO.pc[j]).filter(s=>!o.me.includes(front(s.n)));if(!p.length||p.some(s=>D.need[front(s.n)]===0||!mine&&!needed(c,front(s.n))))return;
     if(!mine&&(!p.some(s=>has(s,A))||!p.some(s=>has(s,B))))return;const f=p.map(fit);if(!mine&&Math.min(...f)<.9)return;
     const v=f.reduce((a,b)=>a+b,0)/f.length-.55*Math.log10(1+k/40)-p.filter(s=>usedN.has(front(s.n))).length*.8-(p.length-1)*.25;if(!best||v>best.v)best={k,v,p,mine}};
-  o.own.forEach(k=>look(k,true));if(!best){const L=o.near??=CO.combos.map((_,k)=>k).filter(k=>within(CO.combos[k][1],c));for(const k of L)look(k,false)}
+  if(exact!=null){const k=CO.combos.findIndex(x=>x[0]==exact);if(k<0||!within(CO.combos[k][1],c))return null;look(k,o.own.includes(k));if(!best)return null}
+  else o.own.forEach(k=>look(k,true));if(!best){const L=o.near??=CO.combos.map((_,k)=>k).filter(k=>within(CO.combos[k][1],c));for(const k of L)look(k,false)}
   if(!best)return null;usedK.add(best.k);best.p.forEach(s=>usedN.add(front(s.n)));const x=CO.combos[best.k];
   // the commander itself draws, mills or exiles your whole library? Then, and only then, the card that wins from there
   const win=pool.get("Thassa's Oracle");if(win&&best.mine&&within(win.i,c)&&x[3].some(i=>/^(exile your library|(near-)?infinite (self-?mill|card draw))$/i.test(CO.res[i]))&&!best.p.includes(win))best.p=[...best.p,win];
@@ -177,7 +178,8 @@ function comboFor(c,A,B,has,list,usedK,usedN){
 const rank=(c,s,q)=>{const v=(q??suits(c,s))+4*(crowd(c)?.syn.get(s.n)||0)+Math.min(2,.7*Math.log2(1+(ownCombos(c)?.with.get(s.n)||0)));return v+3.5*s.pp-(s.i||v>.5?0:.8)-(s.t.length>5?.3:0)};   // colourless with no link to the plan goes in every deck: a weak idea
 /* Builds: cross the commander's own plan (A) with a second theme (B).
    "Bridge" cards carry both tags, so they say how much two plans really overlap. */
-function builds(m,c,roll=0){
+/* want: {A,B,x} asks for one exact build, the way a shared link names it (two theme keys, and its combo's id) */
+function builds(m,c,roll=0,want){
   const inC=D.sup.filter(s=>s.n!==c.n&&s.n!==c.two?.[1].n&&s.d<=D.auto&&[...s.i].every(x=>c.i.includes(x))&&needed(c,s.n));
   const has=(s,k)=>k[0]=='t'?s.t.includes(+k.slice(1)):s.r.includes(k.slice(1));
   const sm=new Map(inC.map(s=>[s,suits(c,s)])),sc=new Map(inC.map(s=>[s,rank(c,s,sm.get(s))])),mean=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:0;
@@ -191,7 +193,7 @@ function builds(m,c,roll=0){
   const lead=c.two&&own.some(of(c.two[0]))?own.filter(of(c.two[0])):own,mate=c.two?own.filter(of(c.two[1])):own;
   const all=D.themes.map((_,i)=>'t'+i);
   const cnt={};for(const k of all)cnt[k]=inC.filter(s=>has(s,k)).length;
-  const A=lead[roll%Math.max(1,lead.length)]||all.slice().sort((a,b)=>(m.w[b]||0)-(m.w[a]||0)).find(k=>cnt[k]>=8);
+  const A=want?.A||lead[roll%Math.max(1,lead.length)]||all.slice().sort((a,b)=>(m.w[b]||0)-(m.w[a]||0)).find(k=>cnt[k]>=8);
   const aff=k=>A[0]=='t'?D.aff[+A.slice(1)][+k.slice(1)]:0;
   const bridge=k=>inC.filter(s=>has(s,A)&&has(s,k));
   const top=(l,n,skip)=>l.filter(s=>!skip.has(s.n)).sort((a,b)=>sc.get(b)-sc.get(a)).slice(0,n);
@@ -203,10 +205,11 @@ function builds(m,c,roll=0){
     used.add(o.k);const sk=new Set(),take=(l,n)=>{const r=top(l,n,sk);r.forEach(s=>sk.add(s.n));return r};
     const mix=take(o.br,5),b=take(inC.filter(s=>has(s,o.k)),4),a=take(inC.filter(s=>has(s,A)),4);
     // the pieces of one combo take their place in the lists: both themes, the second one, or the main one
-    const combo=comboFor(c,A,o.k,has,[...mix,...b,...a],ck,cn),all3=[mix,b,a];
+    const combo=comboFor(c,A,o.k,has,[...mix,...b,...a],ck,cn,want?.x),all3=[mix,b,a];
     for(const s of combo?.cards||[]){if(all3.some(l=>l.some(x=>front(x.n)==front(s.n))))continue;const l=has(s,A)&&has(s,o.k)?mix:has(s,o.k)?b:a;l.splice(Math.min(1,l.length),0,s)}
-    out.push({kind,A,B:o.k,bridge:o.br.length,mix,a,b,nA:inC.filter(s=>has(s,A)).length,nB:inC.filter(s=>has(s,o.k)).length})};
+    out.push({kind,A,B:o.k,bridge:o.br.length,mix,a,b,x:combo?.id||'',nA:inC.filter(s=>has(s,A)).length,nB:inC.filter(s=>has(s,o.k)).length})};
   const pmi=k=>Math.max(-1,Math.min(2,aff(k))),w=k=>m.w[k]||0;
+  if(want){add('home',()=>0,[want.B]);return out}
   if(own.length>1)add('home',(k,n)=>w(k)*2+pmi(k)*.4+c.x[k]*2,mate.some(k=>k!=A)?mate:own);
   const off=all.filter(k=>!own.includes(k)&&!c.t.includes(+k.slice(1)));
   add('twist',(k,n)=>w(k)*2.4+pmi(k)*.5+Math.log(n)*.3,off);

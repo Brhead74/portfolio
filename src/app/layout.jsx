@@ -8,6 +8,7 @@ import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
 import "@fontsource/manrope/700.css";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import Header from "./_componnents/Header";
 import Footer from "./_componnents/Footer";
@@ -30,6 +31,7 @@ export default function RootLayout({ children }) {
           {children}
           <Footer />
         </LocaleProvider>
+        <Analytics />
       </body>
     </html>
   );

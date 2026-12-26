@@ -17,17 +17,19 @@ const text = {
   },
 };
 
-export default function CommanderMatch() {
+// query: what a shared link points to, see idea.js
+export default function CommanderMatch({ query }) {
   const { locale } = useLocale();
   const t = text[locale] ?? text.fr;
+  const src = query ? `${APP_URL}?${query}` : APP_URL;
 
   return (
     <main className="cmatch">
       <div className="cmatch-bar">
         <p>{t.intro}</p>
-        <a href={APP_URL}>{t.open}</a>
+        <a href={src}>{t.open}</a>
       </div>
-      <iframe className="cmatch-frame" src={APP_URL} title="Commander Match" allow="clipboard-write" />
+      <iframe className="cmatch-frame" src={src} title="Commander Match" allow="clipboard-write; web-share" />
     </main>
   );
 }

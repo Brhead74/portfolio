@@ -180,6 +180,25 @@ function side(){
 $('taste').onclick=e=>{if(e.target.id!='reset')return;const b=e.target;if(b.dataset.s){hist=[];P={};epoch++;m=E.fresh();save();deal()}else{b.dataset.s=1;b.textContent='Erase all swipes?'}};
 $('list').onclick=e=>{const b=e.target.closest('.m');if(b)show(D.by.get(b.dataset.k))};
 
+/* ---- sharing ---- */
+/* A shared idea is a link: the commander, its partner, the two themes and the combo. Whoever opens it sees that same build first.
+   On the site every commander has its own address. Where there is no public address (a downloaded file, a private page) the idea is shared as text. */
+const HOME=/^https?:$/.test(location.protocol)&&/\/commander-match\/index\.html$/.test(location.pathname)?location.origin+'/commander-match/':'';
+const cslug=c=>slug(front(c.n)),tkey=k=>k[0]=='t'?D.themes[+k.slice(1)].k:k.slice(1).replace(/ /g,'-');
+const kkey=s=>{const i=D.themes.findIndex(t=>t.k==s);return i>=0?'t'+i:(t=>t&&'r'+t)(D.sup.flatMap(x=>x.r).find(r=>r.replace(/ /g,'-')==s))};
+let guest=null;
+function idea(o){const c=duo(shown),two=c.two||[c],n=two.map(x=>front(x.n)).join(' + '),title=o?`${n}: ${E.label(o.A)} + ${E.label(o.B)}`:n,q=new URLSearchParams();
+  if(c.two)q.set('with',cslug(two[1]));if(o){q.set('b',tkey(o.A)+'.'+tkey(o.B));if(o.x)q.set('x',o.x)}
+  return{title,url:HOME&&HOME+cslug(two[0])+(q.size?'?'+q:''),list:o?[...o.mix,...o.b,...o.a].slice(0,8).map(s=>s.n):[]}}
+async function share(b,o){const{title,url,list}=idea(o),was=b.textContent,say=t=>{b.textContent=t;setTimeout(()=>{if(b.isConnected)b.textContent=was},1800)};
+  const text=url?title:`${title}\n${list.length?'Start with '+list.join(', ')+'.':''}`.trim();
+  if(!MOUSE&&navigator.share){try{await navigator.share(url?{title,text,url}:{title,text});return}catch(e){if(e.name=='AbortError')return}}
+  try{await navigator.clipboard.writeText(url?`${title}\n${url}`:text);say(url?'Link copied':'Idea copied')}catch{say('Copy was blocked')}}
+/* Opened from a shared link */
+function arrive(){const q=new URLSearchParams(location.search),s=q.get('c');if(!s)return;const c=D.cmd.find(c=>cslug(c)==s);if(!c)return;
+  const w=q.get('with'),p=w&&c.pairs.find(o=>cslug(o.c)==w);if(p)P[c.k]=p.c.k;else delete P[c.k];
+  const[A,B]=(q.get('b')||'').split('.').map(kkey);guest={k:c.k,p:P[c.k],A,B,x:q.get('x')||''};show(c)}
+
 /* ---- match sheet ---- */
 let roll=0,tab=0,more=false,pq='',shown=null,isM=false,last=[];
 const KIND={home:'Lean in',twist:'The twist',wild:'The wildcard'};
@@ -188,6 +207,7 @@ const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 function pitch(b,c){const A=esc(E.label(b.A)),B=esc(E.label(b.B)),n=`${b.bridge} cards in these colours do both jobs`;
   if(c.two&&b.kind=='home'){const has=(o,k)=>k[0]=='t'?o.t.includes(+k.slice(1)):o.r.includes(k.slice(1)),[x,y]=c.two;
     if(has(x,b.A)&&has(y,b.B))return`${esc(short(x.n))} brings ${A}, ${esc(short(y.n))} brings ${B}. ${n}.`}
+  if(b.kind=='shared')return`This is the build that was shared with you. ${n}.`;
   if(b.kind=='home')return`Both halves come straight from the card itself. ${n}, so the deck stays focused.`;
   if(b.kind=='wild')return`${(m.n[b.B]||0)<4?`${B} is a theme you have hardly seen here`:`An odd pairing on purpose`}. ${n}${b.bridge>=8?', enough of a core to test it':', so expect to brew hard'}.`;
   return`${B} is not the obvious plan for ${esc(c.two?'this pair':short(c.n))}. ${(m.w[b.B]||0)>.15?'But you keep liking it, and ':''}${n}.`}
@@ -217,13 +237,13 @@ function real(c,on){const f=face(c,on),x=c.f?.k||c.sd;
   return`<div class="turnable"${MOUSE?grab(c)+(c.s?' draggable="true"':''):''} data-face="${on?1:0}" data-nm="${esc(c.n)}">${paper(!c.f||canFlip(c)?f:{...f,o:f.o+`\n${c.f.n} ${c.f.m} ${c.f.ty}\n${c.f.o}`},c.a)}</div>${c.f&&canFlip(c)?`<button class="btn btn-soft w-100" data-side>${c.f.l=='meld'?'Melds into ':'Other side: '}${esc(c.f.n)}</button>`:''}`}
 const li=(l,c,mates)=>`<div class="g">${l.map(s=>{const t=full(s.n);return`<article class="cx">${t||pics?real({...t,...(t?{}:{o:'',ty:'',m:''}),n:s.n,s:s.s,u:s.u,sd:s.sd,bn:s.bn}):`<div class="paper"><div class="pn"><b>${esc(s.n)}</b></div><div class="px"><p>Loading its text</p></div></div>`}${pics?'':`<a href="${sf(s.n)}" target="_blank" rel="noopener">See the printed card</a>`}${s.tag?`<p class="mk"><small>${s.tag}</small></p>`:''}${comboTag(s.n,c,mates)}</article>`}).join('')}</div>`;
 function draw(){
-  const c=duo(shown),two=c.two,all=two||[c],nm=two?short(two[0].n)+' + '+short(two[1].n):short(c.n),bs=last=E.builds(m,c,roll),liked=hist.find(x=>x[0]==c.k&&x[1]),q=cols(c);if(tab>=bs.length)tab=0;
+  const c=duo(shown),two=c.two,all=two||[c],nm=two?short(two[0].n)+' + '+short(two[1].n):short(c.n),g=guest&&guest.k==shown.k&&guest.p==P[shown.k]?guest:null,first=g?.A&&g.B&&!roll?E.builds(m,c,0,g).map(b=>({...b,kind:'shared'})):[],bs=last=[...first,...E.builds(m,c,roll).filter(b=>!first.some(f=>f.A==b.A&&f.B==b.B))].slice(0,3),liked=hist.find(x=>x[0]==c.k&&x[1]),q=cols(c);if(tab>=bs.length)tab=0;
   const W=Math.min(innerWidth,innerWidth<700?innerWidth:880)-100,b=fit2(nm.toUpperCase(),W,innerWidth<700?96:128);
-  $('dlg').innerHTML=`<div class="xw"><button class="x" data-x aria-label="Close">×</button></div><div class="hero" style="background:${COL[q[0]][0]};color:${COL[q[0]][1]}"><p class="hit">${isM?"It's a match":'Build'}</p><h2 id="dn" style="font-size:${b.s.toFixed(1)}px" aria-label="${esc(nm)}">${b.l.map(x=>`<span>${esc(x)}</span>`).join('')}</h2></div><div class="under" style="background:${stripes(c)}"></div>
-<div class="in"><div class="g mine">${all.map(o=>`<article class="cx">${real(o)}${comboTag(o.n,c)}</article>`).join('')}</div>${idRow(c)}${MOUSE?'<p class="tip">Drag any card here straight into your Moxfield or Archidekt deck.</p>':''}${all.map(other).join('')}${picker()}${crowdPart(c,nm)}
+  $('dlg').innerHTML=`<div class="xw"><button class="x" data-x aria-label="Close">×</button></div><div class="hero" style="background:${COL[q[0]][0]};color:${COL[q[0]][1]}"><p class="hit">${isM?"It's a match":g?'Shared with you':'Build'}</p><h2 id="dn" style="font-size:${b.s.toFixed(1)}px" aria-label="${esc(nm)}">${b.l.map(x=>`<span>${esc(x)}</span>`).join('')}</h2></div><div class="under" style="background:${stripes(c)}"></div>
+<div class="in"><div class="g mine">${all.map(o=>`<article class="cx">${real(o)}${comboTag(o.n,c)}</article>`).join('')}</div>${idRow(c)}<div class="acts2 top"><button class="btn btn-light" data-share>Share this idea</button></div>${MOUSE?'<p class="tip">Drag any card here straight into your Moxfield or Archidekt deck.</p>':''}${all.map(other).join('')}${picker()}${crowdPart(c,nm)}
 ${bs.length?`<h3 id="ways">Ways to build it</h3><div class="accordion" id="acc">${bs.map((b,i)=>{const k=block(c,i),mt=new Set([...b.mix,...b.b,...b.a,...all].map(s=>front(s.n)));return`<section class="bld accordion-item"><h4 class="accordion-header"><button class="accordion-button ${i==tab?'':'collapsed'}" style="background:${k[0]};color:${k[1]}" data-tab="${i}" data-bs-toggle="collapse" data-bs-target="#kp${i}" aria-expanded="${i==tab}" aria-controls="kp${i}"><span>${esc(E.label(b.A))} + ${esc(E.label(b.B))}</span><em>${b.bridge}</em></button></h4><div id="kp${i}" class="accordion-collapse collapse ${i==tab?'show':''}" data-bs-parent="#acc"><div class="accordion-body"><p>${pitch(b,c)}</p>
 <h5>Do both</h5>${li(b.mix,c,mt)}${b.b.length?`<h5>For ${esc(E.label(b.B))}</h5>${li(b.b,c,mt)}`:''}${b.a.length?`<h5>For ${esc(E.label(b.A))}</h5>${li(b.a,c,mt)}`:''}
-<div class="acts2"><button class="btn btn-light" data-copy="${i}">Copy starter list</button><button class="btn btn-soft" data-roll>Deal new angles</button></div></div></div></section>`}).join('')}</div>`:'<p>Too few on-theme cards in these colours to suggest a build.</p>'}
+<div class="acts2"><button class="btn btn-light" data-copy="${i}">Copy starter list</button><button class="btn btn-soft" data-share="${i}">Share this build</button><button class="btn btn-soft" data-roll>Deal new angles</button></div></div></div></section>`}).join('')}</div>`:'<p>Too few on-theme cards in these colours to suggest a build.</p>'}
 <h3 class="sub">Similar commanders</h3><div class="g">${E.similar(m,shown).map(x=>`<article class="cx">${real(x)}<button class="btn btn-soft w-100" data-k="${x.k}">Build ${esc(short(x.n))}</button></article>`).join('')}</div>
 <h3 class="sub">Look it up</h3><div class="acts2">${all.map(o=>`<a href="${sf(o.n)}" target="_blank" rel="noopener">${two?esc(short(o.n))+' on ':''}Scryfall</a>${o.bg?'':`<a href="https://edhrec.com/commanders/${slug(o.n)}" target="_blank" rel="noopener">${two?esc(short(o.n))+' on ':''}EDHREC</a>`}`).join('')}${liked?'<button class="btn btn-soft" data-un>Unmatch</button>':''}</div>${credits(c)}</div>`}
 function turnSide(sd){const a=sd.closest('.cx'),v=a.querySelector('.turnable'),on=v.dataset.face!='1',c=full(v.dataset.nm);spin(v,()=>{v.innerHTML=paper(face(c,on),c.a);v.dataset.face=on?1:0;sd.textContent=on?'Back to '+c.n:(c.f.l=='meld'?'Melds into ':'Other side: ')+c.f.n})}
@@ -234,6 +254,7 @@ $('dlg').onclick=async e=>{const t=e.target,b=t.closest('button'),z=t.closest('[
   if(t===$('dlg')){const r=t.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)t.close();return}
   if(!b)return;const s=b.dataset;
   if('x'in s)$('dlg').close();
+  else if('share'in s)share(b,last[s.share||tab]);
   else if(s.tab)tab=+s.tab;
   else if('roll'in s){roll++;isM=false;draw();$('ways')?.scrollIntoView();$('dlg').querySelector('.show [data-roll]')?.focus({preventScroll:true})}
   else if(s.mate){if(P[shown.k]==s.mate)delete P[shown.k];else P[shown.k]=s.mate;repick()}
@@ -295,6 +316,6 @@ async function data(){
   return JSON.parse(await new Blob(p).text())}
 data().then(async rows=>{D=E.load(rows);pics=await probe();document.body.classList.toggle('pics',pics);
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s){hist=unpack(s.h);epoch=s.e|0;P=unpair(s.p);if(s.f&&typeof s.f.colors=='string')F={colors:s.f.mode?s.f.colors:s.f.colors=='wubrg'?'':s.f.colors,mode:MODE[s.f.mode]?s.f.mode:'mix',pool:s.f.pool||'all'}}}catch{}
-  m=E.replay(hist);filters();if(!$('pool').value){F.pool='all';filters()}deal();sync();loadText();loadCombos();loadDecks()
+  m=E.replay(hist);filters();if(!$('pool').value){F.pool='all';filters()}deal();arrive();sync();loadText();loadCombos();loadDecks()
 }).catch(()=>{$('load').textContent='The card list did not load. Reload the page to try again.'});
 }

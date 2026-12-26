@@ -53,7 +53,7 @@ The decks themselves stay in `tools/commander-match/.decks`, which git ignores. 
 
 ## Sharing
 
-Every commander has its own address, `/commander-match/yurlok-of-scorch-thrash`. A shared build adds `?b=theme.theme`, `with=` for a partner and `x=` for its combo. `src/app/commander-match/idea.js` reads the same link for the preview shown in chats. Vercel Web Analytics counts each address as a page, so it shows which commanders get opened.
+Every commander has its own address, `/commander-match/yurlok-of-scorch-thrash`. A shared build adds `?b=theme.theme`, `with=` for a partner and `x=` for its combo. `src/app/commander-match/idea.js` reads the same link for the page title and description, and `/commander-match/preview/<commander>` draws the picture shown in chats, with the real card fetched from Scryfall. Vercel Web Analytics counts each address as a page, so it shows which commanders get opened.
 
 ## Credits
 

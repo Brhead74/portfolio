@@ -77,7 +77,7 @@ dialog{border:0;padding:0;color:#fff;overflow-y:auto;overscroll-behavior:contain
 #dlg{background:var(--ink);width:100%;max-width:none;max-height:none;height:calc(100% - 20px);margin:20px 0 0}#dlg[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40%)}}
 /* The close button hangs off a zero-height sticky bar, never a float: a sticky float can push the page down after scrolling */
 .xw{position:sticky;top:0;height:0;z-index:3}.x{position:absolute;right:10px;top:10px;width:46px;height:46px;border:0;background:var(--ink);color:#fff;font-size:27px;line-height:1;padding:0;box-shadow:0 0 0 2px #ffffff40}
-.hero{padding:15px 70px 84px 16px;min-height:150px}.hero h2{line-height:1;white-space:nowrap}.hero h2 span{display:block}.hero .hit{font-weight:700;margin:0 0 5px;font-size:18px}.under{height:12px}
+.hero{padding:10px 70px 84px 16px;min-height:150px}.hero h2{line-height:1;white-space:nowrap}.hero h2 span{display:block}.hero .hit{display:flex;align-items:center;height:46px;font-weight:700;margin:0 0 8px;font-size:18px}.under{height:12px}
 .in{padding:0 16px 34px}.mine{margin-top:-86px!important;position:relative}.in>.band{margin:4px 0 16px}.in h3{font-size:34px}.in h5{font:700 18px/1.2 var(--bs-body-font-family);margin:20px 0 10px}#ways{scroll-margin-top:18px;padding-right:56px;margin-bottom:12px}
 /* proposed cards: always the real card, at a size you can read */
 .g{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:16px;margin:0 -16px;padding:4px 16px 10px;overscroll-behavior-x:contain}.g.all{flex-wrap:wrap;overflow:visible;justify-content:center}
@@ -88,7 +88,9 @@ dialog{border:0;padding:0;color:#fff;overflow-y:auto;overscroll-behavior:contain
 .pr{padding-bottom:12px;margin-bottom:26px}.pr>p{margin:8px 0 14px;max-width:62ch}#pq{min-height:50px;font-size:17px;margin-bottom:12px;padding-left:16px;background:var(--ink2);border:2px solid #8d8496;color:#fff}
 #acc{--bs-accordion-bg:var(--ink);--bs-accordion-color:#fff;--bs-accordion-border-width:0;--bs-accordion-border-radius:0;--bs-accordion-inner-border-radius:0;--bs-accordion-btn-padding-x:16px;--bs-accordion-btn-padding-y:17px;--bs-accordion-body-padding-x:16px;--bs-accordion-body-padding-y:16px;--bs-accordion-btn-focus-box-shadow:none;margin:0 -16px}
 .accordion-button{font:400 27px/1.1 var(--a);gap:12px;box-shadow:none!important}.accordion-button::after{display:none}.accordion-button span{flex:1}.accordion-button em{font-style:normal}.accordion-body p{max-width:62ch;margin:0}
-.acts2.top{margin:4px 0 18px}
+.sh{position:relative;flex:none;width:46px;height:46px;padding:0;border:0;background:var(--cream);color:var(--ink)}.sh:hover{background:#fff}.sh svg{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.sh circle{fill:currentColor;stroke:none}
+.xw .sh{position:absolute;right:66px;top:10px;box-shadow:0 0 0 2px #1b171f40}
+.sh[data-say]::after{content:attr(data-say);position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:6px 11px;background:#fff;color:var(--ink);font-weight:600;font-size:16px;white-space:nowrap;box-shadow:0 0 0 2px var(--ink);z-index:2}
 .acts2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.acts2 a:not(.btn){display:inline-flex;align-items:center;min-height:44px;padding:0 10px 0 0;color:#fff;font-weight:600;text-underline-offset:4px}
 /* combo tags and the list behind them */
 .crowd{margin:0 0 30px}.crowd>p{margin:8px 0 14px;max-width:62ch;padding-right:56px}.crowd h5+p{margin-top:0}.crowd a{color:#fff}

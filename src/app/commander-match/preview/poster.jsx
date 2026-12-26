@@ -3,6 +3,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { compress } from "../../preview/compress";
 import { cardImage } from "../idea";
 
 export const SIZE = { width: 1200, height: 630 };
@@ -64,17 +65,6 @@ function fit(texts, width, height) {
     });
     const fits = lines.every((l) => measure(l) <= room) && lines.length * size * 1.08 <= height;
     if (fits || size <= 24) return { size, lines };
-  }
-}
-
-// PNG art is heavy for chat apps, so send a JPEG. sharp comes with Next.
-async function compress(image) {
-  const png = Buffer.from(await image.arrayBuffer());
-  try {
-    const { default: sharp } = await import("sharp");
-    return { type: "image/jpeg", data: await sharp(png).jpeg({ quality: 86, chromaSubsampling: "4:4:4" }).toBuffer() };
-  } catch {
-    return { type: "image/png", data: png };
   }
 }
 

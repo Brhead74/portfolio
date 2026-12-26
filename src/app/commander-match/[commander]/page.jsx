@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import CommanderMatch from "../CommanderMatch";
 import { readIdea } from "../idea";
 import { PAINT, SIZE } from "../preview/poster";
-import { site } from "../site";
 
 const read = async ({ params, searchParams }) => readIdea((await params).commander, await searchParams);
 
@@ -14,7 +13,6 @@ export async function generateMetadata(props) {
   const { title, description, path } = idea;
   const image = { url: idea.preview, ...SIZE, alt: title };
   return {
-    ...site,
     title: `${title} | Commander Match`,
     description,
     applicationName: "Commander Match",

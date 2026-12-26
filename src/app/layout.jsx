@@ -13,10 +13,20 @@ import "./globals.css";
 import Header from "./_componnents/Header";
 import Footer from "./_componnents/Footer";
 import { LocaleProvider } from "./i18n/LocaleContext";
+import { AUTHOR, pageMetadata, site } from "./site";
 
+// The home page's metadata. Every other page sets its own.
 export const metadata = {
-  title: "Max.C // Portfolio",
-  description: "Portfolio de créateur multimédia",
+  ...site,
+  authors: [{ name: AUTHOR, url: "https://www.linkedin.com/in/max-const" }],
+  ...pageMetadata({
+    title: `${AUTHOR} // Portfolio multimédia`,
+    description:
+      "Caméraman et étudiant en multimédia à Rouyn-Noranda. Découvre mes projets de jeu vidéo, de VR, de 3D et de web, et mon parcours.",
+    path: "/",
+    preview: "accueil",
+    alt: `${AUTHOR}, portfolio multimédia`,
+  }),
 };
 
 export default function RootLayout({ children }) {

@@ -1,5 +1,4 @@
 import CommanderMatch from "./CommanderMatch";
-import { site } from "./site";
 
 const title = "Commander Match: swipe Magic commanders, get deck ideas";
 const description =
@@ -7,7 +6,6 @@ const description =
 const image = { url: "/commander-match/preview", width: 1200, height: 630, alt: "Commander Match: swipe commanders, get deck ideas" };
 
 export const metadata = {
-  ...site,
   title,
   description,
   applicationName: "Commander Match",

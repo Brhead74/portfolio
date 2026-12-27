@@ -40,6 +40,7 @@ const HeaderMenu = () => {
           <a href="/">{t("header.nav.accueil")}</a>
           <a href="/#work">{t("header.nav.projets")}</a>
           <a href="/#timeline">{t("header.nav.parcours")}</a>
+          <a href="/commander-match">Commander Match</a>
           <a href="/#contact" className="nav-cta">{t("header.nav.contact")}</a>
           <LanguageToggle />
         </nav>
@@ -84,6 +85,7 @@ const HeaderMenu = () => {
           <a href="/" onClick={closeMenu} tabIndex={menuOpen ? 0 : -1}>{t("header.nav.accueil")}</a>
           <a href="/#work" onClick={closeMenu} tabIndex={menuOpen ? 0 : -1}>{t("header.nav.projets")}</a>
           <a href="/#timeline" onClick={closeMenu} tabIndex={menuOpen ? 0 : -1}>{t("header.nav.parcours")}</a>
+          <a href="/commander-match" onClick={closeMenu} tabIndex={menuOpen ? 0 : -1}>Commander Match</a>
           <a href="/#contact" onClick={closeMenu} tabIndex={menuOpen ? 0 : -1}>{t("header.nav.contact")}</a>
         </nav>
 

@@ -175,17 +175,22 @@ function comboFor(c,A,B,has,list,usedK,usedN,exact){
   // the commander itself draws, mills or exiles your whole library? Then, and only then, the card that wins from there
   const win=pool.get("Thassa's Oracle");if(win&&best.mine&&within(win.i,c)&&x[3].some(i=>/^(exile your library|(near-)?infinite (self-?mill|card draw))$/i.test(CO.res[i]))&&!best.p.includes(win))best.p=[...best.p,win];
   return{id:x[0],cards:best.p,does:x[3].map(i=>CO.res[i]),mine:best.mine}}
-const rank=(c,s,q)=>{const v=(q??suits(c,s))+4*(crowd(c)?.syn.get(s.n)||0)+Math.min(2,.7*Math.log2(1+(ownCombos(c)?.with.get(s.n)||0)));return v+3.5*s.pp-(s.i||v>.5?0:.8)-(s.t.length>5?.3:0)};   // colourless with no link to the plan goes in every deck: a weak idea
+const PLAYED=6,NOBODY=.5,LEAN=5,LEAN_LEAD=2,FAIR=.08;   // set by hiding half of every commander's decks and guessing them
+/* A card that nobody plays with this commander (or with its closest neighbours) has to be a clearly better idea than one they do play. */
+const played=(c,s)=>{const r=crowd(c);if(!r)return 0;const v=r.syn.get(front(s.n));return v==null?-NOBODY*(r.own?1:.6):PLAYED*v};
+const rank=(c,s,q)=>{const v=(q??suits(c,s))+played(c,s)+Math.min(2,.7*Math.log2(1+(ownCombos(c)?.with.get(s.n)||0)));return v+3.5*s.pp-(s.i||v>.5?0:.8)-(s.t.length>5?.3:0)};   // colourless with no link to the plan goes in every deck: a weak idea
 /* Builds: cross the commander's own plan (A) with a second theme (B).
    "Bridge" cards carry both tags, so they say how much two plans really overlap. */
 /* want: {A,B,x} asks for one exact build, the way a shared link names it (two theme keys, and its combo's id) */
 function builds(m,c,roll=0,want){
   const inC=D.sup.filter(s=>s.n!==c.n&&s.n!==c.two?.[1].n&&s.d<=D.auto&&[...s.i].every(x=>c.i.includes(x))&&needed(c,s.n));
-  const has=(s,k)=>k[0]=='t'?s.t.includes(+k.slice(1)):s.r.includes(k.slice(1));
+  const tb='t'+D.themes.findIndex(t=>t.k=='tutor'),has=(s,k)=>k[0]=='t'?s.t.includes(+k.slice(1))&&(!s.tu||k==tb):s.r.includes(k.slice(1));   // tutors fit every deck, so they only show up in a toolbox build
   const sm=new Map(inC.map(s=>[s,suits(c,s)])),sc=new Map(inC.map(s=>[s,rank(c,s,sm.get(s))])),mean=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:0;
+  // how much its players lean on a theme: the ten cards of that theme that they favour most over other decks of these colours
+  const syn=crowd(c)?.syn,lean=new Map(),plays=k=>{if(!syn)return 0;let v=lean.get(k);if(v==null)lean.set(k,v=inC.filter(s=>has(s,k)).map(s=>syn.get(front(s.n))||0).sort((a,b)=>b-a).slice(0,10).reduce((a,b)=>a+b,0)/10);return v};
   // a theme leads when the text leans on it, official decks bear it out, and its cards answer this very commander
   const best=(l,n)=>mean(l.map(s=>sm.get(s)).sort((a,b)=>b-a).slice(0,n||Math.max(8,l.length*.2))),
-    lead1=k=>{const q=k[0]=='t'?(c.ts?.[c.t.indexOf(+k.slice(1))]??1)**.8*Math.max(.2,.4+(D.lift[k]??.4)):1.6+(D.lift.r||0)*.5;return(q+1.3*best(inC.filter(s=>has(s,k))))*(k=='t'+c.t[0]&&!c.r.length?1.7:1)*(1+(m.w[k]||0))};   // the card's main theme goes first unless another is clearly stronger
+    lead1=k=>{const q=k[0]=='t'?(c.ts?.[c.t.indexOf(+k.slice(1))]??1)**.8*Math.max(.2,.4+(D.lift[k]??.4)):1.6+(D.lift.r||0)*.5;return(q+1.3*best(inC.filter(s=>has(s,k)))+LEAN_LEAD*plays(k))*(k=='t'+c.t[0]&&!c.r.length?1.7:1)*(1+(m.w[k]||0))};   // the card's main theme goes first unless another is clearly stronger
   const own=[...c.t.map(t=>'t'+t),...c.r.map(r=>'r'+r)].filter(k=>inC.filter(s=>has(s,k)).length>=10)
     .map(k=>[k,lead1(k)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   // with two commanders, "lean in" crosses a theme of the first with a theme of the second
@@ -203,18 +208,23 @@ function builds(m,c,roll=0,want){
       .map(o=>({...o,s:score(o.k,o.br.length)+.6*best(o.br,6)})).sort((a,b)=>b.s-a.s);
     const o=L[kind=='home'?0:Math.min(roll%4,L.length-1)];if(!o)return;
     used.add(o.k);const sk=new Set(),take=(l,n)=>{const r=top(l,n,sk);r.forEach(s=>sk.add(s.n));return r};
-    const mix=take(o.br,5),b=take(inC.filter(s=>has(s,o.k)),4),a=take(inC.filter(s=>has(s,A)),4);
+    // cards that serve both themes come first, but not as filler: past the third, one that nobody plays here gives its place to a card of a single theme
+    const both=top(o.br,5,sk),mix=both.filter((s,i)=>i<3||!syn||syn.has(front(s.n)));mix.forEach(s=>sk.add(s.n));const gap=5-mix.length;
+    const b=take(inC.filter(s=>has(s,o.k)),4+(gap>>1)),a=take(inC.filter(s=>has(s,A)),4+gap-(gap>>1));
     // the pieces of one combo take their place in the lists: both themes, the second one, or the main one
     const combo=comboFor(c,A,o.k,has,[...mix,...b,...a],ck,cn,want?.x),all3=[mix,b,a];
     for(const s of combo?.cards||[]){if(all3.some(l=>l.some(x=>front(x.n)==front(s.n))))continue;const l=has(s,A)&&has(s,o.k)?mix:has(s,o.k)?b:a;l.splice(Math.min(1,l.length),0,s)}
     out.push({kind,A,B:o.k,bridge:o.br.length,mix,a,b,x:combo?.id||'',nA:inC.filter(s=>has(s,A)).length,nB:inC.filter(s=>has(s,o.k)).length})};
   const pmi=k=>Math.max(-1,Math.min(2,aff(k))),w=k=>m.w[k]||0;
   if(want){add('home',()=>0,[want.B]);return out}
-  if(own.length>1)add('home',(k,n)=>w(k)*2+pmi(k)*.4+c.x[k]*2,mate.some(k=>k!=A)?mate:own);
-  const off=all.filter(k=>!own.includes(k)&&!c.t.includes(+k.slice(1)));
-  add('twist',(k,n)=>w(k)*2.4+pmi(k)*.5+Math.log(n)*.3,off);
-  add('wild',(k,n)=>-(m.n[k]||0)*.12+Math.min(0,w(k))*2+pmi(k)*.6+Math.log(n)*.25,off);
-  if(out.length<3)add('twist',(k,n)=>w(k)*2+pmi(k)*.5+Math.log(n)*.3,off);
+  if(own.length>1)add('home',(k,n)=>w(k)*2+pmi(k)*.4+c.x[k]*2+LEAN*plays(k),mate.some(k=>k!=A)?mate:own);
+  // a theme from outside its own list needs a reason: its players play it, or, with no decks to look at, it goes hand in hand with the main one
+  const out1=all.filter(k=>!own.includes(k)&&!c.t.includes(+k.slice(1))&&(D.themes[k.slice(1)].k!='dungeon'||plays(k)>=FAIR)),fair=out1.filter(k=>syn?plays(k)>=FAIR:pmi(k)>=.3),
+    off=fair.length>=4?fair:out1.slice().sort((a,b)=>plays(b)*8+pmi(b)-plays(a)*8-pmi(a)).slice(0,6);
+  add('twist',(k,n)=>w(k)*2.4+pmi(k)*.5+Math.log(n)*.3+2*LEAN*plays(k),off);
+  add('wild',(k,n)=>-(m.n[k]||0)*.12+Math.min(0,w(k))*2+pmi(k)*.6+Math.log(n)*.25+LEAN*plays(k),off);
+  if(out.length<3)add('twist',(k,n)=>w(k)*2+pmi(k)*.5+Math.log(n)*.3+LEAN*plays(k),off);
+  for(const k of['twist','wild'])if(out.length<3)add(k,k=>pmi(k)*.5+2*LEAN*plays(k),out1);   // too few cards in these colours: any theme that still works
   return out}
 function taste(m){const e=Object.entries(m.w).filter(([k])=>k[0]=='t'||k[0]=='r').map(([k,w])=>({k,l:label(k),w,n:m.n[k]||0}));
   e.sort((a,b)=>b.w-a.w);return{up:e.filter(x=>x.w>.05).slice(0,8),down:e.filter(x=>x.w<-.05).slice(-5).reverse(),

@@ -9,7 +9,7 @@ import { cardImage } from "../idea";
 export const SIZE = { width: 1200, height: 630 };
 const INK = "#1b171f";
 const CREAM = "#f3e4ad";
-export const PAINT = {
+const PAINT = {
   w: [CREAM, INK, "#dcc47a"],
   u: ["#1f66b8", "#ffffff", "#143f77"],
   b: ["#2a2430", "#ffffff", INK],

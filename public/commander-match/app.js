@@ -185,6 +185,7 @@ $('list').onclick=e=>{const b=e.target.closest('.m');if(b)show(D.by.get(b.datase
 /* A shared idea is a link: the commander, its partner, the two themes and the combo. Whoever opens it sees that same build first.
    On the site every commander has its own address. Where there is no public address (a downloaded file, a private page) the idea is shared as text. */
 const HOME=/^https?:$/.test(location.protocol)&&/\/commander-match\/index\.html$/.test(location.pathname)?location.origin+'/commander-match/':'';
+if(HOME){const a=document.getElementById('by');a.href='/';a.target='_top'}   // on the portfolio, the credit leads back to it
 const cslug=c=>slug(front(c.n)),tkey=k=>k[0]=='t'?D.themes[+k.slice(1)].k:k.slice(1).replace(/ /g,'-');
 const kkey=s=>{const i=D.themes.findIndex(t=>t.k==s);return i>=0?'t'+i:(t=>t&&'r'+t)(D.sup.flatMap(x=>x.r).find(r=>r.replace(/ /g,'-')==s))};
 let guest=null;

@@ -1,61 +1,17 @@
-/* Phones first: the app fills the screen under the site header, so there is
-   only one thing to scroll. The intro and footer come back on wider screens. */
+/* Commander Match is its own thing: it fills the screen, without the site's
+   header and footer. The app shows a small credit that leads back here. */
+body:has(.cmatch) :is(.site-header, .site-footer) {
+  display: none;
+}
+
 .cmatch {
-  display: flex;
-  flex-direction: column;
-  height: calc(100vh - 4.0625rem);
-  height: calc(100dvh - 4.0625rem);
-  min-height: 18rem;
-}
-
-.cmatch-bar {
-  display: none;
-}
-
-.cmatch ~ .site-footer {
-  display: none;
+  height: 100vh;
+  height: 100dvh;
 }
 
 .cmatch-frame {
   display: block;
-  flex: 1;
   width: 100%;
-  min-height: 0;
+  height: 100%;
   border: 0;
-}
-
-@media (min-width: 768px) and (min-height: 600px) {
-  .cmatch {
-    display: block;
-    height: auto;
-  }
-
-  .cmatch ~ .site-footer {
-    display: block;
-  }
-
-  .cmatch-frame {
-    height: max(46rem, calc(100dvh - 9rem));
-  }
-
-  .cmatch-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.35rem 1.5rem;
-    width: min(100%, 80rem);
-    margin: 0 auto;
-    padding: 0.85rem 0.75rem;
-  }
-
-  .cmatch-bar p {
-    margin: 0;
-    color: var(--muted);
-  }
-
-  .cmatch-bar a {
-    color: var(--accent-strong);
-    font-weight: 700;
-  }
 }

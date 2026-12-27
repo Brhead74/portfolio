@@ -15,6 +15,9 @@ import Footer from "./_componnents/Footer";
 import { LocaleProvider } from "./i18n/LocaleContext";
 import { AUTHOR, pageMetadata, site } from "./site";
 
+// Colours the browser bar on phones like the top of the page.
+export const viewport = { themeColor: "#fdfbee" };
+
 // The home page's metadata. Every other page sets its own.
 export const metadata = {
   ...site,

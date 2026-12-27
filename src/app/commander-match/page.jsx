@@ -15,9 +15,6 @@ export const metadata = {
   twitter: { card: "summary_large_image", title, description, images: [image] },
 };
 
-// Discord also uses this colour for the edge of the link preview.
-export const viewport = { themeColor: "#d3341c" };
-
 export default function CommanderMatchPage() {
   return <CommanderMatch />;
 }

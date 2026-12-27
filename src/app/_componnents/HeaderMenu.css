@@ -279,3 +279,15 @@
     display: none;
   }
 }
+
+/* Tablets: keep the menu on one line. The name already leads home. */
+@media (min-width: 769px) and (max-width: 960px) {
+  .desktop-nav {
+    gap: 0.95rem;
+    font-size: 0.84rem;
+  }
+
+  .desktop-nav a[href="/"] {
+    display: none;
+  }
+}

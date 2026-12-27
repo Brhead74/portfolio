@@ -203,4 +203,41 @@ export const data = [
             ],
         },
     },
+    {
+        src: "/CommanderMatch.jpg",
+        src2: ["/CommanderMatch.mp4", "/CommanderMatch2.jpg"],
+        titre: "Commander Match",
+        details: {
+            fr: "Un « Tinder » des commandants Magic, qui apprend tes goûts et propose des idées de decks.",
+            en: "A \"Tinder\" for Magic commanders that learns your taste and pitches deck ideas.",
+        },
+        longDescription: {
+            fr: {
+                lead: "Une appli web pour les joueurs qui cherchent leur prochain deck.",
+                body: "On swipe des commandants, avec les vraies cartes et leur vrai texte. L'appli retient les thèmes et les couleurs qui reviennent, puis propose trois façons de monter chaque commandant aimé, à partir de decks de vrais joueurs et de combos connus.",
+            },
+            en: {
+                lead: "A web app for players looking for their next deck.",
+                body: "You swipe through commanders, shown as the real cards with their real text. The app picks up on the themes and colours that keep coming back, then pitches three ways to build each commander you like, drawing on real players' decks and known combos.",
+            },
+        },
+        stack: ["Web", "JavaScript", "UI", "Next.js", "Bootstrap"],
+        link: "/commander-match",
+        tidbits: {
+            fr: [
+                "Plus de 3 700 commandants à découvrir, dont les cartes à deux faces et les duos de partenaires.",
+                "Les suggestions s'appuient sur près de 6 000 decks publics d'Archidekt et sur les combos de Commander Spellbook.",
+                "Pensée d'abord pour le téléphone.",
+                "Chaque idée de deck se partage par un lien, et les cartes se glissent directement dans Moxfield.",
+                "Idée, direction et tests par Maxime Constantineau, avec un code écrit à l'aide de l'IA Claude.",
+            ],
+            en: [
+                "Over 3,700 commanders to discover, including double-faced cards and partner pairs.",
+                "Suggestions draw on nearly 6,000 public Archidekt decks and on combos from Commander Spellbook.",
+                "Designed for phones first.",
+                "Every deck idea can be shared with a link, and cards drag straight into Moxfield.",
+                "Idea, direction, and testing by Maxime Constantineau, with code written with the help of the AI Claude.",
+            ],
+        },
+    },
 ]

@@ -1,0 +1,172 @@
+/* The look of the drawn portrait, laid over the whole site: a black pen line that
+   wobbles, flat teal shapes a little out of register, and the shirt's fabric.
+   The strokes are in public/trait. Layout stays in each component's own file;
+   "body" in front of the selectors makes this layer win over them. */
+:root {
+  --pen: 3.5px solid var(--foreground);
+  /* corners drawn by hand: never twice the same */
+  --hand-a: 26px 18px 30px 20px / 20px 28px 18px 30px;
+  --hand-b: 18px 30px 20px 26px / 28px 18px 30px 20px;
+  --hand-c: 30px 20px 24px 18px / 18px 26px 22px 28px;
+}
+
+.ink-filters { position: absolute; width: 0; height: 0; }
+
+/* ---------- long rules ---------- */
+
+body .top-bar,
+body .project-hero,
+body .projects-hero,
+body .contact-section,
+body .site-footer-inner { border-color: transparent; background-image: url("/trait/ligne.svg"); background-repeat: repeat-x; }
+body .top-bar, body .project-hero, body .projects-hero { background-position: 0 100%; }
+body .contact-section, body .site-footer-inner { background-position: 0 0; }
+
+/* ---------- titles: a marker stroke underneath ---------- */
+
+body .gallery-title, body .timeline-title, body .contact-title, body .project-hero-title, body .projects-hero-title {
+  width: fit-content;
+  padding-bottom: 0.42em;
+  background: url("/trait/soulignement.svg") 0 100% / min(100%, 7.5em) 0.42em no-repeat;
+}
+body .contact-title { background-position: 50% 100%; }
+
+/* ---------- buttons ---------- */
+
+body .button, body .desktop-nav a.nav-cta { position: relative; isolation: isolate; border: 0; background: none; box-shadow: none; }
+body .button::before, body .desktop-nav a.nav-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--pen);
+  border-radius: 40px 34px 44px 36px / 34px 44px 32px 42px;
+  background: var(--foreground);
+  filter: url(#ink);
+  transition: background-color 0.2s ease;
+}
+body .button-secondary::before { background: var(--surface); }
+body .button-primary:hover, body .button-secondary:hover, body .desktop-nav a.nav-cta:hover { background: none; color: var(--foreground); }
+body .button:hover::before, body .desktop-nav a.nav-cta:hover::before { background: var(--accent); }
+
+body .timeline-filter { border: 2.5px solid var(--foreground); border-radius: 24px 20px 26px 18px / 20px 26px 18px 24px; }
+body .timeline-filter:hover { background: var(--accent); }
+body .timeline-filter[aria-pressed="true"]:hover { background: var(--foreground); }
+body .lang-toggle { border: 2.5px solid var(--foreground); }
+
+/* ---------- hero ---------- */
+
+body .hero-blob { animation: popScale 900ms cubic-bezier(.22,.9,.3,1) 120ms forwards; }
+/* the outline of the shape, drawn a bit beside it */
+body .hero-blob-ring {
+  inset: 4% 9.5% 8% 6%;
+  z-index: 1;
+  border: var(--pen);
+  border-radius: 58% 42% 62% 38% / 47% 51% 49% 53%;
+  filter: url(#ink-loose);
+  --fade-to: 1;
+  animation: fadeIn 700ms ease 500ms forwards;
+}
+body .hero-portrait { width: min(82%, 24rem); filter: none; }
+body .hero-tag-float { border: 2.5px solid var(--foreground); box-shadow: none; padding: 0.4rem 0.95rem; font-size: 0.85rem; }
+body .hero-figure.has-video .hero-blob-ring { inset: -1% 1% 2% -1%; }
+body .hero-video-frame { border: var(--pen); border-radius: var(--hand-a); box-shadow: none; }
+body .hero-video-tab { border: 2.5px solid var(--foreground); }
+
+/* ---------- the strip of skills ---------- */
+
+body .marquee-pill { border: 2.5px solid var(--foreground); border-radius: 30px 26px 32px 24px / 26px 32px 24px 30px; }
+body .marquee-pill:nth-child(even) { rotate: -0.8deg; }
+body .marquee-pill:nth-child(3n) { rotate: 0.9deg; }
+body .marquee { padding: 0.6rem 0; }
+
+/* ---------- project cards ---------- */
+
+body .gallery { gap: 2rem 1.9rem; }
+body .card { position: relative; overflow: visible; border: 0; background: none; box-shadow: none; }
+body .card:hover, body .card:focus-visible { box-shadow: none; }
+/* teal shape, slightly turned, behind the card */
+body .card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); border-radius: 10px; rotate: 2.4deg; translate: 7px 6px; transition: rotate 0.25s ease, translate 0.25s ease; }
+body .card:nth-child(even)::before { rotate: -2.2deg; translate: -6px 7px; }
+body .card:nth-child(3n)::before { rotate: 1.6deg; translate: -5px 8px; }
+body .card:hover::before, body .card:focus-visible::before { rotate: 4.5deg; translate: 10px 8px; }
+body .card:nth-child(even):hover::before, body .card:nth-child(even):focus-visible::before { rotate: -4.5deg; translate: -10px 8px; }
+/* the pen line, over the edges of the picture */
+body .card::after { content: ""; position: absolute; inset: -1px; border: var(--pen); border-radius: var(--hand-a); filter: url(#ink); pointer-events: none; }
+body .card:nth-child(even)::after { border-radius: var(--hand-b); }
+body .card:nth-child(3n)::after { border-radius: var(--hand-c); }
+body .card-media { border-radius: 22px 22px 0 0; border-bottom: 3px solid var(--foreground); }
+body .card-body { flex: 1; background: var(--surface); border-radius: 0 0 22px 22px; }
+body .card-title { font-size: 1.25rem; }
+body .card-index { border: 2px solid var(--foreground); }
+
+/* ---------- timeline ---------- */
+
+body .timeline-entries { border-left: 0; }
+body .timeline-entries::before { content: ""; position: absolute; top: 0.4rem; bottom: -0.6rem; left: -5px; width: 12px; background: url("/trait/rail.svg") 0 0 repeat-y; }
+body .timeline-node { top: -0.1rem; left: -2.62rem; width: 1.7rem; height: 1.7rem; border: 3px solid var(--foreground); box-shadow: 0 0 0 4px var(--background); }
+body .timeline-entry-title { font-size: 1.2rem; }
+body .timeline-entry-title a { text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
+
+body .timeline-me { display: none; }
+
+@media (min-width: 1000px) {
+  body .timeline-section { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; column-gap: 3rem; padding-right: 2rem; }
+  body .timeline-head, body .timeline-groups { grid-column: 1; }
+  /* stands beside the years and follows along */
+  body .timeline-me { grid-area: 1 / 2 / 3; display: block; position: sticky; top: 7rem; align-self: start; height: 31rem; margin-top: 1.5rem; }
+  body .timeline-me::before { content: ""; position: absolute; inset: 3.5rem 0 0; background: var(--accent); rotate: -7deg; }
+  body .timeline-me::after { content: ""; position: absolute; inset: 3.1rem 0.4rem 0.4rem -0.4rem; border: var(--pen); rotate: -7.6deg; filter: url(#ink-loose); }
+  body .timeline-me img { position: absolute; z-index: 1; left: 50%; bottom: -1.4rem; height: 32rem; width: auto; max-width: none; translate: -54% 0; clip-path: polygon(0 0, 100% 0, 100% 91%, 0 98.5%); }
+}
+
+/* ---------- camera ---------- */
+
+body .pitch-section { position: relative; overflow: clip; }
+body .pitch-inner { position: relative; z-index: 1; }
+/* a face-off circle, drawn in chalk */
+body .pitch-rink { position: absolute; right: -4rem; top: -3rem; width: 27rem; color: var(--accent); opacity: 0.9; filter: url(#ink-loose); }
+body .pitch-tag { border-width: 2px; }
+@media (max-width: 899px) { body .pitch-rink { width: 15rem; right: -6rem; top: -5rem; opacity: 0.55; } }
+@media (min-width: 640px) { body .pitch-section { border-radius: 34px 26px 38px 28px / 28px 36px 26px 38px; } }
+
+/* ---------- contact ---------- */
+
+body .contact-section { padding-bottom: 5rem; }
+body .contact-blob { width: min(88%, 38rem); aspect-ratio: 1.55; background: var(--accent); animation: none; }
+body .contact-blob-ring { width: min(90%, 39.5rem); aspect-ratio: 1.6; border: var(--pen); border-radius: 57% 43% 60% 40% / 48% 52% 48% 52%; opacity: 1; filter: url(#ink-loose); animation: none; margin: 0.4rem 0 0 -0.5rem; }
+body .contact-copy { padding: 2.2rem 0 1.5rem; }
+body .contact-copy .contact-kicker, body .contact-description { color: var(--foreground); }
+body .contact-kicker::before { background: var(--foreground); }
+body .contact-title { background-image: none; padding-bottom: 0; }
+body .contact-description { max-width: 25rem; font-weight: 500; line-height: 1.6; }
+
+/* the shirt closes the page */
+body .shirt { height: 5.5rem; background: url("/trait/chemise.svg") 50% 0 / 230px auto; border: 0; position: relative; }
+body .shirt::before { content: ""; position: absolute; inset: -6px 0 auto; height: 12px; background: url("/trait/ligne.svg") repeat-x; }
+
+/* ---------- project pages ---------- */
+
+body .project-large-image, body .project-bts-image { border: var(--pen); border-radius: var(--hand-a); }
+body .project-media-grid .project-large-image:nth-child(even), body .project-bts-image:nth-child(even) { border-radius: var(--hand-b); }
+body .project-bts-image { opacity: 1; }
+body .project-bts-image:nth-child(odd) { rotate: -1.4deg; }
+body .project-bts-image:nth-child(even) { rotate: 1.2deg; }
+body .project-bts-grid { gap: 1rem; padding-top: 0.4rem; }
+body .project-visit-link { border-bottom: 3px solid var(--accent); }
+body .project-tidbits-list li { padding-left: 1.4rem; }
+body .project-tidbits-list li::before { content: ""; top: 0.45em; width: 0.7rem; height: 0.7rem; border: 2px solid var(--foreground); border-radius: 61% 39% 65% 35% / 44% 54% 46% 56%; background: var(--accent); }
+body .kicker::before, body .site-kicker::before { border-radius: 3px 5px 2px 6px; rotate: -4deg; height: 4px; }
+
+@media (max-width: 899px) {
+  body .contact-blob { width: 94%; aspect-ratio: 0.98; }
+  body .contact-blob-ring { width: 93%; aspect-ratio: 0.95; margin-left: 0; }
+  body .contact-actions { width: 80%; }
+  body .contact-description { max-width: 17rem; }
+}
+@media (max-width: 759px) {
+  body .timeline-entries { margin-left: 0.7rem; padding-left: 1.6rem; }
+  body .timeline-node { left: -2.42rem; }
+}
+/* a very dark scene, readable as a thumbnail */
+body .card-media img[src*="horror_vr"] { filter: brightness(2.6); }

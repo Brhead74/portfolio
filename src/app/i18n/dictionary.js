@@ -38,7 +38,7 @@ export const dictionary = {
     pitch: {
       tag: "Caméra",
       status: "En cours",
-      title: "Au bord de la glace : caméraman pour l'équipe de junior majeur de Rouyn-Noranda",
+      title: "Au bord de la glace : caméraman pour l'équipe de junior majeur de Rouyn-Noranda",
       dek: "En parallèle de ma deuxième année de bac en multimédia. Même œil, d'autres terrains : la VR, la 3D, le jeu et le web.",
       stats: {
         projects: "Projets",

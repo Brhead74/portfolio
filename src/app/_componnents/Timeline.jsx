@@ -47,6 +47,10 @@ const Timeline = () => {
         </div>
       </header>
 
+      <div className="timeline-me" aria-hidden="true">
+        <img src="/max-debout.webp" width={445} height={730} alt="" loading="lazy" />
+      </div>
+
       <ol className="timeline-groups">
         {groups.map((group) => (
           <li key={group.period} className="timeline-group">

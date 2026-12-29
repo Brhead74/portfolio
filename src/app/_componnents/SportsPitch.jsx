@@ -21,6 +21,11 @@ const SportsPitch = () => {
 
   return (
     <section id="camera" className="pitch-section" aria-labelledby="pitch-heading">
+      <svg className="pitch-rink" viewBox="0 0 400 400" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" aria-hidden="true">
+        <circle cx="200" cy="200" r="150" />
+        <circle cx="200" cy="200" r="13" fill="currentColor" />
+        <path d="M160 152v30h-34M240 152v30h34M160 248v-30h-34M240 248v-30h34M174 52V26M226 52V26M174 348v26M226 348v26" />
+      </svg>
       <div className="pitch-inner">
         <p className="pitch-tags">
           <span className="pitch-tag">{t("pitch.tag")}</span>

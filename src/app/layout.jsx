@@ -10,7 +10,9 @@ import "@fontsource/manrope/600.css";
 import "@fontsource/manrope/700.css";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import "./trait.css";
 import Header from "./_componnents/Header";
+import InkFilters from "./_componnents/InkFilters";
 import Footer from "./_componnents/Footer";
 import { LocaleProvider } from "./i18n/LocaleContext";
 import { AUTHOR, pageMetadata, site } from "./site";
@@ -39,6 +41,7 @@ export default function RootLayout({ children }) {
         <noscript>
           <style>{`.card { opacity: 1 !important; translate: 0 0 !important; }`}</style>
         </noscript>
+        <InkFilters />
         <LocaleProvider>
           <Header />
           {children}

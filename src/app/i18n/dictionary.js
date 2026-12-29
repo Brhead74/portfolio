@@ -19,8 +19,6 @@ export const dictionary = {
         title: "Donnez-moi une idée et j'en fais un festin.",
         status: "Bac en multimédia · Rouyn-Noranda",
         scroll: "Défiler",
-        videoLabel: "Vidéo de présentation",
-        videoSwitch: "Choisir une vidéo",
         description:
           "Après le cégep à Saint-Jérôme. Présentement caméraman pour l'équipe de hockey junior majeur de la ville.",
         voirProjets: "Voir les projets",
@@ -104,8 +102,6 @@ export const dictionary = {
         title: "Give me an idea and I'll turn it into a feast.",
         status: "Multimedia bachelor's · Rouyn-Noranda",
         scroll: "Scroll",
-        videoLabel: "Introduction video",
-        videoSwitch: "Choose a video",
         description:
           "After cégep in Saint-Jérôme. Currently filming for the city's major junior hockey team.",
         voirProjets: "View projects",

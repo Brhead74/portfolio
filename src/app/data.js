@@ -120,6 +120,7 @@ const projects = [
     {
         src: "/PromInHeaven.png",
         src2: ["/PromInHeaven2.png", "/PromInHeaven.mp4", "/PromInHeavenInterior.mp4"],
+        hidden: true,
         titre: "Promenade dans l'après",
         details: {
             fr: "Une visite VR de l'après et l'exploration des souvenirs d'un monde vide.",
@@ -183,6 +184,7 @@ const projects = [
     {
         src: "/NuitBlanche.png",
         src2: "/MapRN.png",
+        hidden: true,
         titre: "Nuit Blanche RN 2026",
         details: {
             fr: "Site vitrine pour l'événement Nuit Blanche à Rouyn-Noranda.",
@@ -216,6 +218,7 @@ const projects = [
     {
         src: "/GOat.png",
         src2: ["/Goat2.mp4", "/Goat1.mp4"],
+        hidden: true,
         titre: "Yokai Rush",
         details: {
             fr: "Prototype de jeu d'action, développé en équipe.",

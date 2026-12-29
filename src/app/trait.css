@@ -99,10 +99,6 @@ body .hero-blob-ring { inset: 14% 8.5% 5% 5.5%; z-index: 1; rotate: -6.8deg; --f
 body .hero-portrait { width: min(82%, 24rem); filter: none; }
 @media (min-width: 900px) { body .hero-portrait { width: min(94%, 29rem); } }
 body .hero-tag-float { border: 2.5px solid var(--foreground); box-shadow: none; padding: 0.4rem 0.95rem; font-size: 0.85rem; }
-body .hero-figure.has-video .hero-blob { rotate: -3deg; }
-body .hero-figure.has-video .hero-blob-ring { inset: -1% 1% 2% -1%; rotate: -3.6deg; }
-body .hero-video-frame { border: var(--pen); border-radius: var(--hand-a); box-shadow: none; }
-body .hero-video-tab { border: 2.5px solid var(--foreground); }
 
 /* ---------- the strip of skills ---------- */
 
@@ -152,13 +148,13 @@ body .timeline-entry-title a { text-decoration-color: var(--accent); text-decora
 body .timeline-me { display: none; }
 
 @media (min-width: 1000px) {
-  body .timeline-section { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; column-gap: 3rem; padding-right: 2rem; }
+  body .timeline-section { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; column-gap: 3rem; padding-right: 2rem; }
   body .timeline-head, body .timeline-groups { grid-column: 1; }
   /* stands beside the years and follows along */
-  body .timeline-me { grid-area: 1 / 2 / 3; display: block; position: sticky; top: 7rem; align-self: start; height: 31rem; margin-top: 1.5rem; }
-  body .timeline-me::before { content: ""; position: absolute; inset: 3.5rem 0 0; background: var(--accent); rotate: -7deg; }
-  body .timeline-me::after { content: ""; position: absolute; inset: 3.1rem 0.4rem 0.4rem -0.4rem; rotate: -7.6deg; }
-  body .timeline-me img { position: absolute; z-index: 1; left: 50%; bottom: -1.4rem; height: 32rem; width: auto; max-width: none; translate: -54% 0; clip-path: polygon(0 0, 100% 0, 100% 91%, 0 98.5%); }
+  body .timeline-me { grid-area: 1 / 2 / 3; display: block; position: sticky; top: 7rem; align-self: start; height: 23rem; margin-top: 1.5rem; }
+  body .timeline-me::before { content: ""; position: absolute; inset: 2.6rem 0 0; background: var(--accent); rotate: -7deg; }
+  body .timeline-me::after { content: ""; position: absolute; inset: 2.3rem 0.4rem 0.4rem -0.4rem; rotate: -7.6deg; }
+  body .timeline-me img { position: absolute; z-index: 1; left: 50%; bottom: -1rem; height: 24rem; width: auto; max-width: none; translate: -54% 0; clip-path: polygon(0 0, 100% 0, 100% 91%, 0 98.5%); }
 }
 
 /* ---------- camera ---------- */
@@ -186,7 +182,6 @@ body .contact-description { max-width: 25rem; font-weight: 500; line-height: 1.6
 
 body .page-shell { padding-bottom: 1.5rem; }
 body .site-footer { position: relative; width: 100%; margin-top: 2rem; padding-top: 1.75rem; padding-bottom: 1.75rem; background: var(--accent); color: var(--foreground); }
-body .project-next + .site-footer { margin-top: 0; }
 body .site-footer::before { content: ""; position: absolute; inset: -6px 0 auto; height: 12px; background: var(--t-ligne) repeat-x; }
 body .site-footer-inner { width: min(100%, 77rem); margin: 0 auto; padding-top: 0; border: 0; }
 body .site-footer-link { color: var(--foreground); }

@@ -2,7 +2,8 @@
 // type: "project" | "contract" | "school"
 // slug: optional, links to /projects/<slug> (slugify(titre) from data.js)
 // link: optional external URL
-export const timeline = [
+// hidden: true keeps an entry out of the site without deleting it.
+const entries = [
   {
     period: "En cours",
     type: "school",
@@ -16,6 +17,7 @@ export const timeline = [
   {
     period: "En cours",
     type: "project",
+    hidden: true,
     title: "Projet avec l'université",
     org: "Bac, Rouyn-Noranda",
     description: {
@@ -48,6 +50,7 @@ export const timeline = [
   {
     period: "2026",
     type: "project",
+    hidden: true,
     title: "Nuit Blanche RN 2026",
     org: "Rouyn-Noranda",
     slug: "nuit-blanche-rn-2026",
@@ -74,6 +77,7 @@ export const timeline = [
   {
     period: "2025",
     type: "project",
+    hidden: true,
     title: "Promenade dans l'après",
     org: "Expérience VR",
     slug: "promenade-dans-l-apres",
@@ -86,6 +90,7 @@ export const timeline = [
   {
     period: "2024",
     type: "project",
+    hidden: true,
     title: "Yokai Rush",
     org: "Projet d'équipe",
     slug: "yokai-rush",
@@ -116,3 +121,5 @@ export const timeline = [
   //   stack: ["Web", "Unity"],
   // },
 ];
+
+export const timeline = entries.filter((entry) => !entry.hidden);

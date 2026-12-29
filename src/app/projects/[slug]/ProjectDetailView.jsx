@@ -13,6 +13,13 @@ const Media = ({ src, alt, focus }) =>
 
 const Paragraphs = ({ of }) => (of || []).map((text) => <p key={text}>{text}</p>);
 
+// Loops and Laps: the line makes a loop between its steps.
+const Loop = () => (
+    <svg className="step-loop" viewBox="0 0 60 96" aria-hidden="true">
+        <path d="M30 0C31 22 34 34 45 44C62 60 52 80 33 77C12 74 8 52 24 45C38 39 31 70 30 96" />
+    </svg>
+);
+
 // For a project without a story: its description, then its other pictures and facts.
 const defaultStory = (project, t) => {
     const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
@@ -30,7 +37,7 @@ const defaultStory = (project, t) => {
     };
 };
 
-const ProjectDetailView = ({ project, story, next }) => {
+const ProjectDetailView = ({ slug, project, story, next }) => {
     const { t, locale } = useLocale();
     const { team, tools, type, steps } = story || defaultStory(project, t);
 
@@ -57,12 +64,14 @@ const ProjectDetailView = ({ project, story, next }) => {
 
     return (
         <>
-            <main className="project-page">
+            <main className={`project-page is-${slug}`}>
                 <Breadcrumb items={items} />
 
                 <div className="project-layout">
                     <aside className="project-summary">
-                        <h1 className="project-title">{project.titre}</h1>
+                        <div className="project-heading">
+                            <h1 className="project-title">{project.titre}</h1>
+                        </div>
                         <p className="project-sub">{localize(project.details, locale)}</p>
                         <dl className="project-facts">
                             {facts.map((fact) => (
@@ -87,11 +96,10 @@ const ProjectDetailView = ({ project, story, next }) => {
                         {steps.map((step, i) => {
                             const media = step.media || [];
                             return (
-                                <li key={i} className="project-step">
-                                    <h2 className="step-title">
-                                        <span className="step-number" aria-hidden="true">{i + 1}</span>
-                                        {localize(step.title, locale)}
-                                    </h2>
+                                <li key={i} className={`project-step${step.dropped ? ' is-dropped' : ''}`}>
+                                    <span className="step-node" aria-hidden="true">{i + 1}</span>
+                                    {slug === 'loops-and-laps' && i < steps.length - 1 && <Loop />}
+                                    <h2 className="step-title">{localize(step.title, locale)}</h2>
                                     {step.question && <p className="step-question">{localize(step.question, locale)}</p>}
                                     <Paragraphs of={localize(step.text, locale)} />
                                     {step.dropped && <s className="step-dropped">{localize(step.dropped, locale)}</s>}
@@ -106,19 +114,22 @@ const ProjectDetailView = ({ project, story, next }) => {
                                 </li>
                             );
                         })}
+                        {/* the line ends on the next project */}
+                        {next && (
+                            <li className="project-step is-end">
+                                <span className="step-node" aria-hidden="true">→</span>
+                                <a className="project-next" href={next.href}>
+                                    <span>
+                                        <small>{t('projectDetail.next')}</small>
+                                        {next.titre}
+                                    </span>
+                                    <img src={next.src} alt="" loading="lazy" />
+                                </a>
+                            </li>
+                        )}
                     </ol>
                 </div>
             </main>
-
-            {next && (
-                <a className="project-next" href={next.href}>
-                    <span>
-                        <small>{t('projectDetail.next')}</small>
-                        {next.titre}
-                    </span>
-                    <img src={next.src} alt="" loading="lazy" />
-                </a>
-            )}
         </>
     );
 };

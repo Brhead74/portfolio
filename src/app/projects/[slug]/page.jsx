@@ -38,5 +38,5 @@ export default async function ProjectPage({ params }) {
     const { titre, src } = data[(index + 1) % data.length];
     const next = { titre, src, href: `/projects/${slugify(titre)}` };
 
-    return <ProjectDetailView project={project} story={stories[slug]} next={next} />;
+    return <ProjectDetailView slug={slug} project={project} story={stories[slug]} next={next} />;
 }

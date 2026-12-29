@@ -1,6 +1,8 @@
 // Plain strings for language-neutral fields (titles, paths, links).
 // Prose fields are { fr, en } pairs, read through localize().
-export const data = [
+// hidden: true keeps a project out of the site without deleting it.
+// The story on each project page is in projects/steps.js.
+const projects = [
     {
         src: "/public1.png",
         src2: ["/Magma.png", "/public.jpg"],
@@ -44,32 +46,39 @@ export const data = [
         },
     },
     {
-        src: "/GOat.png",
-        src2: ["/Goat2.mp4", "/Goat1.mp4"],
-        titre: "Yokai Rush",
+        src: "/CommanderMatch.jpg",
+        src2: ["/CommanderMatch.mp4", "/CommanderMatch2.jpg"],
+        titre: "Commander Match",
         details: {
-            fr: "Prototype de jeu d'action, développé en équipe.",
-            en: "An action game prototype, built as a team.",
+            fr: "Un « Tinder » des commandants Magic, qui apprend tes goûts et propose des idées de decks.",
+            en: "A \"Tinder\" for Magic commanders that learns your taste and pitches deck ideas.",
         },
         longDescription: {
             fr: {
-                lead: "Un travail centré sur le game design et les effets visuels (VFX).",
-                body: "",
+                lead: "Une appli web pour les joueurs qui cherchent leur prochain deck.",
+                body: "On swipe des commandants, avec les vraies cartes et leur vrai texte. L'appli retient les thèmes et les couleurs qui reviennent, puis propose trois façons de monter chaque commandant aimé, à partir de decks de vrais joueurs et de combos connus.",
             },
             en: {
-                lead: "A focus on game design and visual effects (VFX).",
-                body: "",
+                lead: "A web app for players looking for their next deck.",
+                body: "You swipe through commanders, shown as the real cards with their real text. The app picks up on the themes and colours that keep coming back, then pitches three ways to build each commander you like, drawing on real players' decks and known combos.",
             },
         },
-        stack: ["Jeu", "Game design", "VFX"],
+        stack: ["Web", "JavaScript", "UI", "Next.js", "Bootstrap"],
+        link: "/commander-match",
         tidbits: {
             fr: [
-                "Prototype de jeu d'action développé en équipe.",
-                "Travail centré sur le game design et les effets visuels (VFX).",
+                "Plus de 3 700 commandants à découvrir, dont les cartes à deux faces et les duos de partenaires.",
+                "Les suggestions s'appuient sur près de 6 000 decks publics d'Archidekt et sur les combos de Commander Spellbook.",
+                "Pensée d'abord pour le téléphone.",
+                "Chaque idée de deck se partage par un lien, et les cartes se glissent directement dans Moxfield.",
+                "Idée, direction et tests par Maxime Constantineau, avec un code écrit à l'aide de l'IA Claude.",
             ],
             en: [
-                "Action game prototype developed as a team.",
-                "Focus on game design and visual effects (VFX).",
+                "Over 3,700 commanders to discover, including double-faced cards and partner pairs.",
+                "Suggestions draw on nearly 6,000 public Archidekt decks and on combos from Commander Spellbook.",
+                "Designed for phones first.",
+                "Every deck idea can be shared with a link, and cards drag straight into Moxfield.",
+                "Idea, direction, and testing by Maxime Constantineau, with code written with the help of the AI Claude.",
             ],
         },
     },
@@ -111,6 +120,7 @@ export const data = [
     {
         src: "/PromInHeaven.png",
         src2: ["/PromInHeaven2.png", "/PromInHeaven.mp4", "/PromInHeavenInterior.mp4"],
+        hidden: true,
         titre: "Promenade dans l'après",
         details: {
             fr: "Une visite VR de l'après et l'exploration des souvenirs d'un monde vide.",
@@ -143,6 +153,7 @@ export const data = [
     {
         src: "/horror_vr.png",
         src2: ["/glauque1.mp4", "/glauque2.mp4"],
+        hidden: true,
         titre: "Scène Glauque",
         details: {
             fr: "Création de scène et effets visuels pour une ambiance VR.",
@@ -173,6 +184,7 @@ export const data = [
     {
         src: "/NuitBlanche.png",
         src2: "/MapRN.png",
+        hidden: true,
         titre: "Nuit Blanche RN 2026",
         details: {
             fr: "Site vitrine pour l'événement Nuit Blanche à Rouyn-Noranda.",
@@ -204,40 +216,36 @@ export const data = [
         },
     },
     {
-        src: "/CommanderMatch.jpg",
-        src2: ["/CommanderMatch.mp4", "/CommanderMatch2.jpg"],
-        titre: "Commander Match",
+        src: "/GOat.png",
+        src2: ["/Goat2.mp4", "/Goat1.mp4"],
+        hidden: true,
+        titre: "Yokai Rush",
         details: {
-            fr: "Un « Tinder » des commandants Magic, qui apprend tes goûts et propose des idées de decks.",
-            en: "A \"Tinder\" for Magic commanders that learns your taste and pitches deck ideas.",
+            fr: "Prototype de jeu d'action, développé en équipe.",
+            en: "An action game prototype, built as a team.",
         },
         longDescription: {
             fr: {
-                lead: "Une appli web pour les joueurs qui cherchent leur prochain deck.",
-                body: "On swipe des commandants, avec les vraies cartes et leur vrai texte. L'appli retient les thèmes et les couleurs qui reviennent, puis propose trois façons de monter chaque commandant aimé, à partir de decks de vrais joueurs et de combos connus.",
+                lead: "Un travail centré sur le game design et les effets visuels (VFX).",
+                body: "",
             },
             en: {
-                lead: "A web app for players looking for their next deck.",
-                body: "You swipe through commanders, shown as the real cards with their real text. The app picks up on the themes and colours that keep coming back, then pitches three ways to build each commander you like, drawing on real players' decks and known combos.",
+                lead: "A focus on game design and visual effects (VFX).",
+                body: "",
             },
         },
-        stack: ["Web", "JavaScript", "UI", "Next.js", "Bootstrap"],
-        link: "/commander-match",
+        stack: ["Jeu", "Game design", "VFX"],
         tidbits: {
             fr: [
-                "Plus de 3 700 commandants à découvrir, dont les cartes à deux faces et les duos de partenaires.",
-                "Les suggestions s'appuient sur près de 6 000 decks publics d'Archidekt et sur les combos de Commander Spellbook.",
-                "Pensée d'abord pour le téléphone.",
-                "Chaque idée de deck se partage par un lien, et les cartes se glissent directement dans Moxfield.",
-                "Idée, direction et tests par Maxime Constantineau, avec un code écrit à l'aide de l'IA Claude.",
+                "Prototype de jeu d'action développé en équipe.",
+                "Travail centré sur le game design et les effets visuels (VFX).",
             ],
             en: [
-                "Over 3,700 commanders to discover, including double-faced cards and partner pairs.",
-                "Suggestions draw on nearly 6,000 public Archidekt decks and on combos from Commander Spellbook.",
-                "Designed for phones first.",
-                "Every deck idea can be shared with a link, and cards drag straight into Moxfield.",
-                "Idea, direction, and testing by Maxime Constantineau, with code written with the help of the AI Claude.",
+                "Action game prototype developed as a team.",
+                "Focus on game design and visual effects (VFX).",
             ],
         },
     },
 ]
+
+export const data = projects.filter((project) => !project.hidden);

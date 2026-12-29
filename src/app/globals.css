@@ -132,10 +132,3 @@ img {
   letter-spacing: 0.18em;
 }
 
-.kicker::before {
-  content: "";
-  width: 1.5rem;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--accent-strong);
-}

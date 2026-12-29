@@ -10,6 +10,7 @@ import "@fontsource/manrope/600.css";
 import "@fontsource/manrope/700.css";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import "./trait.css";
 import Header from "./_componnents/Header";
 import Footer from "./_componnents/Footer";
 import { LocaleProvider } from "./i18n/LocaleContext";

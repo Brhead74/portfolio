@@ -3,17 +3,43 @@ import Breadcrumb from '../../_componnents/Breadcrumb';
 import { normalizeSrc, videoPattern } from '../../_componnents/utils';
 import { useLocale, localize } from '../../i18n/LocaleContext';
 
-const ProjectDetailView = ({ project }) => {
+// #t=0.1 makes phones show a first picture of the video before it plays.
+const Media = ({ src, alt, focus }) =>
+    videoPattern.test(src) ? (
+        <video src={`${src}#t=0.1`} aria-label={alt} controls playsInline preload="metadata" className="step-media" />
+    ) : (
+        <img src={src} alt={alt} loading="lazy" className="step-media" style={focus ? { objectPosition: focus } : undefined} />
+    );
+
+const Paragraphs = ({ of }) => (of || []).map((text) => <p key={text}>{text}</p>);
+
+// Loops and Laps: the line makes a loop between its steps.
+const Loop = () => (
+    <svg className="step-loop" viewBox="0 0 60 96" aria-hidden="true">
+        <path d="M30 0C31 22 34 34 45 44C62 60 52 80 33 77C12 74 8 52 24 45C38 39 31 70 30 96" />
+    </svg>
+);
+
+// For a project without a story: its description, then its other pictures and facts.
+const defaultStory = (project, t) => {
+    const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+    const shots = [...list(project.src), ...list(project.src2), ...list(project.behindTheScenes)]
+        .map(normalizeSrc)
+        .filter(Boolean)
+        .map((src) => ({ src, alt: project.titre }));
+    const about = (lang) => [project.longDescription?.[lang]?.lead, project.longDescription?.[lang]?.body].filter(Boolean);
+    return {
+        type: (project.stack || []).join(', '),
+        steps: [
+            { title: t('projectDetail.about'), text: { fr: about('fr'), en: about('en') }, media: shots.slice(0, 1) },
+            { title: t('projectDetail.tidbits'), text: project.tidbits, media: shots.slice(1) },
+        ],
+    };
+};
+
+const ProjectDetailView = ({ slug, project, story, next }) => {
     const { t, locale } = useLocale();
-
-    const gather = (v) => (Array.isArray(v) ? v : v ? [v] : []);
-    const media = [...gather(project.src), ...gather(project.src2)].map(normalizeSrc).filter(Boolean);
-    const [heroMedia, ...restMedia] = media;
-    const bts = gather(project.behindTheScenes).map(normalizeSrc).filter(Boolean);
-
-    const details = localize(project.details, locale);
-    const { lead: aboutLead, body: aboutBody } = localize(project.longDescription, locale) || {};
-    const tidbits = localize(project.tidbits, locale) || [];
+    const { team, tools, type, steps } = story || defaultStory(project, t);
 
     const items = [
         { label: t('projectDetail.breadcrumbHome'), href: '/' },
@@ -21,97 +47,90 @@ const ProjectDetailView = ({ project }) => {
         { label: project.titre },
     ];
 
+    const facts = [
+        { label: t('projectDetail.team'), value: localize(team, locale) },
+        { label: t('projectDetail.tools'), value: localize(tools, locale) },
+        { label: t('projectDetail.type'), value: localize(type, locale) },
+        {
+            label: t('projectDetail.inspiredBy'),
+            value: project.inspiredBy && (
+                <a href={project.inspiredBy.url} target="_blank" rel="noopener noreferrer">{project.inspiredBy.label}</a>
+            ),
+        },
+    ].filter((fact) => fact.value);
+
+    // A page of this site opens in the same tab.
+    const outside = /^https?:/.test(project.link || '');
+
     return (
-        <main className="project-page">
-            <Breadcrumb items={items} />
-            <section className="project-hero">
-                <h1 className="project-hero-title">{project.titre}</h1>
-                <p className="project-hero-sub">{details}</p>
-            </section>
+        <>
+            <main className={`project-page is-${slug}`}>
+                <Breadcrumb items={items} />
 
-            <section className="project-content">
-                <div className="project-media-column">
-                    {heroMedia && (
-                        videoPattern.test(heroMedia) ? (
-                            <video src={heroMedia} controls className="project-large-image project-media-hero" />
-                        ) : (
-                            <img src={heroMedia} alt={`${project.titre} 1`} className="project-large-image project-media-hero" />
-                        )
-                    )}
-
-                    {restMedia.length > 0 && (
-                        <div className="project-media-grid">
-                            {restMedia.map((src, i) => (
-                                videoPattern.test(src) ? (
-                                    <video key={i} src={src} controls className="project-large-image" />
-                                ) : (
-                                    <img key={i} src={src} alt={`${project.titre} ${i + 2}`} className="project-large-image" />
-                                )
+                <div className="project-layout">
+                    <aside className="project-summary">
+                        <div className="project-heading">
+                            <h1 className="project-title">{project.titre}</h1>
+                        </div>
+                        <p className="project-sub">{localize(project.details, locale)}</p>
+                        <dl className="project-facts">
+                            {facts.map((fact) => (
+                                <div key={fact.label}>
+                                    <dt>{fact.label}</dt>
+                                    <dd>{fact.value}</dd>
+                                </div>
                             ))}
-                        </div>
-                    )}
-
-                    {bts.length > 0 && (
-                        <div className="project-bts">
-                            <p className="project-meta-label">{t('projectDetail.behindTheScenes')}</p>
-                            <div className="project-bts-grid">
-                                {bts.map((src, i) => (
-                                    videoPattern.test(src) ? (
-                                        <video key={i} src={src} controls className="project-bts-image" />
-                                    ) : (
-                                        <img key={i} src={src} alt={`${project.titre}: ${t('projectDetail.behindTheScenes')} ${i + 1}`} className="project-bts-image" />
-                                    )
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                <aside className="project-info">
-                    <div className="project-about">
-                        <p className="kicker">{t('projectDetail.about')}</p>
-                        <p className="project-about-lead">{aboutLead}</p>
-                        {aboutBody && <p className="project-about-text">{aboutBody}</p>}
-                    </div>
-
-                    <div className="project-meta">
-                        <div className="project-meta-block">
-                            <p className="project-meta-label">{t('projectDetail.stack')}</p>
-                            <div className="project-stack">
-                                {(project.stack || []).map((s, idx) => {
-                                    const tag = String(s).trim();
-                                    const label = tag === 'Jeu' ? t('common.jeuTag') : tag;
-                                    return <span className="stack-item" key={idx}>{label}</span>;
-                                })}
-                            </div>
-                        </div>
-
+                        </dl>
                         {project.link && (
-                            <a href={project.link} target="_blank" rel="noopener noreferrer" className="project-visit-link">
-                                {t('projectDetail.visitProject')} <span aria-hidden="true">→</span>
+                            <a
+                                href={project.link}
+                                {...(outside ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                                className="button button-primary project-visit"
+                            >
+                                {t('projectDetail.visitProject')}
                             </a>
                         )}
+                    </aside>
 
-                        {project.inspiredBy && (
-                            <a href={project.inspiredBy.url} target="_blank" rel="noopener noreferrer" className="project-visit-link project-visit-link-muted">
-                                {t('projectDetail.inspiredBy')} {project.inspiredBy.label} <span aria-hidden="true">→</span>
-                            </a>
+                    <ol className="project-steps">
+                        {steps.map((step, i) => {
+                            const media = step.media || [];
+                            return (
+                                <li key={i} className={`project-step${step.dropped ? ' is-dropped' : ''}`}>
+                                    <span className="step-node" aria-hidden="true">{i + 1}</span>
+                                    {slug === 'loops-and-laps' && i < steps.length - 1 && <Loop />}
+                                    <h2 className="step-title">{localize(step.title, locale)}</h2>
+                                    {step.question && <p className="step-question">{localize(step.question, locale)}</p>}
+                                    <Paragraphs of={localize(step.text, locale)} />
+                                    {step.dropped && <s className="step-dropped">{localize(step.dropped, locale)}</s>}
+                                    <Paragraphs of={localize(step.after, locale)} />
+                                    {media.length > 0 && (
+                                        <div className={`step-gallery${media.length > 1 ? ' is-pair' : ''}`}>
+                                            {media.map((m) => (
+                                                <Media key={m.src} src={m.src} alt={localize(m.alt, locale)} focus={m.focus} />
+                                            ))}
+                                        </div>
+                                    )}
+                                </li>
+                            );
+                        })}
+                        {/* the line ends on the next project */}
+                        {next && (
+                            <li className="project-step is-end">
+                                <span className="step-node" aria-hidden="true">→</span>
+                                <a className="project-next" href={next.href}>
+                                    <span>
+                                        <small>{t('projectDetail.next')}</small>
+                                        {next.titre}
+                                    </span>
+                                    <img src={next.src} alt="" loading="lazy" />
+                                </a>
+                            </li>
                         )}
-
-                        {tidbits.length > 0 && (
-                            <div className="project-meta-block">
-                                <p className="project-meta-label">{t('projectDetail.tidbits')}</p>
-                                <ul className="project-tidbits-list">
-                                    {tidbits.map((tidbit, idx) => (
-                                        <li key={idx}>{tidbit}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-                    </div>
-                </aside>
-            </section>
-        </main>
+                    </ol>
+                </div>
+            </main>
+        </>
     );
 };
 

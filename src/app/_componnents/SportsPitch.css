@@ -69,38 +69,6 @@
   line-height: 1.65;
 }
 
-.pitch-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.4rem 1rem;
-  margin: 2.2rem 0 0;
-  padding-top: 1.6rem;
-  border-top: 1px solid rgba(253, 251, 238, 0.18);
-}
-
-.pitch-stat {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 0.3rem;
-}
-
-.pitch-stat dd {
-  margin: 0;
-  font-family: var(--font-display), Arial, Helvetica, sans-serif;
-  font-size: clamp(1.6rem, 3.6vw, 2.2rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.pitch-stat dt {
-  color: rgba(253, 251, 238, 0.6);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-
 @media (min-width: 640px) {
   .pitch-section {
     margin-left: 0;
@@ -110,10 +78,6 @@
 
   .pitch-inner {
     padding: 3.5rem 2.5rem 3rem;
-  }
-
-  .pitch-stats {
-    grid-template-columns: repeat(4, 1fr);
   }
 }
 

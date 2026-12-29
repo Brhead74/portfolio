@@ -30,6 +30,13 @@ const HeaderMenu = () => {
     <header className="site-header">
       <div className="top-bar">
         <div className="brand-block">
+          <svg className="brand-pan" viewBox="0 0 64 56" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path className="brand-pan-block" d="M5 14 47 8l5 40-42 6z" />
+            <path className="brand-pan-handle" d="M43 28.500c6-2 11-4.500 17-7" />
+            <path className="brand-pan-pot" d="M9 24c.4 6 1.200 12 2.300 17.500.7 3.400 2.500 4.700 6 4.800 6 .3 11.500.2 17-.2 3.500-.2 5.200-1.700 5.800-5C41.200 35.500 42.500 30 43 23.500" />
+            <path className="brand-pan-rim" d="M9 24c.5-3.600 8-5.400 17.300-5.300C35.500 18.800 43 20.300 43 23.700c0 3.500-8 5.300-17.200 5.200C16.500 28.800 8.700 27.300 9 24z" />
+            <path className="brand-pan-steam" d="M20 13c-2.500-3 2.500-5 .3-8.500M31 13c-2.500-3 2.500-5 .3-8.500" />
+          </svg>
           <a className="site-title" href="/">
             <span className="site-title-text">{headerTitle}</span>
           </a>

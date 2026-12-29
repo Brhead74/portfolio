@@ -7,7 +7,6 @@ const Footer = () => {
     const { t } = useLocale();
 
     return (
-        <>
         <footer className="site-footer">
             <div className="site-footer-inner">
                 <p className="site-footer-copy">&copy; {new Date().getFullYear()} Maxime Constantineau. {t("footer.rights")}</p>
@@ -21,8 +20,6 @@ const Footer = () => {
                 </div>
             </div>
         </footer>
-        <div className="shirt" aria-hidden="true" />
-        </>
     );
 };
 

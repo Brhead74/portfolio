@@ -18,6 +18,9 @@ const ProjectsHero = () => {
         <h1 className="projects-hero-title">{t("projectsPage.title")}</h1>
         <p className="projects-hero-sub">{t("projectsPage.sub")}</p>
       </div>
+      <div className="projects-me" aria-hidden="true">
+        <img src="/max-debout.webp" width={445} height={730} alt="" />
+      </div>
     </section>
   );
 };

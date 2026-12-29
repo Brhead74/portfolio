@@ -16,13 +16,13 @@ export const dictionary = {
     home: {
       hero: {
         eyebrow: "Jeu vidéo · VR · 3D · VFX",
-        title: "Je teste des projets pour trouver ma vraie passion.",
+        title: "Donnez-moi une idée et j'en fais un festin.",
         status: "Bac en multimédia · Rouyn-Noranda",
         scroll: "Défiler",
         videoLabel: "Vidéo de présentation",
         videoSwitch: "Choisir une vidéo",
         description:
-          "Après le cégep à Saint-Jérôme. Présentement caméraman pour l'équipe junior majeur de la ville.",
+          "Après le cégep à Saint-Jérôme. Présentement caméraman pour l'équipe de hockey junior majeur de la ville.",
         voirProjets: "Voir les projets",
         meContacter: "Me contacter",
         tags: ["VR · 3D", "Game jams", "VFX", "Design de jeu", "Interfaces", "Expérimentation"],
@@ -40,13 +40,6 @@ export const dictionary = {
       status: "En cours",
       title: "Au bord de la glace : caméraman pour l'équipe de junior majeur de Rouyn-Noranda",
       dek: "En parallèle de ma deuxième année de bac en multimédia. Même œil, d'autres terrains : la VR, la 3D, le jeu et le web.",
-      stats: {
-        projects: "Projets",
-        vr: "En VR",
-        jams: "Game jam",
-        year: "Année de bac",
-        yearValue: "2e",
-      },
     },
     timeline: {
       label: "Parcours",
@@ -80,11 +73,13 @@ export const dictionary = {
       breadcrumbAll: "Tous les projets",
       notFound: "Projet introuvable.",
       about: "À propos",
-      stack: "Stack",
+      team: "Équipe",
+      tools: "Outils",
+      type: "Type",
+      next: "Projet suivant",
       tidbits: "Anecdotes",
       visitProject: "Visiter le projet",
       inspiredBy: "Inspiré de",
-      behindTheScenes: "Coulisses",
     },
     common: {
       jeuTag: "Jeu",
@@ -106,13 +101,13 @@ export const dictionary = {
     home: {
       hero: {
         eyebrow: "Video game · VR · 3D · VFX",
-        title: "I try projects to find my real passion.",
+        title: "Give me an idea and I'll turn it into a feast.",
         status: "Multimedia bachelor's · Rouyn-Noranda",
         scroll: "Scroll",
         videoLabel: "Introduction video",
         videoSwitch: "Choose a video",
         description:
-          "After cégep in Saint-Jérôme. Currently filming for the city's junior major team.",
+          "After cégep in Saint-Jérôme. Currently filming for the city's major junior hockey team.",
         voirProjets: "View projects",
         meContacter: "Contact me",
         tags: ["VR · 3D", "Game jams", "VFX", "Game design", "Interfaces", "Experimentation"],
@@ -130,13 +125,6 @@ export const dictionary = {
       status: "Ongoing",
       title: "Rinkside: camera operator for Rouyn-Noranda's major junior team",
       dek: "Alongside my second year of a multimedia bachelor's. Same eye, other fields: VR, 3D, games and web.",
-      stats: {
-        projects: "Projects",
-        vr: "In VR",
-        jams: "Game jam",
-        year: "Bachelor's year",
-        yearValue: "2nd",
-      },
     },
     timeline: {
       label: "Journey",
@@ -170,11 +158,13 @@ export const dictionary = {
       breadcrumbAll: "All projects",
       notFound: "Project not found.",
       about: "About",
-      stack: "Stack",
+      team: "Team",
+      tools: "Tools",
+      type: "Type",
+      next: "Next project",
       tidbits: "Tidbits",
       visitProject: "Visit project",
       inspiredBy: "Inspired by",
-      behindTheScenes: "Behind the scenes",
     },
     common: {
       jeuTag: "Game",

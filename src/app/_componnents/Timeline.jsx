@@ -28,7 +28,7 @@ const Timeline = () => {
   return (
     <section id="timeline" className="timeline-section" aria-labelledby="timeline-heading">
       <header className="timeline-head">
-        <p className="slash-label">/ {t("timeline.label")}</p>
+        <p className="slash-label">{t("timeline.label")}</p>
         <h2 id="timeline-heading" className="timeline-title">{t("timeline.title")}</h2>
         <p className="timeline-order">{t("timeline.order")}</p>
 

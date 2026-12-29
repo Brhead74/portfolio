@@ -101,7 +101,7 @@ export default function Home() {
       <Marquee />
 
       <div className="gallery-intro">
-        <p className="gallery-kicker">/ {t("home.gallery.kicker")}</p>
+        <p className="gallery-kicker">{t("home.gallery.kicker")}</p>
         <h2 className="gallery-title">{t("home.gallery.title")}</h2>
         <p className="gallery-description">
           {t("home.gallery.description")}

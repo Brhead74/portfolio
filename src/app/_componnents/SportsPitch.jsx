@@ -1,30 +1,17 @@
 'use client';
 import "./SportsPitch.css";
-import { data } from "../data";
-import { timeline } from "../timeline";
 import { useLocale } from "../i18n/LocaleContext";
-
-// Figures are counted from data.js / timeline.js so they stay true as content changes.
-const projectCount = data.length;
-const vrCount = data.filter((p) => p.stack?.includes("VR")).length;
-const jamCount = timeline.filter((e) => /jam/i.test(e.org || "")).length;
 
 const SportsPitch = () => {
   const { t } = useLocale();
 
-  const stats = [
-    { value: projectCount, label: t("pitch.stats.projects") },
-    { value: vrCount, label: t("pitch.stats.vr") },
-    { value: jamCount, label: t("pitch.stats.jams") },
-    { value: t("pitch.stats.yearValue"), label: t("pitch.stats.year") },
-  ];
-
   return (
     <section id="camera" className="pitch-section" aria-labelledby="pitch-heading">
-      <svg className="pitch-rink" viewBox="0 0 400 400" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" aria-hidden="true">
-        <circle cx="200" cy="200" r="150" />
-        <circle cx="200" cy="200" r="13" fill="currentColor" />
-        <path d="M160 152v30h-34M240 152v30h34M160 248v-30h-34M240 248v-30h34M174 52V26M226 52V26M174 348v26M226 348v26" />
+      <svg className="pitch-rink" viewBox="0 0 400 400" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path strokeWidth="5" d="M152.0 55.4C191.6 41.9 227.5 45.8 265.1 64.2C302.7 82.7 326.1 112.4 339.6 152.0C353.1 191.6 355.8 227.7 337.4 265.3C318.9 302.9 288.4 328.2 248.8 341.7C209.2 355.2 171.6 353.1 134.1 334.6C96.5 316.2 73.3 288.7 59.8 249.2C46.3 209.6 49.1 172.2 67.5 134.6C86.0 97.1 112.8 72.9 152.4 59.4C192.0 45.9 228.2 44.7 265.8 63.2" />
+        <path strokeWidth="2.4" d="M337.5 143.3C353.9 182.1 352.6 220.3 336.8 259.3C321.0 298.4 295.2 324.2 256.4 340.6C217.6 357.0 182.9 357.8 143.9 342.0C104.9 326.2 79.4 298.7 63.0 259.9C46.6 221.1 44.3 181.5 60.1 142.5C75.9 103.4 100.2 76.3 139.0 59.9C177.8 43.5 215.8 49.9 254.9 65.7C293.9 81.5 328.4 102.4 344.8 141.2C361.2 180.0 351.8 220.0 336.0 259.1" />
+        <path d="M209.2 200.0C209.2 202.5 208.9 204.1 207.2 205.9C205.4 207.7 202.5 210.1 200.0 210.1C197.5 210.1 196.2 208.7 194.4 206.9C192.6 205.2 192.2 202.5 192.2 200.0C192.2 197.5 191.4 194.5 193.2 192.7C195.0 190.9 197.5 191.0 200.0 191.0C202.5 191.0 203.9 192.6 205.7 194.4C207.5 196.2 209.1 197.5 209.1 200.0C209.1 202.5 207.2 205.4 205.5 207.2" fill="currentColor" />
+        <path d="M159.3 144.6C158.1 159.6 162.6 171.6 161.5 186.0M165.9 180.5C147.1 184.2 137.4 179.7 120.2 181.3M241.4 143.6C236.8 161.0 240.3 169.3 238.1 186.5M235.3 181.5C252.6 179.0 267.6 183.3 281.2 181.1M159.7 255.1C157.7 241.9 162.3 230.4 162.0 213.1M165.4 218.4C149.1 221.1 138.2 216.8 120.1 220.3M241.5 256.5C237.7 241.1 241.0 224.9 238.0 214.1M234.0 218.2C253.1 220.7 267.4 215.4 281.3 219.1M173.6 54.9C176.6 41.0 171.5 30.8 172.3 17.4M227.0 53.4C229.4 43.4 225.2 29.4 226.4 19.7M174.9 346.6C176.0 359.8 171.8 371.7 173.1 381.9M224.3 345.2C223.9 358.6 228.5 367.5 226.7 380.7" />
       </svg>
       <div className="pitch-inner">
         <p className="pitch-tags">
@@ -33,15 +20,6 @@ const SportsPitch = () => {
         </p>
         <h2 id="pitch-heading" className="pitch-title">{t("pitch.title")}</h2>
         <p className="pitch-dek">{t("pitch.dek")}</p>
-
-        <dl className="pitch-stats">
-          {stats.map((s) => (
-            <div key={s.label} className="pitch-stat">
-              <dt>{s.label}</dt>
-              <dd>{s.value}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );

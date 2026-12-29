@@ -1,6 +1,8 @@
 // Plain strings for language-neutral fields (titles, paths, links).
 // Prose fields are { fr, en } pairs, read through localize().
-export const data = [
+// hidden: true keeps a project out of the site without deleting it.
+// The story on each project page is in projects/steps.js.
+const projects = [
     {
         src: "/public1.png",
         src2: ["/Magma.png", "/public.jpg"],
@@ -150,6 +152,7 @@ export const data = [
     {
         src: "/horror_vr.png",
         src2: ["/glauque1.mp4", "/glauque2.mp4"],
+        hidden: true,
         titre: "Scène Glauque",
         details: {
             fr: "Création de scène et effets visuels pour une ambiance VR.",
@@ -241,3 +244,5 @@ export const data = [
         },
     },
 ]
+
+export const data = projects.filter((project) => !project.hidden);

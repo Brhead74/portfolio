@@ -147,25 +147,25 @@ function deal(keep,soft){
   if(was){was.inert=true;was.classList.add('gone');d.prepend(was);
     was.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(18px) scale(.96)'}],{duration:340,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>was.remove();
     d.lastElementChild.animate([{transform:'scale(.95)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.3,1)'})}}
-function swipe(a){
+function swipe(a,quiet){   // quiet: the builds were just open, so they don't open again
   if(!cur||busy)return;busy=true;clearTimeout(swapT);const o=cur,e=$('deck').lastElementChild,f=E.fit(m,o.c),n=nxt;
   e.classList.remove('back');e.querySelector('.stamp.'+'nys'[a]).style.opacity=1;void e.offsetWidth;e.classList.add('go');
   e.style.transform=a==2?'translateY(-120%)':`translateX(${a?130:-130}%) rotate(${a?18:-18}deg)`;e.style.opacity=.2;
   E.learn(m,o.c.k,a);hist.push([o.c.k,a]);save();sinceMatch++;
-  const match=a==2||a==1&&m.count>10&&f>=88&&sinceMatch>=5;
+  const match=!quiet&&(a==2||a==1&&m.count>10&&f>=88&&sinceMatch>=5);
   // the card already peeking underneath stays next, so what you saw is what you get
   setTimeout(()=>{deal(n&&E.allowed(n.c,filt())?n:null);if(match){sinceMatch=0;show(o.c,true)}},calm()?0:260)}
-function undo(){if(!hist.length||busy)return;const[k]=hist.pop();m=E.replay(hist);save();deal({c:D.by.get(k),why:m.count<10?'warm':'fit'})}
-function drag(e){
-  let x0,y0,t0,dx=0,dy=0,ax='',id=null;const st=c=>e.querySelector('.stamp.'+c).style,up=e.classList.contains('pic'),lim=v=>Math.max(0,Math.min(1,v/90));
-  e.onpointerdown=v=>{if(busy||v.button||id!==null)return;x0=v.clientX;y0=v.clientY;t0=v.timeStamp;id=v.pointerId;ax='';dx=dy=0};
+function undo(){if(!hist.length||busy)return;$('say').textContent='';const[k]=hist.pop();m=E.replay(hist);save();deal({c:D.by.get(k),why:m.count<10?'warm':'fit'})}
+function drag(e,go){   // go: what a swipe does in the details, where a mouse drags the card to a deck builder instead
+  let x0,y0,t0,dx=0,dy=0,ax='',id=null;const st=c=>(e.querySelector('.stamp.'+c)||{style:{}}).style,up=e.classList.contains('pic'),lim=v=>Math.max(0,Math.min(1,v/90));
+  e.onpointerdown=v=>{if(busy||v.button||id!==null||go&&v.pointerType=='mouse')return;x0=v.clientX;y0=v.clientY;t0=v.timeStamp;id=v.pointerId;ax='';dx=dy=0};
   e.onpointermove=v=>{if(id!==v.pointerId)return;dx=v.clientX-x0;dy=v.clientY-y0;
     if(!ax){const h=Math.abs(dx)>=Math.abs(dy);if(Math.max(Math.abs(dx),Math.abs(dy))<8||!h&&!(up&&dy<0))return;ax=h?'x':'y';e.setPointerCapture(id);e.classList.remove('back')}
     lean(dx/110+REST[0],dy/140+REST[1]);if(ax=='y'){e.style.transform=`translateY(${Math.min(0,dy)}px)`;st('s').opacity=lim(-dy);return}
     e.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;st('y').opacity=lim(dx);st('n').opacity=lim(-dx)};
   const end=v=>{if(id!==v.pointerId)return;id=null;if(!ax)return;
     const d=ax=='x'?Math.abs(dx):-dy,flick=d>40&&d/(v.timeStamp-t0)>.55,far=d>Math.min(95,e.clientWidth*.26);   // a quick flick counts as much as a long drag
-    if(v.type=='pointerup'&&(far||flick))swipe(ax=='y'?2:dx>0?1:0);else{lean(...REST);e.classList.add('back');e.style.transform='';for(const c of'yns')st(c).opacity=0}};
+    if(v.type=='pointerup'&&(far||flick))(go||swipe)(ax=='y'?2:dx>0?1:0);else{lean(...REST);e.classList.add('back');e.style.transform='';for(const c of'yns')st(c).opacity=0}};
   e.onpointerup=end;e.onpointercancel=end}
 
 /* ---- side panels ---- */
@@ -222,6 +222,15 @@ function picker(){const c=shown,n=c.pairs.length;if(!n)return'';const ls=[...new
   return`<section class="pr" id="pr"><h3>${ls.length>1?'Pick a second commander':HEAD[ls[0]]||'Pick a partner'}</h3><p>${ls.length>1?`${esc(short(c.n))} has more than one way to pair up. `:HEAD[ls[0]]?'':`Only pairs with other “${esc(ls[0])}” commanders. `}${n==1?'One legal pairing.':`${n} legal pairings, best fits first.`} The symbols show the deck's colours with both. ${/choose a color before the game/.test(c.o)?`${esc(short(c.n))} also adds one colour of your choice, not counted here. `:''}${mate?'The builds below use this pair.':'Choose one and the builds below update.'}</p>
 ${n>12?`<input id="pq" class="form-control" type="search" placeholder="Name or colours, like Izzet" aria-label="Search partners" value="${esc(pq)}">`:''}<div class="g${more||pq?' all':''}" id="pg">${pickList()}</div>
 <div class="acts2">${n>6?`<button class="btn btn-soft" data-more>${more?'Show fewer':`Show all ${n}`}</button>`:''}${mate?`<button class="btn btn-soft" data-solo>Play ${esc(short(c.n))} alone</button>`:''}</div></section>`}
+/* Deciding from the details: the same three choices, always in reach until the commander has been swiped */
+const open2=()=>!m.seen.has(shown.k);
+function decide(a){if(busy||!open2())return;const c=shown,k=c.k;$('dlg').close();
+  if(cur?.c.k==k)swipe(a,true);
+  else{E.learn(m,k,a);hist.push([k,a]);save();deal(cur);tell(a?`${short(c.n)} is in your matches`:`Passed on ${short(c.n)}`)}}   // a commander opened from a link or from the similar ones: the card in your hand stays
+function tell(t){const e=$('say');clearTimeout(e.t);e.textContent=t;e.t=setTimeout(()=>{e.textContent=''},2600)}
+const choice=()=>open2()?`<div class="pick" role="group" aria-label="Swipe ${esc(short(shown.n))}"><button data-pick="0">${$('no').innerHTML}Pass</button><button data-pick="2">${$('sup').innerHTML}Must brew</button><button data-pick="1">${$('yes').innerHTML}</button></div>`:'';
+$('dlg').addEventListener('keydown',e=>{const a={ArrowLeft:0,ArrowRight:1}[e.key];
+  if(a===undefined||!open2()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,.g:not(.one)'))return;e.preventDefault();e.stopPropagation();decide(a)});   // in a row of cards the arrows scroll it
 function show(c,match){if(c!==shown){roll=tab=0;more=wide=false;pq=''}shown=c;isM=!!match;draw();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 /* What the second face is, and a way to see it */
 function other(c){const f=c.f;if(!f)return'';const n=`<b>${esc(f.n)}</b>`,see=(d,l)=>pics?`<button class="btn btn-soft" ${d}>${l}</button>`:'';
@@ -241,13 +250,14 @@ const li=(l,c,mates)=>`<div class="g">${l.map(s=>{const t=full(s.n);return`<arti
 function draw(){
   const c=duo(shown),two=c.two,all=two||[c],nm=two?short(two[0].n)+' + '+short(two[1].n):short(c.n),g=guest&&guest.k==shown.k&&guest.p==P[shown.k]?guest:null,first=g?.A&&g.B&&!roll?E.builds(m,c,0,g).map(b=>({...b,kind:'shared'})):[],bs=last=[...first,...E.builds(m,c,roll).filter(b=>!first.some(f=>f.A==b.A&&f.B==b.B))].slice(0,3),liked=hist.find(x=>x[0]==c.k&&x[1]),q=cols(c);if(tab>=bs.length)tab=0;
   const W=Math.min(innerWidth,innerWidth<700?innerWidth:880)-100,b=fit2(nm.toUpperCase(),W,innerWidth<700?96:128);
-  $('dlg').innerHTML=`<div class="xw"><button class="x" data-x aria-label="Close">×</button><button class="sh" data-share aria-label="Share this idea" title="Share this idea">${SHARE}</button></div><div class="hero" style="background:${COL[q[0]][0]};color:${COL[q[0]][1]}"><p class="hit">${isM?"It's a match":g?'Shared with you':'Build'}</p><h2 id="dn" style="font-size:${b.s.toFixed(1)}px" aria-label="${esc(nm)}">${b.l.map(x=>`<span>${esc(x)}</span>`).join('')}</h2></div><div class="under" style="background:${stripes(c)}"></div>
-<div class="in"><div class="g mine">${all.map(o=>`<article class="cx">${real(o)}${comboTag(o.n,c)}</article>`).join('')}</div>${idRow(c)}${MOUSE?'<p class="tip">Drag any card here straight into your Moxfield or Archidekt deck.</p>':''}${all.map(other).join('')}${picker()}${crowdPart(c,nm)}
+  $('dlg').innerHTML=`<div class="xw"><button class="x" data-x aria-label="Close">×</button><button class="sh" data-share aria-label="Share this idea" title="Share this idea">${SHARE}</button></div>${choice()}<div class="hero" style="background:${COL[q[0]][0]};color:${COL[q[0]][1]}"><p class="hit">${isM?"It's a match":g?'Shared with you':'Build'}</p><h2 id="dn" style="font-size:${b.s.toFixed(1)}px" aria-label="${esc(nm)}">${b.l.map(x=>`<span>${esc(x)}</span>`).join('')}</h2></div><div class="under" style="background:${stripes(c)}"></div>
+<div class="in"><div class="g mine${two?'':' one'}">${all.map(o=>`<article class="cx">${real(o)}${comboTag(o.n,c)}${!two&&open2()?'<span class="stamp y" aria-hidden="true">Brew it</span><span class="stamp n" aria-hidden="true">Pass</span>':''}</article>`).join('')}</div>${idRow(c)}${MOUSE?'<p class="tip">Drag any card here straight into your Moxfield or Archidekt deck.</p>':''}${all.map(other).join('')}${picker()}${crowdPart(c,nm)}
 ${bs.length?`<h3 id="ways">Ways to build it</h3><div class="accordion" id="acc">${bs.map((b,i)=>{const k=block(c,i),mt=new Set([...b.mix,...b.b,...b.a,...all].map(s=>front(s.n)));return`<section class="bld accordion-item"><h4 class="accordion-header"><button class="accordion-button ${i==tab?'':'collapsed'}" style="background:${k[0]};color:${k[1]}" data-tab="${i}" data-bs-toggle="collapse" data-bs-target="#kp${i}" aria-expanded="${i==tab}" aria-controls="kp${i}"><span>${esc(E.label(b.A))} + ${esc(E.label(b.B))}</span><em>${b.bridge}</em></button></h4><div id="kp${i}" class="accordion-collapse collapse ${i==tab?'show':''}" data-bs-parent="#acc"><div class="accordion-body"><p>${pitch(b,c)}</p>
 <h5>Do both</h5>${li(b.mix,c,mt)}${b.b.length?`<h5>For ${esc(E.label(b.B))}</h5>${li(b.b,c,mt)}`:''}${b.a.length?`<h5>For ${esc(E.label(b.A))}</h5>${li(b.a,c,mt)}`:''}
 <div class="acts2"><button class="btn btn-light" data-copy="${i}">Copy starter list</button><button class="sh" data-share="${i}" aria-label="Share this build" title="Share this build">${SHARE}</button><button class="btn btn-soft" data-roll>Deal new angles</button></div></div></div></section>`}).join('')}</div>`:'<p>Too few on-theme cards in these colours to suggest a build.</p>'}
 <h3 class="sub">Similar commanders</h3><div class="g">${E.similar(m,shown).map(x=>`<article class="cx">${real(x)}<button class="btn btn-soft w-100" data-k="${x.k}">Build ${esc(short(x.n))}</button></article>`).join('')}</div>
-<h3 class="sub">Look it up</h3><div class="acts2">${all.map(o=>`<a href="${sf(o.n)}" target="_blank" rel="noopener">${two?esc(short(o.n))+' on ':''}Scryfall</a>${o.bg?'':`<a href="https://edhrec.com/commanders/${slug(o.n)}" target="_blank" rel="noopener">${two?esc(short(o.n))+' on ':''}EDHREC</a>`}`).join('')}${liked?'<button class="btn btn-soft" data-un>Unmatch</button>':''}</div>${credits(c)}</div>`}
+<h3 class="sub">Look it up</h3><div class="acts2">${all.map(o=>`<a href="${sf(o.n)}" target="_blank" rel="noopener">${two?esc(short(o.n))+' on ':''}Scryfall</a>${o.bg?'':`<a href="https://edhrec.com/commanders/${slug(o.n)}" target="_blank" rel="noopener">${two?esc(short(o.n))+' on ':''}EDHREC</a>`}`).join('')}${liked?'<button class="btn btn-soft" data-un>Unmatch</button>':''}</div>${credits(c)}</div>`;
+  const own=$('dlg').querySelector('.mine.one .cx');if(own&&open2())drag(own,decide)}
 function turnSide(sd){const a=sd.closest('.cx'),v=a.querySelector('.turnable'),on=v.dataset.face!='1',c=full(v.dataset.nm);spin(v,()=>{v.innerHTML=paper(face(c,on),c.a);v.dataset.face=on?1:0;sd.textContent=on?'Back to '+c.n:(c.f.l=='meld'?'Melds into ':'Other side: ')+c.f.n})}
 $('dlg').onclick=async e=>{const t=e.target,b=t.closest('button'),z=t.closest('[data-z]');
   if(z){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();zoom(z.dataset);return}
@@ -256,6 +266,7 @@ $('dlg').onclick=async e=>{const t=e.target,b=t.closest('button'),z=t.closest('[
   if(t===$('dlg')){const r=t.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)t.close();return}
   if(!b)return;const s=b.dataset;
   if('x'in s)$('dlg').close();
+  else if(s.pick)decide(+s.pick);
   else if('share'in s)share(b,last[s.share||tab]);
   else if(s.tab)tab=+s.tab;
   else if('roll'in s){roll++;isM=false;draw();$('ways')?.scrollIntoView();$('dlg').querySelector('.show [data-roll]')?.focus({preventScroll:true})}

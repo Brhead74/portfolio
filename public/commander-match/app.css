@@ -80,6 +80,14 @@ dialog{border:0;padding:0;color:#fff;overflow-y:auto;overscroll-behavior:contain
 .xw{position:sticky;top:0;height:0;z-index:3}.x{position:absolute;right:10px;top:10px;width:46px;height:46px;border:0;background:var(--ink);color:#fff;font-size:27px;line-height:1;padding:0;box-shadow:0 0 0 2px #ffffff40}
 .hero{padding:10px 70px 84px 16px;min-height:150px}.hero h2{line-height:1;white-space:nowrap}.hero h2 span{display:block}.hero .hit{display:flex;align-items:center;height:46px;font-weight:700;margin:0 0 8px;font-size:18px}.under{height:12px}
 .in{padding:0 16px 34px}.mine{margin-top:-86px!important;position:relative}.in>.band{margin:4px 0 16px}.in h3{font-size:34px}.in h5{font:700 18px/1.2 var(--bs-body-font-family);margin:20px 0 10px}#ways{scroll-margin-top:18px;padding-right:56px;margin-bottom:12px}
+/* Swiping from the details: a bar that stays at the bottom. First in the page so the keyboard gets there early, moved last by order. */
+#dlg[open]{display:flex;flex-direction:column;scroll-padding-bottom:84px}#dlg>*{flex:none}
+.pick{order:1;position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:1fr 1.45fr 1.5fr;background:var(--ink);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.pick button{min-height:64px;padding:0 6px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:17px;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .12s}.pick button:active{background:#443b4d}
+.pick svg{flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.800}.pick [data-pick="2"] svg{fill:#ffcf4a;stroke:none}.pick [data-pick="1"]{background:var(--cream);color:var(--ink);font:400 24px/1 var(--a)}.pick [data-pick="1"] svg{fill:currentColor;stroke:none}.pick [data-pick="1"]:active{background:#fff}
+@media(hover:hover){.pick button:hover{background:#443b4d}.pick [data-pick="1"]:hover{background:#fff}}
+.mine.one{overflow-x:clip;overflow-y:visible}.mine.one .cx{position:relative;touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.mine.one .cx.back{transition:transform .25s}
+#say{position:fixed;z-index:5;left:50%;bottom:142px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:11px 18px;background:#fff;color:var(--ink);font-weight:700;box-shadow:0 0 0 2px var(--ink)}#say:empty{padding:0;box-shadow:none}
 /* proposed cards: always the real card, at a size you can read */
 .g{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:16px;margin:0 -16px;padding:4px 16px 10px;overscroll-behavior-x:contain}.g.all{flex-wrap:wrap;overflow:visible;justify-content:center}
 .cx{flex:none;width:min(76vw,290px);scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}.g.all .cx{width:min(100%,290px)}.cx>a:not(.shot){color:var(--mute);font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
@@ -113,4 +121,4 @@ main{display:grid;grid-template:auto auto/minmax(0,1fr) 440px minmax(0,1fr);gap:
 #deck{max-width:none;height:clamp(360px,calc(82vh - 268px),700px)}#acts{margin:0}#keys{display:block;text-align:center;font-size:14px;color:#fff;background:var(--ink);margin:0;padding:0 8px 8px}}
 @media(min-width:992px) and (max-width:1120px){header h1{display:none}#by{white-space:normal;max-width:96px;line-height:17px}#filters{margin-left:auto}#filters .in-f{gap:8px}}
 
-@media(max-width:350px){header h1{font-size:16px;white-space:nowrap}#by{font-size:12px}}
+@media(max-width:350px){.pick button{font-size:15px;gap:5px;white-space:nowrap;padding:0 2px}.pick svg{width:19px;height:19px}.pick [data-pick="1"]{font-size:21px}header h1{font-size:16px;white-space:nowrap}#by{font-size:12px}}
